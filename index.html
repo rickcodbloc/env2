@@ -4733,9 +4733,10 @@
         .bills-week li[data-jump]:focus-visible b { outline: 2px solid var(--primary); outline-offset: 2px; }
         .bills-week li.is-selected:not(.is-today) b { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--primary) 45%, transparent); }
         .bills-row { position: relative; }
-        .bills-row.is-jump::before { content: ""; position: absolute; inset: 2px -8px; z-index: -1; border-radius: 12px; background-color: color-mix(in srgb, var(--primary) 8%, transparent); animation: bills-jump 0.9s ease-out forwards; pointer-events: none; }
+        .bills-row.is-jump::before { content: ""; position: absolute; inset: 2px -8px; z-index: -1; border-radius: 12px; background-color: color-mix(in srgb, var(--primary) 8%, transparent); animation: bills-jump 1.3s ease-out forwards; pointer-events: none; }
         .bills-group { position: relative; z-index: 0; }
-        @keyframes bills-jump { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+        /* 2027.12: acende em 0,25s, fica 0,45s e apaga até 1,3s. */
+        @keyframes bills-jump { 0% { opacity: 0; } 20% { opacity: 1; } 55% { opacity: 1; } 100% { opacity: 0; } }
         @media (prefers-reduced-motion: reduce) { .bills-row.is-jump::before { animation-duration: 0.01s; } }
         /* Faixa Desfazer das contas pagas: o mesmo desenho da faixa de desfazer dos envelopes. */
         #bill-undo {
@@ -4771,6 +4772,18 @@
             transition: bottom 0.38s var(--ease-out);
         }
         #app-container.tab-bar-hidden:not(.layout-wide) #bill-undo { bottom: var(--tab-bar-bottom); }
+
+        /* 5.7 · Faixas de Desfazer (2027.12): escuras, com texto branco e "Desfazer" só como texto na cor do tema,
+           clareada para contrastar. Valem para a exclusão de envelopes e para as contas pagas. No tema escuro, a
+           faixa fica um cinza mais claro que o fundo. Tamanho e posição não mudam. */
+        #app-container #envelope-undo, #app-container #bill-undo { border-color: transparent; background-color: #1C1C1E; color: #FFF; padding-left: 16px; }
+        body[data-color-mode="dark"] #app-container #envelope-undo, body[data-color-mode="dark"] #app-container #bill-undo { background-color: #3A3A3C; }
+        @media (prefers-color-scheme: dark) {
+            body:not([data-color-mode="light"]) #app-container #envelope-undo, body:not([data-color-mode="light"]) #app-container #bill-undo { background-color: #3A3A3C; }
+        }
+        #app-container #envelope-undo, #app-container #bill-undo,
+        #app-container:not(.layout-wide) #envelope-undo, #app-container:not(.layout-wide) #bill-undo { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22); }
+        #app-container #envelope-undo .btn, #app-container #bill-undo .btn { background: none; color: color-mix(in srgb, var(--primary) 45%, #FFF); font-weight: 700; }
 
         /* 5.3 · Seleção de vários gastos: o destaque fica 4px para dentro em cima e embaixo, então dois gastos
            marcados seguidos ganham um respiro entre si. Só o desenho do destaque muda; a altura das linhas não. */
@@ -6102,7 +6115,7 @@
                     <p>Use o app em uma única aba ou janela por vez, para não perder alterações.</p>
 
                     <div style="border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 4px; font-size: 0.85rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;">
-                        <span><strong>Versão:</strong> 2027.11</span>
+                        <span><strong>Versão:</strong> 2027.12</span>
                         <span>© 2026 Ricardo Soares. Todos os direitos reservados.</span>
                         <span>Uso pessoal gratuito. É proibido reproduzir, adaptar, redistribuir ou vender o código-fonte sem autorização.</span>
                     </div>
@@ -6213,6 +6226,21 @@
                         <!-- Notebook / Tecnologia e Utilidades Digitais -->
                         <button type="button" class="icon-option" onclick="selectSvgIcon(this)" title="Notebook e tecnologia" aria-label="Notebook e tecnologia" aria-pressed="false">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
+                        </button>
+                        <button type="button" class="icon-option" onclick="selectSvgIcon(this)" title="Casa" aria-label="Casa" aria-pressed="false">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                        </button>
+                        <button type="button" class="icon-option" onclick="selectSvgIcon(this)" title="Lazer" aria-label="Lazer" aria-pressed="false">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                        </button>
+                        <button type="button" class="icon-option" onclick="selectSvgIcon(this)" title="Viagem" aria-label="Viagem" aria-pressed="false">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path transform="rotate(45 12 12)" d="M12 2.5c.9 0 1.5 1 1.5 2.4v4.5l7.5 4.4v2l-7.5-2.3v4.2l2.2 1.7v1.6L12 20l-3.7 1v-1.6l2.2-1.7v-4.2L3 15.8v-2l7.5-4.4V4.9c0-1.4.6-2.4 1.5-2.4z"/></svg>
+                        </button>
+                        <button type="button" class="icon-option" onclick="selectSvgIcon(this)" title="Pets" aria-label="Pets" aria-pressed="false">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="10.5" r="2"/><circle cx="9.2" cy="5.5" r="2"/><circle cx="14.8" cy="5.5" r="2"/><circle cx="18.5" cy="10.5" r="2"/><path d="M12 12.5c-2.7 0-5.2 2.8-5.2 5.2 0 1.6 1.2 2.6 2.7 2.6 1 0 1.6-.5 2.5-.5s1.5.5 2.5.5c1.5 0 2.7-1 2.7-2.6 0-2.4-2.5-5.2-5.2-5.2z"/></svg>
+                        </button>
+                        <button type="button" class="icon-option" onclick="selectSvgIcon(this)" title="Roupas" aria-label="Roupas" aria-pressed="false">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 6.6 16 4a4 4 0 0 1-8 0L3.6 6.6a1 1 0 0 0-.4 1.3l1.4 2.7a1 1 0 0 0 1.2.5L8 10.4V20a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-9.6l2.2.7a1 1 0 0 0 1.2-.5l1.4-2.7a1 1 0 0 0-.4-1.3z"/></svg>
                         </button>
                     </div>
                 </div>
@@ -10881,19 +10909,45 @@
             hideBillUndo();
             if (writePaidBillMark(undo.key, undo.periodKey, undo.previous)) renderBillsView();
         };
+        let billJumpToken = 0;
         const jumpToBillDay = (iso) => {
             const rows = [...document.querySelectorAll(`#bills-body .bills-row[data-date="${iso}"]`)];
             const row = rows.find(item => !item.classList.contains('is-paid')) || rows[0];
             if (!row) return;
             document.querySelectorAll('#bills-body .bills-week li.is-selected').forEach(item => item.classList.remove('is-selected'));
             document.querySelector(`#bills-body .bills-week li[data-jump="${iso}"]`)?.classList.add('is-selected');
-            row.scrollIntoView({ block: 'center', behavior: uiMotionPreference.matches ? 'auto' : 'smooth' });
-            rows.forEach(item => {
-                item.classList.remove('is-jump');
-                void item.offsetWidth;
-                item.classList.add('is-jump');
-                item.addEventListener('animationend', () => item.classList.remove('is-jump'), { once: true });
-            });
+            // 2027.12: primeiro a rolagem; o destaque só começa quando a conta para na tela. Se ela já está
+            // visível, o destaque começa na hora. Um novo toque cancela a espera anterior.
+            const token = ++billJumpToken;
+            const highlight = () => {
+                if (token !== billJumpToken) return;
+                rows.forEach(item => {
+                    item.classList.remove('is-jump');
+                    void item.offsetWidth;
+                    item.classList.add('is-jump');
+                    item.addEventListener('animationend', () => item.classList.remove('is-jump'), { once: true });
+                });
+            };
+            const box = row.getBoundingClientRect();
+            if (box.top >= 72 && box.bottom <= window.innerHeight - 112) { highlight(); return; }
+            const reduce = uiMotionPreference.matches;
+            row.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+            if (reduce) { requestAnimationFrame(highlight); return; }
+            // A rolagem terminou quando a conta fica parada por alguns quadros (vale para a página e para a
+            // lista com rolagem própria); no máximo 1,5s de espera.
+            const start = performance.now();
+            let last = null;
+            let still = 0;
+            const watch = () => {
+                if (token !== billJumpToken) return;
+                const top = row.getBoundingClientRect().top;
+                still = last !== null && Math.abs(top - last) < 0.5 ? still + 1 : 0;
+                last = top;
+                const elapsed = performance.now() - start;
+                if ((elapsed > 150 && still >= 4) || elapsed > 1500) highlight();
+                else requestAnimationFrame(watch);
+            };
+            requestAnimationFrame(watch);
         };
 
         const renderBillsView = () => {
