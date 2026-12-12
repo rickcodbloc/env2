@@ -3300,8 +3300,6 @@
             .header-title { font-size: 1.7rem; }
         }
 
-        .header-month-nav { display: none; }
-        #app-container[data-nav-group="mes"]:not([data-view="historico-mensal"]) .header-month-nav { display: flex; }
 
         /* Adicionar fica sempre no canto superior direito: círculo branco com o + na cor do tema. */
         .header-circle-btn {
@@ -4025,7 +4023,12 @@
         .modal-content { border-radius: 22px; }
 
         /* ---------- Envelope aberto e Gastos avulsos ---------- */
-        #modal-history > .modal-content, #modal-standalone-history > .modal-content { padding-top: 0; }
+        /* 2027.3: as folhas com barra fixa própria (Envelope aberto e Gastos avulsos) começam no topo.
+           A regra da 2027.2 (#modal-history > .modal-content) perdia para o padding geral das folhas, mais
+           específico por causa dos três :not(#id); sobrava uma faixa de 26px por onde a lista aparecia ao rolar.
+           O puxador fica preso no topo e continua à vista (e arrastável) com a lista rolada. */
+        .modal-overlay:not(#modal-custom-confirm):not(#modal-restore):not(#modal-cycle-required) > .modal-content:has(> .sheet-bar) { padding-top: 0; }
+        .modal-content:has(> .sheet-bar) > .sheet-grabber { position: sticky; top: 0; left: auto; margin: 0 auto -22px; }
         #modal-history #history-list, #modal-standalone-history #standalone-history-list { overflow: visible; flex: none; }
         .sheet-bar { position: sticky; top: 0; z-index: 3; margin: 0 -20px; padding: 24px 20px 10px; background-color: var(--card-bg); transition: box-shadow 0.2s; }
         @media (min-width: 640px) { .sheet-bar { margin: 0 -28px; padding: 24px 28px 10px; } }
@@ -4324,6 +4327,302 @@
             .tab-bar, #app-container, .modal-overlay > .modal-content, .envelope-overview-bar > span, #options-drawer, .row-menu { transition: none !important; animation: none !important; }
             #envelope-list.is-intro .envelope-meter > span, #envelope-list.is-intro .envelope-bar-fill { animation: none; }
         }
+
+        /* =====================================================================================
+           INTERFACE 2027.3 — ajustes finos sobre a 2027.2. Só apresentação, salvo onde indicado.
+           Cada bloco diz o que muda e por quê. O celular recebe só o que se aplica ao toque.
+           ===================================================================================== */
+
+        /* 3.2 · Menu. Com um subitem aberto, o item-pai fica "pressionado" (cinza com sombra interna) e o subitem
+           leva a cor do tema: a hierarquia fica clara. No menu flutuante (celular, tablet e "abrir ao clicar"),
+           translúcido, o texto dos subitens fica um pouco mais escuro para compensar o fundo que aparece por trás;
+           o menu fixo do computador, sólido, continua como estava. */
+        #options-drawer .drawer-item.is-ancestor {
+            background-color: var(--fill-soft);
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08), inset 0 0 0 1px var(--hairline);
+            color: var(--text-main);
+            font-weight: 600;
+        }
+        #options-drawer .drawer-item.is-ancestor svg { color: var(--primary); }
+        #app-container:not(.menu-pinned) #options-drawer .drawer-subitem:not([aria-current="page"]) {
+            color: color-mix(in srgb, var(--text-main) 74%, var(--card-bg));
+        }
+
+        /* 3.3 · Mês. O mês do topo também é o seletor dentro de Mês (como no Início); as setas saíram. */
+        #app-container[data-nav-group="mes"]:not([data-view="historico-mensal"]) .header-month-btn { display: inline-flex; }
+        #app-container[data-nav-group="mes"]:not([data-view="historico-mensal"]) .header-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+        @media (hover: hover) and (pointer: fine) { .header-month-btn:hover { background-color: var(--fill-soft); } }
+
+        /* Escolher mês */
+        .month-picker-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .month-picker-head h2 { margin: 0; font-size: 1.3rem; }
+        .month-picker-group { margin-top: 16px; }
+        .month-picker-group > h3 { margin: 0 4px 6px; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+        .month-picker-rows { border-radius: 16px; background-color: var(--fill-soft); overflow: hidden; }
+        .month-picker-row { width: 100%; min-height: 58px; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 0; border-bottom: 1px solid var(--hairline); background: none; color: var(--text-main); font: inherit; text-align: left; cursor: pointer; }
+        .month-picker-row:last-child { border-bottom: 0; }
+        .month-picker-row:active { background-color: var(--fill-medium); }
+        @media (hover: hover) and (pointer: fine) { .month-picker-row:hover { background-color: var(--fill-medium); } }
+        .month-picker-row[aria-current="true"] { background-color: var(--primary-light-bg); }
+        .month-picker-row:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+        .month-picker-copy { flex: 1; min-width: 0; }
+        .month-picker-name { display: block; font-size: 1rem; font-weight: 600; }
+        .month-picker-name span { font-weight: 500; color: var(--text-muted); }
+        .month-picker-bar { display: block; position: relative; height: 4px; max-width: 160px; margin-top: 7px; border-radius: 2px; background-color: var(--fill-medium); overflow: hidden; }
+        .month-picker-bar i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 2px; background-color: var(--primary); }
+        .month-picker-row[data-kind="future"] .month-picker-bar i { background: repeating-linear-gradient(90deg, var(--primary) 0 5px, transparent 5px 8px); }
+        .month-picker-value { flex: none; text-align: right; }
+        .month-picker-value strong { display: block; font-size: 0.98rem; font-weight: 600; }
+        .month-picker-value span { font-size: 0.76rem; color: var(--text-muted); }
+        .month-picker-empty { margin: 14px 4px 0; font-size: 0.85rem; color: var(--text-muted); }
+
+        /* 3.4 · Mês › Resumo: Receitas e Sobra (ou Falta) num bloco só, com uma divisória no meio. A sobra é
+           "receitas menos o total do mês": um bloco mostra que os dois números andam juntos, como no Início. */
+        #view-financial-report .financial-col-main > .financial-overview-income {
+            gap: 0;
+            padding: 14px 0;
+            border: 1px solid var(--input-border);
+            border-radius: 16px;
+            background-color: var(--card-bg);
+        }
+        #view-financial-report .financial-col-main > .financial-overview-income > * { position: relative; padding: 0 16px; border: 0; border-radius: 0; background: none; }
+        #view-financial-report .financial-col-main > .financial-overview-income > * + *::before {
+            content: "";
+            position: absolute;
+            top: 15%;
+            bottom: 15%;
+            left: 0;
+            width: 1.5px;
+            border-radius: 1px;
+            background-color: color-mix(in srgb, var(--text-main) 14%, transparent);
+        }
+        #view-financial-report .financial-income-balance.is-zero .financial-money { color: var(--text-main); }
+
+        /* 3.5 · Gráficos em cartões: uma coluna no celular, duas no tablet, três no computador (a rosca ocupa
+           duas linhas). O seletor Geral/Envelopes antigo fica oculto: as setas e as bolinhas o substituem. */
+        #chart-view-selector { display: none !important; }
+        /* Sem a folha branca em volta: os cartões ficam direto sobre o fundo, como no Resumo. */
+        #view-graficos > .full-view-content { max-width: var(--content-max) !important; padding: 0 !important; border: 0; border-radius: 0 !important; background: transparent; box-shadow: none; }
+        .chart-dashboard { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; align-items: start; }
+        .chart-insights { display: contents; }
+        .chart-card { min-width: 0; padding: 16px; border: 1px solid var(--border-color); border-radius: var(--card-radius); background-color: var(--card-bg); box-shadow: var(--card-shadow); }
+        .chart-card-donut { padding: 12px 12px 14px; touch-action: pan-y; }
+        .chart-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .chart-pager-copy { text-align: center; min-width: 0; }
+        .chart-pager-copy h3 { margin: 0; font-size: 1rem; font-weight: 700; }
+        .chart-pager-copy span { font-size: 0.8rem; color: var(--text-muted); }
+        .chart-pager-btn { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 20px; background: none; color: var(--text-muted); cursor: pointer; }
+        .chart-pager-btn:active { background-color: var(--fill-medium); }
+        @media (hover: hover) and (pointer: fine) { .chart-pager-btn:hover { background-color: var(--fill-soft); color: var(--text-main); } }
+        .chart-pager-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 0; }
+        #graficos-container { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+        #graficos-container > div:last-child { gap: 0 !important; padding: 0 4px; }
+        .chart-card .donut-legend-card { max-width: none; padding: 9px 2px; border: 0; border-bottom: 1px solid var(--hairline); border-radius: 0; background: none; }
+        .chart-card .donut-legend-card:last-child { border-bottom: 0; }
+        .chart-dots { display: flex; justify-content: center; gap: 7px; margin-top: 8px; }
+        .chart-dots span { width: 8px; height: 8px; border-radius: 4px; border: 1.5px solid var(--primary); }
+        .chart-dots span.is-active { background-color: var(--primary); }
+        .chart-card-title { margin: 0; font-size: 1rem; font-weight: 700; }
+        .chart-finding { margin: 6px 0 0; font-size: 1.3rem; font-weight: 700; letter-spacing: -0.3px; }
+        .chart-finding.is-over { color: var(--danger); }
+        .chart-finding.is-under { color: var(--success); }
+        .chart-note { margin: 2px 0 0; font-size: 0.84rem; line-height: 1.4; color: var(--text-muted); }
+        .chart-foot { margin: 8px 0 0; font-size: 0.75rem; color: var(--text-muted); }
+        .chart-pace { display: block; width: 100%; height: auto; margin-top: 12px; overflow: visible; }
+        .chart-pace .chart-axis { stroke: var(--hairline); stroke-width: 1; }
+        .chart-pace .chart-budget { stroke: var(--hairline); stroke-width: 1; stroke-dasharray: 2 4; }
+        .chart-pace .chart-ideal { fill: none; stroke: var(--text-muted); stroke-width: 1.4; stroke-dasharray: 5 4; }
+        .chart-pace .chart-area { fill: var(--primary-light-bg); stroke: none; }
+        .chart-pace .chart-line { fill: none; stroke: var(--primary); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+        .chart-pace .chart-trend { fill: none; stroke: var(--primary); stroke-width: 1.6; stroke-dasharray: 1.5 4; stroke-linecap: round; }
+        .chart-pace .chart-today { stroke: var(--text-muted); stroke-width: 1; }
+        .chart-pace .chart-dot { fill: var(--primary); stroke: var(--card-bg); stroke-width: 2; }
+        .chart-pace .chart-label { fill: var(--text-muted); font-size: 10px; }
+        .chart-pace .chart-label.is-strong { font-weight: 600; }
+        .chart-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 0.75rem; color: var(--text-muted); }
+        .chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+        .chart-legend i { width: 16px; }
+        .chart-legend i.is-line { height: 3px; border-radius: 2px; background-color: var(--primary); }
+        .chart-legend i.is-ideal { border-top: 1.5px dashed var(--text-muted); }
+        .chart-legend i.is-trend { border-top: 2px dotted var(--primary); }
+        .chart-bars { position: relative; display: grid; gap: 10px; align-items: end; height: 150px; margin-top: 14px; }
+        .chart-bar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; height: 100%; font-size: 0.7rem; color: var(--text-muted); }
+        .chart-bar i { display: block; width: 100%; max-width: 38px; border-radius: 7px 7px 3px 3px; background-color: var(--primary); opacity: 0.28; }
+        .chart-bar.is-current i { opacity: 1; }
+        .chart-bar.is-current span { color: var(--text-main); font-weight: 600; }
+        .chart-average { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--text-muted); opacity: 0.5; pointer-events: none; }
+        .chart-stack { display: flex; gap: 3px; height: 10px; margin-top: 14px; }
+        .chart-stack i { min-width: 4px; border-radius: 4px; }
+        .chart-rows { margin-top: 8px; }
+        .chart-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 9px 0; border: 0; border-bottom: 1px solid var(--hairline); background: none; color: var(--text-main); font: inherit; text-align: left; }
+        .chart-row:last-child { border-bottom: 0; }
+        .chart-row.is-action { cursor: pointer; }
+        .chart-row.is-action:active { background-color: var(--fill-soft); }
+        @media (hover: hover) and (pointer: fine) { .chart-row.is-action:hover { background-color: var(--fill-soft); } }
+        .chart-row-icon { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px; background-color: var(--fill-soft); }
+        .chart-row-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .chart-row-name { flex: 1; min-width: 0; font-size: 0.92rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .chart-row-copy .chart-row-name { flex: none; }
+        .chart-row-meta { font-size: 0.78rem; color: var(--text-muted); }
+        .chart-row-pct { font-size: 0.78rem; color: var(--text-muted); }
+        .chart-row strong { flex: none; font-size: 0.92rem; font-weight: 600; }
+        @media (min-width: 768px) { .chart-dashboard { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } .chart-card-donut { grid-row: span 2; } }
+        @media (min-width: 1024px) { .chart-dashboard { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; } }
+
+        /* 3.6 · Busca geral: "Buscar" no topo do menu (com o atalho no computador) e a folha da busca. */
+        .drawer-search { display: flex; align-items: center; gap: 10px; width: calc(100% - 24px); min-height: 40px; margin: 6px 12px 10px; padding: 0 10px 0 12px; border: 0; border-radius: 12px; background-color: var(--fill-soft); color: var(--text-muted); font: inherit; font-size: 0.95rem; text-align: left; cursor: pointer; }
+        .drawer-search:active { background-color: var(--fill-medium); }
+        @media (hover: hover) and (pointer: fine) { .drawer-search:hover { background-color: var(--fill-medium); color: var(--text-main); } }
+        .drawer-search:focus-visible { outline: 2px solid var(--primary); outline-offset: 0; }
+        .drawer-search-text { flex: 1; }
+        .drawer-search-key { padding: 3px 6px; border: 1px solid var(--hairline); border-radius: 6px; background-color: var(--card-bg); font: 600 0.7rem/1 inherit; color: var(--text-muted); }
+        @media (hover: none), (pointer: coarse) { .drawer-search-key { display: none; } }
+        #app-container.menu-collapsed .drawer-search { width: 44px; height: 44px; margin: 6px auto 10px; padding: 0; justify-content: center; }
+        #app-container.menu-collapsed .drawer-search-text, #app-container.menu-collapsed .drawer-search-key { display: none; }
+        .search-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .search-head h2 { margin: 0; font-size: 1.3rem; }
+        .search-field { display: flex; align-items: center; gap: 8px; min-height: 46px; margin-top: 12px; padding: 0 12px; border-radius: 13px; background-color: var(--fill-soft); color: var(--text-muted); }
+        .search-field:focus-within { box-shadow: inset 0 0 0 2px var(--primary); }
+        .search-field input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; background: none; color: var(--text-main); font: inherit; font-size: 16px; outline: none; box-shadow: none; }
+        .search-filters { display: grid; gap: 7px; margin-top: 12px; }
+        .search-filter-label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); margin-top: 4px; }
+        .search-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .search-chips button { min-height: 36px; padding: 0 14px; border: 1px solid var(--hairline); border-radius: 18px; background-color: var(--card-bg); color: var(--text-main); font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+        .search-chips button[aria-pressed="true"] { border-color: transparent; background-color: var(--primary-light-bg); color: var(--primary); }
+        .search-chips button:focus-visible, .search-row:focus-visible, .search-more:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+        .search-summary { display: flex; justify-content: space-between; gap: 12px; margin: 14px 2px 0; font-size: 0.9rem; font-weight: 600; }
+        .search-summary:empty { display: none; }
+        .search-group > h3 { margin: 16px 2px 4px; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+        .search-row { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 6px; border: 0; border-radius: 10px; background: linear-gradient(var(--hairline), var(--hairline)) center bottom / calc(100% - 12px) 1px no-repeat; color: var(--text-main); font: inherit; text-align: left; cursor: pointer; }
+        .search-row:last-child { background-image: none; }
+        .search-row:active { background-color: var(--fill-soft); }
+        @media (hover: hover) and (pointer: fine) { .search-row:hover { background-color: var(--fill-soft); } }
+        .search-row-icon { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px; background-color: var(--fill-soft); color: var(--text-muted); }
+        .search-row-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .search-row-name { font-size: 0.95rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .search-row-meta { font-size: 0.78rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .search-row strong { flex: none; font-size: 0.95rem; font-weight: 600; }
+        .search-hint { margin: 22px 4px; text-align: center; font-size: 0.9rem; color: var(--text-muted); }
+        .search-more { width: 100%; min-height: 44px; margin-top: 14px; border: 0; border-radius: 13px; background-color: var(--fill-soft); color: var(--primary); font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; }
+        #modal-search > .modal-content { min-height: min(560px, 100%); }
+
+        /* 3.7 · Selecionar vários gastos: círculo de seleção nas linhas do mês atual, barra no topo (quantidade e
+           soma) e ações embaixo. Fora da seleção, nada muda nas linhas. */
+        .history-row .row-check { display: none; }
+        .is-selecting .history-row.is-selectable .row-check { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border: 2px solid var(--fill-medium); border-radius: 50%; color: #fff; }
+        .is-selecting .history-row.is-selected .row-check { border-color: var(--primary); background-color: var(--primary); }
+        .is-selecting .history-row.is-selected .row-check::after { content: ""; width: 10px; height: 6px; margin-top: -3px; border-left: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(-45deg); }
+        .is-selecting .history-row.is-selected { background-color: var(--primary-light-bg); border-radius: 12px; }
+        .is-selecting .history-row .row-more { visibility: hidden; }
+        .is-selecting .history-tap-hint { visibility: hidden; }
+        .is-selecting .history-row:not(.is-selectable) { opacity: 0.45; }
+        .select-bar { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 18px 12px 6px; background-color: var(--card-bg); }
+        .select-bar[hidden], .select-actions[hidden] { display: none !important; }
+        .select-bar-btn { min-width: 76px; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--primary); font: inherit; font-size: 0.98rem; font-weight: 600; cursor: pointer; }
+        .select-bar-btn:last-child { text-align: right; }
+        .select-bar-btn:first-child { text-align: left; }
+        .select-bar-copy { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
+        .select-bar-count { font-size: 1.02rem; font-weight: 700; }
+        .select-bar-sum { font-size: 0.8rem; color: var(--text-muted); }
+        .select-actions { position: sticky; bottom: calc(-1 * max(22px, calc(env(safe-area-inset-bottom) + 14px))); z-index: 3; display: flex; gap: 10px; margin: 12px -20px 0; padding: 12px 20px max(16px, env(safe-area-inset-bottom)); border-top: 1px solid var(--hairline); background-color: var(--card-bg); }
+        @media (min-width: 640px) { .select-actions { margin: 12px -28px 0; padding-inline: 28px; } }
+        .select-action { flex: 1; min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 15px; background-color: var(--fill-soft); color: var(--text-main); font: inherit; font-size: 0.98rem; font-weight: 600; cursor: pointer; }
+        .select-action.is-danger { color: var(--danger); }
+        .select-action:disabled { opacity: 0.4; cursor: default; }
+        .select-action:focus-visible, .select-bar-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+        .row-menu { max-height: min(60vh, 420px); overflow-y: auto; }
+
+        /* 3.8 · Início no computador: os cartões de resumo inteiros são clicáveis e escurecem como os envelopes,
+           com uma seta que aparece; nas listas laterais, cada linha leva ao seu item ("Ver todas" continua).
+           O resumo principal (Disponível nos envelopes) não é clicável. Efeitos só com mouse. */
+        .home-kpi { position: relative; transition: background-color 0.15s; }
+        .home-kpi:hover { border-color: var(--border-color); }
+        .home-kpi-chevron { position: absolute; top: 18px; right: 16px; color: var(--text-muted); opacity: 0; transition: opacity 0.15s; }
+        .home-due, .home-plan { width: calc(100% + 20px); margin: 0 -10px; padding-inline: 10px; border: 0; border-radius: 12px; background: linear-gradient(var(--border-color), var(--border-color)) center bottom / calc(100% - 20px) 1px no-repeat; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+        .home-due:has(+ .home-card-link), .home-plan:has(+ .home-card-link) { background-image: none; }
+        .home-plan { display: block; }
+        /* Nas larguras menores do computador, o nome quebra em até duas linhas em vez de ser cortado cedo. */
+        .home-due .home-due-name { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        .home-due:active, .home-plan:active { background-color: var(--fill-soft); }
+        .home-due:focus-visible, .home-plan:focus-visible, .home-kpi:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+        @media (hover: hover) and (pointer: fine) {
+            .home-kpi:hover { background-image: linear-gradient(var(--fill-soft), var(--fill-soft)); }
+            .home-kpi:hover .home-kpi-chevron, .home-kpi:focus-visible .home-kpi-chevron { opacity: 1; }
+            .home-due:hover, .home-plan:hover { background-color: var(--fill-soft); }
+        }
+
+        /* 3.9 · Ordenar fica acima da lista que ordena, à direita (como "Editar" no Início). O canto superior
+           direito da tela fica só para o +. */
+        .module-list-head { display: flex; justify-content: flex-end; margin-top: 12px; }
+        .full-view-content:has(> .module-side) > .module-list-head + .checkbox-list { margin-top: 6px; }
+        .module-order-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 0; border-radius: 18px; background: none; color: var(--primary); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+        .module-order-btn:active { background-color: var(--primary-light-bg); }
+        @media (hover: hover) and (pointer: fine) { .module-order-btn:hover { background-color: var(--primary-light-bg); } }
+        .module-order-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+        /* 3.10 · Ajustar cenário: fundo cinza com blocos brancos e sombra sutil, para cada grupo de campos ficar
+           claro. Limite e reembolsos num bloco, separados por uma divisória; cada reembolso numa linha; o
+           reembolso em edição ganha um bloco tingido, com contorno na cor do tema. Envelopes e despesas fixas
+           em blocos próprios. */
+        #projection-scenario { background-color: var(--bg); }
+        #projection-scenario .projection-scenario-adjustments,
+        #projection-scenario .projection-filter-group {
+            padding: 4px 16px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            background-color: var(--card-bg);
+            box-shadow: var(--card-shadow);
+        }
+        #projection-scenario .projection-filter-group { margin: 0 0 12px; padding-top: 14px; }
+        #projection-scenario .projection-filter-group legend { float: left; width: 100%; margin-bottom: 6px; padding: 0; }
+        #projection-scenario .projection-filter-group legend + * { clear: both; }
+        #projection-scenario .projection-reimbursements { margin-top: 12px; padding-top: 14px; border-top: 1.5px solid var(--hairline); }
+        #projection-scenario .projection-reimbursement-item { padding: 8px 2px; }
+        #projection-scenario .projection-reimbursement-editor {
+            margin-top: 8px;
+            padding: 12px;
+            border-radius: 14px;
+            background-color: var(--primary-light-bg);
+            box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--primary) 45%, transparent);
+        }
+        #projection-scenario .projection-reimbursement-editor[hidden] { display: none; }
+        /* Dentro do bloco tingido sobra menos largura: colunas iguais para "Dez/2026" caber no seletor. */
+        #projection-scenario .projection-reimbursement-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        @media (max-width: 23em) { #projection-scenario .projection-reimbursement-fields { grid-template-columns: minmax(0, 1fr); } }
+
+        /* 4.1 · Registrar e editar gasto (2027.4).
+           Data: tocar na linha mostra só os campos, sob o título "Data"; a linha com a data e a hora resumidas
+           some enquanto os campos estão abertos (como na v110), sem repetir a informação.
+           Descrição: o texto longo quebra a linha; sem caber ao lado do rótulo, passa para baixo dele. */
+        #modal-expense #toggle-date-btn[aria-expanded="true"] { display: none !important; }
+        .expense-date-heading { grid-column: 1 / -1; padding-top: 14px; font-size: 0.95rem; color: var(--text-muted); }
+        #modal-expense #date-container { padding-top: 0; }
+        #desc-container textarea { flex: 1; min-width: 0; height: auto; margin: 0; padding: 0; border: 0; background: none; color: var(--text-main); font: inherit; font-size: 16px; font-weight: 500; line-height: 1.35; resize: none; overflow: hidden; }
+        #desc-container textarea:focus { outline: none; }
+        #desc-container textarea::placeholder { color: var(--text-muted); font-weight: 400; }
+        #desc-container.is-stacked { flex-direction: column; align-items: stretch; gap: 4px; padding: 12px 0; }
+        #desc-container.is-stacked label { width: auto; }
+        #desc-container.is-stacked textarea { flex: none; }
+
+        /* 4.2 · Envelope aberto e Gastos avulsos: espaço entre o seletor de período e o campo da busca. */
+        .history-search-panel { margin-top: 10px; }
+
+        /* 3.1 · Computador e tablet (a partir de 768px): as folhas sobem da base e param no centro da tela,
+           com o puxador e o X. No celular continuam presas à base. Os três alertas seguem como estavam. */
+        @media (min-width: 768px) {
+            .modal-overlay:not(#modal-custom-confirm):not(#modal-restore):not(#modal-cycle-required) {
+                align-items: center;
+                padding: 24px 0 !important;
+            }
+            .modal-overlay:not(#modal-custom-confirm):not(#modal-restore):not(#modal-cycle-required) > .modal-content {
+                max-height: 100%;
+                padding-bottom: 24px;
+                border-bottom: 1px solid var(--border-color);
+                border-radius: 26px;
+                box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+                transform: translateY(calc(50vh + 50%));
+            }
+        }
     </style>
 </head>
 <body data-theme="purple">
@@ -4339,18 +4638,12 @@
                     <polyline points="15 18 9 12 15 6"></polyline>
                 </svg>
             </button>
-            <button type="button" class="header-month-btn" id="header-month-btn" onclick="openMonthOverview()" title="Ver os meses">
+            <button type="button" class="header-month-btn" id="header-month-btn" onclick="openMonthPicker()" title="Escolher mês" aria-haspopup="dialog">
                 <span class="header-month-text"><span id="header-month-label">Mês atual</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
                 <span class="header-month-sub" id="header-month-sub"></span>
             </button>
             <span class="header-title" id="main-header-title" tabindex="-1">Meus Envelopes</span>
             <div class="header-actions" id="header-actions-container">
-                <button class="header-icon-btn header-month-nav" id="header-prev-month-btn" onclick="openMonthlyFromReport('history')" title="Meses anteriores" aria-label="Meses anteriores">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                </button>
-                <button class="header-icon-btn header-month-nav" id="header-next-month-btn" onclick="openMonthlyFromReport('projection')" title="Próximos meses" aria-label="Próximos meses">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                </button>
                 <!-- Adicionar fica sempre no canto superior direito: Novo envelope (celular), + de Contas e de Planos. -->
                 <button type="button" class="header-circle-btn" id="header-add-btn" onclick="headerAdd()" title="Adicionar" aria-label="Adicionar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>
                 <!-- v101: o olho oculta ou mostra os valores em todas as telas (preferência deste aparelho). -->
@@ -4382,6 +4675,12 @@
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                 </button>
             </div>
+            <!-- 2027.3 · Busca geral, no topo do menu. No computador também abre com ⌘K (Mac) ou Ctrl+K. -->
+            <button type="button" class="drawer-search" id="drawer-search" onclick="toggleOptionsDrawer(); openSearch()" aria-haspopup="dialog" title="Buscar">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg>
+                <span class="drawer-search-text">Buscar</span>
+                <kbd class="drawer-search-key" id="drawer-search-key" aria-hidden="true">⌘K</kbd>
+            </button>
             <div class="drawer-list">
                 <div role="group" aria-label="Navegação" class="drawer-group">
                     <button class="drawer-item" data-nav="home" onclick="toggleOptionsDrawer(); goHome()" title="Início">
@@ -4389,7 +4688,7 @@
                         <span class="drawer-item-label">Início</span>
                     </button>
                     <button class="drawer-item" data-nav="mes" onclick="toggleOptionsDrawer(); showFullView('relatorio')" title="Mês">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5a8.5 8.5 0 1 0 9.5 9.5H11z"></path><path d="M14 2.6a8 8 0 0 1 7.4 7.4H14z"></path></svg>
                         <span class="drawer-item-label">Mês</span>
                     </button>
                     <button class="drawer-item" data-nav="contas" onclick="toggleOptionsDrawer(); showFullView('contas')" title="Contas">
@@ -4422,17 +4721,17 @@
             </div>
             <div class="drawer-footer">
                 <div role="group" aria-label="Aplicativo" class="drawer-group">
-                    <button class="drawer-item" onclick="toggleOptionsDrawer(); openSettingsModal()" title="Ajustes">
+                    <button class="drawer-item" onclick="openFromMenu(openSettingsModal)" title="Ajustes">
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg>
                         <span class="drawer-item-label">Ajustes</span>
                     </button>
-                    <button class="drawer-item" onclick="toggleOptionsDrawer(); openAppInfoModal()" title="Informações do APP">
+                    <button class="drawer-item" onclick="openFromMenu(openAppInfoModal)" title="Informações do APP">
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
                         <span class="drawer-item-label">Informações do APP</span>
                     </button>
                 </div>
                 <!-- Data do último backup completo solicitado neste aparelho; tocar abre a exportação. -->
-                <button type="button" class="drawer-backup" id="drawer-backup" onclick="toggleOptionsDrawer(); openBackupFromSettings()" title="Fazer backup agora">
+                <button type="button" class="drawer-backup" id="drawer-backup" onclick="openFromMenu(openBackupFromSettings)" title="Fazer backup agora">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M8 10l4 4 4-4"></path><path d="M5 19h14"></path></svg>
                     <span class="drawer-item-label" id="drawer-backup-text">Backup</span>
                 </button>
@@ -4503,9 +4802,6 @@
                         <button class="card-btn module-add-btn" onclick="openFixedExpenseModal()" title="Adicionar Despesa Fixa" style="--action-background: var(--primary-light-bg); padding: 7px; color: var(--primary); display: flex; align-items: center; justify-content: center;">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                     </button>
-                    <button class="card-btn" onclick="openFixedReorderModal()" title="Reordenar Despesas" style="--action-background: var(--border-color); padding: 7px; color: var(--primary); display: flex; align-items: center; justify-content: center;">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
-                    </button>
                     </div>
                 </div>
                 <p class="modal-subtitle">Registre aluguel, academia, assinaturas e outras despesas fixas.</p>
@@ -4519,6 +4815,7 @@
                 </div>
 
                 </div>
+                <div class="module-list-head"><button type="button" class="module-order-btn" onclick="openFixedReorderModal()" title="Reordenar despesas fixas"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3"></path></svg><span>Ordenar</span></button></div>
                 <div id="fixed-expenses-list" class="checkbox-list" style="margin-bottom: 0; flex: 1;"></div>
             </div>
         </div>
@@ -4567,9 +4864,6 @@
                         <button class="card-btn module-add-btn" onclick="openCreditInstallmentModal()" title="Adicionar Compra Parcelada" style="--action-background: var(--primary-light-bg); padding: 7px; color: var(--primary); display: flex; align-items: center; justify-content: center;">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                 </button>
-                <button class="card-btn" onclick="openCreditReorderModal()" title="Reordenar Parcelamentos" style="--action-background: var(--border-color); padding: 7px;  color: var(--primary); display: flex; align-items: center; justify-content: center;">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
-                </button>
                     </div>
                 </div>
                 <p class="modal-subtitle">Compras parceladas agrupadas por instituição financeira.</p>
@@ -4583,6 +4877,7 @@
                 </div>
 
                 </div>
+                <div class="module-list-head"><button type="button" class="module-order-btn" onclick="openCreditReorderModal()" title="Reordenar parcelamentos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3"></path></svg><span>Ordenar</span></button></div>
                 <div id="credit-installments-list" class="checkbox-list" style="margin-bottom: 0; flex: 1;"></div>
             </div>
         </div>
@@ -4598,9 +4893,6 @@
                         <button class="card-btn module-add-btn" onclick="openOtherCommitmentModal()" title="Adicionar Compromisso" style="--action-background: var(--primary-light-bg); padding: 7px; color: var(--primary); display: flex; align-items: center; justify-content: center;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                         </button>
-                        <button class="card-btn" onclick="openOtherReorderModal()" title="Reordenar Compromissos" style="--action-background: var(--border-color); padding: 7px; color: var(--primary); display: flex; align-items: center; justify-content: center;">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
-                        </button>
                     </div>
                 </div>
                 <p class="modal-subtitle">Pagamentos únicos ou parcelados, financiamentos, empréstimos, consórcios etc.</p>
@@ -4614,6 +4906,7 @@
                 </div>
 
                 </div>
+                <div class="module-list-head"><button type="button" class="module-order-btn" onclick="openOtherReorderModal()" title="Reordenar compromissos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3"></path></svg><span>Ordenar</span></button></div>
                 <div id="other-commitments-list" class="checkbox-list" style="margin-bottom: 0; flex: 1;"></div>
             </div>
         </div>
@@ -4705,7 +4998,24 @@
                 </div>
 
                 <!-- Container do Gráfico SVG e Legenda -->
-                <div id="graficos-container" style="display: flex; flex-direction: column; align-items: center; gap: 16px; flex: 1; overflow-y: auto; padding-bottom: 10px;"></div>
+                <!-- 2027.3 · Gráficos em cartões. A rosca (renderGraphicsView, sem mudança) fica no primeiro, com setas
+                     e bolinhas no lugar das abas Geral e Envelopes; o seletor antigo continua no HTML, oculto, e
+                     guarda a página escolhida. Os demais cartões são montados por renderChartInsights(). -->
+                <div class="chart-dashboard">
+                    <section class="chart-card chart-card-donut" id="chart-donut-card" aria-labelledby="chart-donut-title">
+                        <div class="chart-pager">
+                            <button type="button" class="chart-pager-btn" onclick="stepChartTab(-1)" aria-label="Página anterior" title="Página anterior"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+                            <div class="chart-pager-copy">
+                                <h3 id="chart-donut-title">Para onde foi</h3>
+                                <span id="chart-donut-sub" aria-live="polite">Por categoria</span>
+                            </div>
+                            <button type="button" class="chart-pager-btn" onclick="stepChartTab(1)" aria-label="Próxima página" title="Próxima página"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+                        </div>
+                        <div id="graficos-container"></div>
+                        <div class="chart-dots" aria-hidden="true"><span data-chart-dot="general"></span><span data-chart-dot="envelopes"></span></div>
+                    </section>
+                    <div class="chart-insights" id="chart-insights"></div>
+                </div>
             </div>
         </div>
 
@@ -4719,7 +5029,7 @@
                         <button type="button" id="monthly-tab-projection" data-view-option="projection" role="tab" aria-selected="false" aria-controls="monthly-projection-panel" tabindex="-1">Projeção</button>
                         <span class="view-selector-indicator" aria-hidden="true"></span>
                     </div>
-                    <button class="card-btn section-action-button" onclick="showFullView('relatorio')" title="Voltar ao relatório financeiro" aria-label="Voltar ao relatório financeiro" style="--action-background:var(--primary-light-bg); padding:7px; color:var(--primary); display:flex; align-items:center; justify-content:center;">
+                    <button class="card-btn section-action-button" onclick="navigateBack()" title="Voltar" aria-label="Voltar" style="--action-background:var(--primary-light-bg); padding:7px; color:var(--primary); display:flex; align-items:center; justify-content:center;">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
                     </button>
                 </div>
@@ -4764,7 +5074,7 @@
                 <span>Início</span>
             </button>
             <button type="button" class="tab-bar-item" data-nav="mes" onclick="navigateTab('mes')">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5a8.5 8.5 0 1 0 9.5 9.5H11z"></path><path d="M14 2.6a8 8 0 0 1 7.4 7.4H14z"></path></svg>
                 <span>Mês</span>
             </button>
             <button type="button" class="tab-bar-item" data-nav="contas" onclick="navigateTab('contas')">
@@ -5015,6 +5325,49 @@
                 <div class="modal-buttons">
                     <button type="button" class="btn btn-cancel" onclick="closeModal('modal-edit-envelopes')">Fechar</button>
                 </div>
+            </div>
+        </div>
+
+        <!-- 2027.3 · Escolher mês. Aberto pelo mês do topo (Início e Mês). Lista a previsão dos próximos meses,
+             o mês atual e os meses encerrados, cada um com o total. Só lê os dados. -->
+        <div id="modal-month-picker" class="modal-overlay">
+            <div class="modal-content">
+                <div class="month-picker-head">
+                    <h2 id="month-picker-title">Escolher mês</h2>
+                    <button type="button" class="sheet-close" onclick="closeModal('modal-month-picker')" aria-label="Fechar" title="Fechar"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></span></button>
+                </div>
+                <div id="month-picker-list" role="list" aria-labelledby="month-picker-title"></div>
+            </div>
+        </div>
+
+        <!-- 2027.3 · Busca geral. Por padrão, envelopes e avulsos do mês atual; os botões ampliam para todos os
+             meses guardados e para Contas e Planos. Só lê os dados. -->
+        <div id="modal-search" class="modal-overlay">
+            <div class="modal-content">
+                <div class="search-head">
+                    <h2 id="search-title">Buscar</h2>
+                    <button type="button" class="sheet-close" onclick="closeModal('modal-search')" aria-label="Fechar" title="Fechar"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></span></button>
+                </div>
+                <label class="search-field" for="search-input">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg>
+                    <input type="search" id="search-input" placeholder="Descrição, envelope ou valor" autocomplete="off" enterkeyhint="search" aria-describedby="search-summary">
+                </label>
+                <div class="search-filters">
+                    <span class="search-filter-label" id="search-scope-label">Período</span>
+                    <div class="search-chips" role="group" aria-labelledby="search-scope-label">
+                        <button type="button" data-search-scope="month" aria-pressed="true">Este mês</button>
+                        <button type="button" data-search-scope="all" aria-pressed="false">Todos os meses</button>
+                    </div>
+                    <span class="search-filter-label" id="search-area-label">Onde buscar</span>
+                    <div class="search-chips" role="group" aria-labelledby="search-area-label">
+                        <button type="button" data-search-area="envelopes" aria-pressed="true">Envelopes</button>
+                        <button type="button" data-search-area="avulsos" aria-pressed="true">Avulsos</button>
+                        <button type="button" data-search-area="contas" aria-pressed="false">Contas</button>
+                        <button type="button" data-search-area="planos" aria-pressed="false">Planos</button>
+                    </div>
+                </div>
+                <p class="search-summary" id="search-summary" role="status"></p>
+                <div id="search-results"></div>
             </div>
         </div>
 
@@ -5568,7 +5921,7 @@
                     <p>Use o aplicativo em uma aba por vez para evitar conflitos nas alterações.</p>
 
                     <div style="border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 4px; font-size: 0.85rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;">
-                        <span><strong>Versão:</strong> 2027.2</span>
+                        <span><strong>Versão:</strong> 2027.4</span>
                         <span><strong>Desenvolvedor:</strong> Ricardo Soares</span>
                         <span>© 2026 | Todos os direitos reservados.</span>
                         <span>Gratuito para uso pessoal. Proibida a reprodução, adaptação, redistribuição ou comercialização não autorizada do código-fonte.</span>
@@ -5791,7 +6144,8 @@
                 <div class="expense-fields">
                     <div id="desc-container" class="expense-field-row">
                         <label for="expense-desc">Descrição</label>
-                        <input type="text" id="expense-desc" placeholder="Opcional" maxlength="50" autocomplete="off">
+                        <!-- 2027.4: textarea de uma linha que cresce; o texto longo quebra e passa para baixo do rótulo. -->
+                        <textarea id="expense-desc" rows="1" placeholder="Opcional" maxlength="50" autocomplete="off" enterkeyhint="done"></textarea>
                     </div>
                     <button type="button" class="toggle-desc" id="toggle-desc-btn" onclick="toggleDescField()" aria-controls="desc-container" aria-expanded="true" hidden>Descrição</button>
                     <button type="button" class="toggle-date expense-field-row" id="toggle-date-btn" onclick="toggleDateField()" aria-controls="date-container" aria-expanded="false">
@@ -5800,6 +6154,7 @@
                         <svg class="expense-field-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
                     </button>
                     <div id="date-container">
+                        <span class="expense-date-heading" aria-hidden="true">Data</span>
                         <div>
                             <label for="expense-date">Data do gasto</label>
                             <input type="text" id="expense-date" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10">
@@ -8488,6 +8843,34 @@
             if (open) drawer.querySelector('.drawer-item')?.focus({ preventScroll: true });
         };
 
+        // 2027.3 · Ajustes, Informações do APP e backup são utilidades do menu, não destinos. Com o menu
+        // flutuante (celular, tablet e "abrir ao clicar"), ao fechar a janela aberta por eles o menu volta
+        // como estava. openModal/closeModal não mudam: um observador acompanha a janela e, quando ela fecha
+        // sem deixar outra aberta, reabre o menu. Se a janela abrir outra (ex.: uma confirmação), segue a nova.
+        const openFromMenu = (open) => {
+            const drawer = document.getElementById('options-drawer');
+            const reopen = !isMenuPinned() && drawer.classList.contains('active');
+            if (reopen) setOptionsDrawerOpen(false);
+            const before = getTopModal();
+            open();
+            const opened = getTopModal();
+            if (!reopen || !opened || opened === before) return;
+            const watch = (modal) => {
+                const observer = new MutationObserver(() => {
+                    if (modal.classList.contains('active-modal')) return;
+                    observer.disconnect();
+                    // Espera a troca de janelas terminar antes de decidir.
+                    setTimeout(() => {
+                        const next = getTopModal();
+                        if (next) { watch(next); return; }
+                        if (!isMenuPinned()) setOptionsDrawerOpen(true);
+                    }, 80);
+                });
+                observer.observe(modal, { attributes: true, attributeFilter: ['class'] });
+            };
+            watch(opened);
+        };
+
         const toggleOptionsDrawer = () => {
             if (isMenuPinned()) return;
             const drawer = document.getElementById('options-drawer');
@@ -8689,6 +9072,168 @@
             setViewSelectorSelection(document.getElementById(`chart-tab-${tab}`));
             renderGraphicsView();
         };
+
+        // =====================================================================
+        // 2027.3 · Gráficos em cartões. Setas (e o arraste para os lados, no toque) trocam a página da rosca
+        // entre "Por categoria" e "Por envelope". Os outros cartões só leem os gastos do mês e os registros
+        // mensais: Ritmo dos envelopes, Últimos 6 meses, Como você pagou e Maiores gastos do mês.
+        // Um observador refaz esses cartões sempre que a rosca é redesenhada, por qualquer caminho.
+        // =====================================================================
+        const CHART_PAGES = {
+            general: { title: 'Para onde foi', sub: 'Por categoria' },
+            envelopes: { title: 'Para onde foi', sub: 'Por envelope' }
+        };
+        const syncChartPager = () => {
+            const page = CHART_PAGES[currentChartTab] || CHART_PAGES.general;
+            document.getElementById('chart-donut-title').textContent = page.title;
+            document.getElementById('chart-donut-sub').textContent = page.sub;
+            document.querySelectorAll('[data-chart-dot]').forEach(dot => dot.classList.toggle('is-active', dot.dataset.chartDot === currentChartTab));
+        };
+        const stepChartTab = () => switchChartTab(currentChartTab === 'general' ? 'envelopes' : 'general');
+        const chartMoneyShort = (value) => hideMoneyValues ? '•••'
+            : (Math.abs(value) >= 1000 ? `${(value / 1000).toFixed(2).replace('.', ',')}` : String(Math.round(value)));
+        const PAYMENT_ORDER = ['Crédito', 'Débito', 'Pix', 'Dinheiro'];
+        const PAYMENT_COLORS = { 'Crédito': 'var(--primary-chart, var(--primary))', 'Débito': 'var(--chart-cyan)', 'Pix': 'var(--chart-green)', 'Dinheiro': 'var(--chart-orange)', '': 'var(--text-muted)' };
+        const PAYMENT_PHRASE = { 'Crédito': 'no crédito', 'Débito': 'no débito', 'Pix': 'no Pix', 'Dinheiro': 'em dinheiro', '': 'sem forma informada' };
+        const renderChartInsights = () => {
+            const host = document.getElementById('chart-insights');
+            if (!host) return;
+            const now = new Date();
+            const key = getMonthKey(now);
+            const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+            const today = now.getDate();
+            const money = (value) => sanitizeHtml(formatCurrency(value));
+            const dayOf = (entry) => {
+                const date = parseEntryDate(entry.date);
+                return date && getMonthKey(date) === key ? date.getDate() : 1;
+            };
+            const envelopeEntries = envelopes.flatMap(env => getEnvCurrentExpenses(env)
+                .filter(entry => finiteMoney(entry.amount)).map(entry => ({ entry, place: env.name, envId: env.id })));
+            const looseEntries = getStandaloneExpensesForPeriod(key)
+                .filter(entry => finiteMoney(entry.amount)).map(entry => ({ entry, place: 'Gastos avulsos', envId: null }));
+            const allEntries = [...envelopeEntries, ...looseEntries];
+
+            // Ritmo dos envelopes: gasto acumulado por dia, ritmo ideal e tendência até o fim do mês.
+            const budget = envelopes.reduce((sum, env) => sum + (finiteMoney(env.total) ? env.total : 0), 0);
+            const daily = new Array(daysInMonth + 1).fill(0);
+            envelopeEntries.forEach(({ entry }) => { daily[Math.min(daysInMonth, dayOf(entry))] += entry.amount; });
+            let running = 0;
+            const cumulative = [];
+            for (let day = 1; day <= today; day += 1) { running += daily[day]; cumulative.push(running); }
+            const spent = running;
+            const ideal = budget * today / daysInMonth;
+            const trend = today > 0 ? spent / today * daysInMonth : spent;
+            const top = Math.max(budget, trend, spent, 1) * 1.08;
+            const W = 320, H = 150, left = 6, right = 314, base = 128, roof = 12;
+            const x = (day) => left + (day - 1) * (right - left) / Math.max(1, daysInMonth - 1);
+            const y = (value) => base - (value / top) * (base - roof);
+            const points = cumulative.map((value, index) => `${x(index + 1).toFixed(1)} ${y(value).toFixed(1)}`);
+            const line = points.length ? `M${points.join(' L')}` : '';
+            const area = points.length ? `${line} L${x(today).toFixed(1)} ${base} L${left} ${base} Z` : '';
+            const difference = moneyDifference(spent, ideal);
+            const paceTitle = budget <= 0 ? 'Sem orçamento nos envelopes'
+                : difference > 0 ? `${money(difference)} acima do ritmo` : `${money(Math.abs(difference))} abaixo do ritmo`;
+            const paceClass = budget <= 0 ? '' : (difference > 0 ? ' is-over' : ' is-under');
+            const pace = `<section class="chart-card" aria-labelledby="chart-pace-title">
+                <h3 class="chart-card-title" id="chart-pace-title">Ritmo dos envelopes</h3>
+                <p class="chart-finding${paceClass}">${paceTitle}</p>
+                <p class="chart-note">${budget > 0 ? `No ritmo atual, os envelopes fecham o mês em ${money(trend)}. O orçamento é ${money(budget)}.` : 'Defina o orçamento dos envelopes para comparar o ritmo.'}</p>
+                <svg class="chart-pace" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gasto acumulado nos envelopes até hoje, comparado ao ritmo ideal do mês">
+                    <line x1="${left}" y1="${base}" x2="${right}" y2="${base}" class="chart-axis"></line>
+                    ${budget > 0 ? `<line x1="${left}" y1="${y(budget).toFixed(1)}" x2="${right}" y2="${y(budget).toFixed(1)}" class="chart-budget"></line>
+                    <text x="${right}" y="${(y(budget) - 5).toFixed(1)}" text-anchor="end" class="chart-label">Orçamento</text>
+                    <path d="M${left} ${base} L${right} ${y(budget).toFixed(1)}" class="chart-ideal"></path>` : ''}
+                    ${area ? `<path d="${area}" class="chart-area"></path>` : ''}
+                    ${today < daysInMonth && points.length ? `<path d="M${x(today).toFixed(1)} ${y(spent).toFixed(1)} L${right} ${y(trend).toFixed(1)}" class="chart-trend"></path>` : ''}
+                    ${line ? `<path d="${line}" class="chart-line"></path>` : ''}
+                    <line x1="${x(today).toFixed(1)}" y1="${roof}" x2="${x(today).toFixed(1)}" y2="${base}" class="chart-today"></line>
+                    <circle cx="${x(today).toFixed(1)}" cy="${y(spent).toFixed(1)}" r="4" class="chart-dot"></circle>
+                    <text x="${x(today).toFixed(1)}" y="9" text-anchor="middle" class="chart-label is-strong">hoje</text>
+                    <text x="${left}" y="${H - 4}" class="chart-label">1</text>
+                    <text x="${right}" y="${H - 4}" text-anchor="end" class="chart-label">${daysInMonth}</text>
+                </svg>
+                <div class="chart-legend"><span><i class="is-line"></i>Gasto</span><span><i class="is-ideal"></i>Ritmo ideal</span><span><i class="is-trend"></i>Tendência</span></div>
+            </section>`;
+
+            // Últimos 6 meses: os registros encerrados mais recentes e o mês atual.
+            const currentTotal = openMonthlySnapshot && openMonthlySnapshot.periodKey === key ? (openMonthlySnapshot.totals.grandTotal || 0) : 0;
+            const closed = monthlySnapshots.filter(item => item.periodKey !== key && isValidMonthKey(item.periodKey))
+                .sort((a, b) => a.periodKey.localeCompare(b.periodKey)).slice(-5);
+            const months = [...closed.map(item => ({ key: item.periodKey, total: item.totals.grandTotal || 0, current: false })), { key, total: currentTotal, current: true }];
+            const highest = Math.max(1, ...months.map(item => item.total));
+            const average = closed.length ? closed.reduce((sum, item) => sum + (item.totals.grandTotal || 0), 0) / closed.length : null;
+            const barArea = 104;
+            const bars = months.map(item => {
+                const [, month] = item.key.split('-').map(Number);
+                const height = Math.max(3, Math.round(item.total / highest * barArea));
+                return `<div class="chart-bar${item.current ? ' is-current' : ''}"><span>${chartMoneyShort(item.total)}</span><i style="height:${height}px"></i><span>${MONTH_LABELS_SHORT[month - 1]}</span></div>`;
+            }).join('');
+            const averageLine = average !== null ? `<div class="chart-average" style="bottom:${(19 + Math.round(average / highest * barArea))}px"></div>` : '';
+            const history = `<section class="chart-card" aria-labelledby="chart-history-title">
+                <h3 class="chart-card-title" id="chart-history-title">Últimos ${months.length === 1 ? 'meses' : `${months.length} meses`}</h3>
+                <p class="chart-finding">${average !== null ? `Média de ${money(average)}` : 'Primeiro mês registrado'}</p>
+                <p class="chart-note">Total gasto por mês. ${sanitizeHtml(MONTH_NAMES_LONG[now.getMonth()])} ainda em andamento.</p>
+                <div class="chart-bars" style="grid-template-columns: repeat(${months.length}, minmax(0, 1fr))">${averageLine}${bars}</div>
+                <p class="chart-foot">${hideMoneyValues ? 'Valores ocultos.' : 'Valores em mil reais.'}${average !== null ? ' A linha tracejada é a média dos meses encerrados.' : ' Os meses encerrados entram aqui a partir da virada do mês.'}</p>
+            </section>`;
+
+            // Como você pagou: envelopes e avulsos do mês, por forma de pagamento.
+            const byMethod = new Map();
+            allEntries.forEach(({ entry }) => {
+                const method = PAYMENT_ORDER.includes(entry.paymentMethod) ? entry.paymentMethod : '';
+                byMethod.set(method, (byMethod.get(method) || 0) + entry.amount);
+            });
+            const paid = [...PAYMENT_ORDER, ''].filter(method => byMethod.get(method) > 0).map(method => ({ method, value: byMethod.get(method) }));
+            const paidTotal = paid.reduce((sum, item) => sum + item.value, 0);
+            const leader = paid.slice().sort((a, b) => b.value - a.value)[0];
+            const payments = `<section class="chart-card" aria-labelledby="chart-pay-title">
+                <h3 class="chart-card-title" id="chart-pay-title">Como você pagou</h3>
+                ${leader ? `<p class="chart-finding">${Math.round(leader.value / paidTotal * 100)}% ${PAYMENT_PHRASE[leader.method]}</p>
+                <p class="chart-note">${money(leader.value)} dos gastos de envelopes e avulsos.</p>
+                <div class="chart-stack" aria-hidden="true">${paid.map(item => `<i style="width:${(item.value / paidTotal * 100).toFixed(2)}%;background:${PAYMENT_COLORS[item.method]}"></i>`).join('')}</div>
+                <div class="chart-rows">${paid.map(item => `<div class="chart-row"><span class="chart-row-icon" style="color:${PAYMENT_COLORS[item.method]}">${paymentIconHtml(item.method)}</span><span class="chart-row-name">${item.method || 'Sem forma'}</span><span class="chart-row-pct">${Math.round(item.value / paidTotal * 100)}%</span><strong>${money(item.value)}</strong></div>`).join('')}</div>`
+                : '<p class="chart-note">Nenhum gasto neste mês ainda.</p>'}
+            </section>`;
+
+            // Maiores gastos do mês; tocar abre o envelope (ou os avulsos).
+            const largest = allEntries.slice().sort((a, b) => b.entry.amount - a.entry.amount).slice(0, 4);
+            const biggest = `<section class="chart-card" aria-labelledby="chart-big-title">
+                <h3 class="chart-card-title" id="chart-big-title">Maiores gastos do mês</h3>
+                ${largest.length ? `<div class="chart-rows">${largest.map(({ entry, place, envId }) => {
+                    const date = parseEntryDate(entry.date);
+                    const when = date ? `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}` : '';
+                    const meta = [place, when, entry.paymentMethod].filter(Boolean).map(sanitizeHtml).join(' · ');
+                    return `<button type="button" class="chart-row is-action" data-env="${envId === null ? '' : envId}"><span class="chart-row-copy"><span class="chart-row-name">${sanitizeHtml(entry.desc || 'Gasto sem descrição')}</span><span class="chart-row-meta">${meta}</span></span><strong>${money(entry.amount)}</strong></button>`;
+                }).join('')}</div>` : '<p class="chart-note">Nenhum gasto neste mês ainda.</p>'}
+            </section>`;
+
+            host.innerHTML = pace + history + payments + biggest;
+        };
+        document.getElementById('chart-insights').addEventListener('click', event => {
+            const row = event.target.closest('.chart-row.is-action');
+            if (!row) return;
+            if (row.dataset.env) openHistoryModal(Number(row.dataset.env));
+            else openStandaloneHistory();
+        });
+        new MutationObserver(() => { syncChartPager(); renderChartInsights(); })
+            .observe(document.getElementById('graficos-container'), { childList: true });
+        // No toque, arrastar a rosca para os lados troca a página.
+        (() => {
+            const card = document.getElementById('chart-donut-card');
+            let start = null;
+            card.addEventListener('pointerdown', event => {
+                if (event.pointerType === 'mouse' || !event.isPrimary) return;
+                start = { x: event.clientX, y: event.clientY, id: event.pointerId };
+            });
+            const end = event => {
+                if (!start || start.id !== event.pointerId) return;
+                const dx = event.clientX - start.x, dy = event.clientY - start.y;
+                start = null;
+                if (event.type === 'pointerup' && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) stepChartTab();
+            };
+            card.addEventListener('pointerup', end);
+            card.addEventListener('pointercancel', end);
+        })();
 
         const renderGraphicsView = () => {
             updateOpenMonthlySnapshot();
@@ -9467,6 +10012,10 @@
 
         const showFullView = (viewName) => {
             if (!FULL_VIEW_IDS[viewName]) return;
+            // 2027.3: guarda de onde se entrou no Histórico e Projeção; a seta de voltar retorna para lá.
+            if (viewName === 'historico-mensal' && currentView !== 'historico-mensal') {
+                monthlyReturnView = getNavGroup() === 'mes' ? currentView : 'home';
+            }
             currentView = viewName;
 
             document.getElementById('home-view').style.display = 'none';
@@ -9498,13 +10047,233 @@
             renderCycleNotice();
         };
 
-        const navigateBack = () => (currentView === 'historico-mensal' ? showFullView('relatorio') : goHome());
-        // O mês no topo da tela inicial abre os meses; as setas do Mês abrem o histórico ou a projeção.
-        const openMonthOverview = () => showFullView('historico-mensal');
-        const openMonthlyFromReport = (panel) => {
+        // =====================================================================
+        // 2027.3 · Voltar e Escolher mês.
+        // A seta do Histórico e Projeção volta para a tela de onde se entrou (Início ou Mês). A barra de baixo
+        // continua marcando Mês, porque a tela faz parte dele: a barra mostra onde se está; a seta, de onde se veio.
+        // O mês do topo (Início e Mês) abre "Escolher mês": previsão dos próximos meses, o mês atual e os meses
+        // encerrados, com o total de cada um. Um mês encerrado abre o Histórico já nele; um mês previsto, a
+        // Projeção já nele. Só lê: registros mensais e a mesma conta da Projeção, com o cenário salvo.
+        // `var` de propósito: syncNavigationState() pode ler o valor antes desta linha rodar na carga.
+        // =====================================================================
+        var monthlyReturnView = 'relatorio';
+        const navigateBack = () => {
+            if (currentView !== 'historico-mensal') { goHome(); return; }
+            if (monthlyReturnView === 'home') goHome();
+            else showFullView(FULL_VIEW_IDS[monthlyReturnView] && monthlyReturnView !== 'historico-mensal' ? monthlyReturnView : 'relatorio');
+        };
+        const openMonthlyScreen = (panel, periodKey = null) => {
             showFullView('historico-mensal');
             if (panel === 'projection') selectMonthlyView('projection');
+            if (!periodKey) return;
+            let card = null;
+            if (panel === 'projection') {
+                card = document.querySelector(`#monthly-projection-body details[data-period="${periodKey}"]`);
+            } else {
+                // Os cartões do Histórico não guardam o período; o rótulo do registro identifica o mês.
+                const label = monthlySnapshots.find(item => item.periodKey === periodKey)?.label;
+                card = label ? Array.from(document.querySelectorAll('#monthly-history-body details.monthly-snapshot-card'))
+                    .find(item => item.querySelector('.monthly-snapshot-period')?.textContent.trim() === label) : null;
+            }
+            if (!card) return;
+            card.open = true;
+            requestAnimationFrame(() => card.scrollIntoView({ block: 'start', behavior: uiMotionPreference.matches ? 'auto' : 'smooth' }));
         };
+        const openMonthOverview = () => openMonthlyScreen('history');
+        const openMonthPicker = () => {
+            checkMonthCycleBoundary();
+            updateOpenMonthlySnapshot();
+            // O cenário só é lido ao entrar no Histórico e Projeção; aqui é lido antes, do mesmo jeito.
+            if (!projectionScenario) projectionScenario = loadProjectionScenario();
+            const currentKey = getMonthKey();
+            const current = openMonthlySnapshot && openMonthlySnapshot.periodKey === currentKey
+                ? openMonthlySnapshot : buildMonthlySnapshot(currentKey);
+            const closed = monthlySnapshots.filter(item => item.periodKey !== currentKey && isValidMonthKey(item.periodKey))
+                .sort((a, b) => b.periodKey.localeCompare(a.periodKey));
+            const variableRows = envelopes.filter(item => !projectionScenario.excludedEnvelopeIds.has(item.id))
+                .map(item => ({ name: item.name, amount: item.total }));
+            const future = projectionPeriodKeys(currentKey, PROJECTION_INITIAL_MONTHS).map(period => {
+                const gross = buildProjectionGroups(period, currentKey, variableRows).reduce((sum, group) => sum + group.total, 0);
+                const reimbursement = projectedReimbursements(projectionScenario.reimbursements, period).total;
+                return { periodKey: period, total: reimbursement > 0 ? moneyDifference(gross, reimbursement) : gross };
+            }).reverse();
+            const rows = [
+                ...future.map(item => ({ ...item, kind: 'future' })),
+                { periodKey: currentKey, total: current.totals.grandTotal || 0, kind: 'current' },
+                ...closed.map(item => ({ periodKey: item.periodKey, total: item.totals.grandTotal || 0, kind: 'closed' }))
+            ];
+            const max = Math.max(1, ...rows.map(row => Math.abs(row.total)));
+            const tags = { future: 'Previsto', current: 'Em andamento', closed: 'Encerrado' };
+            const renderRow = (row) => {
+                const [year, month] = row.periodKey.split('-').map(Number);
+                const width = Math.max(2, Math.round(Math.abs(row.total) / max * 100));
+                return `<button type="button" class="month-picker-row" role="listitem" data-kind="${row.kind}" data-period="${row.periodKey}"${row.kind === 'current' ? ' aria-current="true"' : ''}>
+                    <span class="month-picker-copy"><span class="month-picker-name">${MONTH_NAMES_LONG[month - 1]} <span>${year}</span></span><span class="month-picker-bar" aria-hidden="true"><i style="width:${width}%"></i></span></span>
+                    <span class="month-picker-value"><strong>${sanitizeHtml(formatCurrency(row.total))}</strong><span>${tags[row.kind]}</span></span>
+                </button>`;
+            };
+            const group = (title, items) => items.length ? `<section class="month-picker-group"><h3>${title}</h3><div class="month-picker-rows">${items.map(renderRow).join('')}</div></section>` : '';
+            const list = document.getElementById('month-picker-list');
+            list.innerHTML = group('Próximos meses', rows.filter(row => row.kind === 'future'))
+                + group('Este mês', rows.filter(row => row.kind === 'current'))
+                + group('Meses encerrados', rows.filter(row => row.kind === 'closed'))
+                + (closed.length ? '' : '<p class="month-picker-empty">Os meses encerrados aparecem aqui a partir da primeira virada de mês.</p>');
+            openModal('modal-month-picker');
+            // Abre com o mês atual à vista, entre a previsão e os encerrados.
+            list.querySelector('[data-kind="current"]')?.scrollIntoView({ block: 'center' });
+        };
+        // =====================================================================
+        // 2027.3 · Busca geral. Procura nos gastos dos envelopes e dos avulsos e, se marcados, nos cadastros de
+        // Contas e nos Planos. "Este mês" é o padrão; "Todos os meses" inclui os períodos que o app guarda.
+        // Usa as mesmas regras da busca do envelope (sem acento; valor como 23,40 ou 23.40). Só lê os dados.
+        // Tocar num resultado abre o que já existe: a edição do gasto do mês, o envelope (ou os avulsos) no mês
+        // arquivado, a tela da conta ou o plano.
+        // =====================================================================
+        const searchState = { scope: 'month', areas: new Set(['envelopes', 'avulsos']) };
+        let searchResults = [];
+        const SEARCH_LIMIT = 200;
+        const searchTokens = (value) => {
+            const query = normalizeHistorySearch(String(value || '').replace(/r\$\s*(?=\d)/gi, ''));
+            return query ? query.split(' ').map(text => ({ text, cents: historySearchCents(text) })) : [];
+        };
+        const searchHit = (tokens, text, amount) => {
+            const cents = Number.isFinite(amount) ? Number(historySearchFormatter.format(amount).replace(/\D/g, '')) : null;
+            return tokens.every(token => text.includes(token.text) || (token.cents !== null && cents === token.cents));
+        };
+        const collectSearchEntries = () => {
+            const currentKey = getMonthKey();
+            const out = [];
+            if (searchState.areas.has('envelopes')) {
+                envelopes.forEach(env => {
+                    getEnvCurrentExpenses(env).forEach(entry => out.push({ kind: 'expense', period: currentKey, place: env.name, envId: env.id, entry, current: true }));
+                    (Array.isArray(env.history) ? env.history : []).filter(group => group && group.id && Array.isArray(group.expenses)).forEach(group => {
+                        const groupKey = getHistoryPeriodKey(group);
+                        group.expenses.forEach(entry => out.push({ kind: 'expense', period: getEntryPeriodKey(entry, groupKey) || groupKey, place: env.name, envId: env.id, groupId: group.id, entry, current: false }));
+                    });
+                });
+            }
+            if (searchState.areas.has('avulsos')) {
+                [...new Set([currentKey, ...standaloneArchivePeriods()])].filter(key => isValidMonthKey(key) && key <= currentKey)
+                    .forEach(key => standaloneHistoryEntries(key).forEach(entry => out.push({ kind: 'expense', period: key, place: 'Gastos avulsos', envId: null, entry, current: key === currentKey })));
+            }
+            return out.filter(item => item.entry && finiteMoney(item.entry.amount));
+        };
+        const collectSearchRecords = () => {
+            const out = [];
+            if (searchState.areas.has('contas')) {
+                fixedExpenses.forEach(item => out.push({ kind: 'record', group: 'Contas', name: item.name, amount: item.amount, meta: `Despesa fixa · dia ${item.dueDateDay}`, view: 'despesas-fixas' }));
+                creditInstallments.forEach(item => out.push({ kind: 'record', group: 'Contas', name: item.name, amount: item.amount, meta: ['Parcelamento', item.cardName].filter(Boolean).join(' · '), view: 'parcelamentos' }));
+                otherCommitments.forEach(item => out.push({ kind: 'record', group: 'Contas', name: item.name, amount: item.amount, meta: 'Outro compromisso', view: 'outros-compromissos' }));
+                incomes.forEach(item => out.push({ kind: 'record', group: 'Contas', name: item.name, amount: item.amount, meta: `Receita · dia ${item.dueDateDay}`, view: 'receitas' }));
+            }
+            if (searchState.areas.has('planos')) {
+                (moduleData.plans?.items || []).forEach(item => out.push({ kind: 'record', group: 'Planos', name: item.name, amount: item.targetCents / 100, meta: item.completedAt ? 'Plano concluído' : 'Plano', planId: item.id }));
+            }
+            return out;
+        };
+        const renderSearch = () => {
+            const input = document.getElementById('search-input');
+            const summary = document.getElementById('search-summary');
+            const host = document.getElementById('search-results');
+            document.querySelectorAll('[data-search-scope]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.searchScope === searchState.scope)));
+            document.querySelectorAll('[data-search-area]').forEach(button => button.setAttribute('aria-pressed', String(searchState.areas.has(button.dataset.searchArea))));
+            const tokens = searchTokens(input.value);
+            searchResults = [];
+            if (!tokens.length) {
+                summary.textContent = '';
+                host.innerHTML = '<p class="search-hint">Busque por descrição, envelope, forma de pagamento ou valor.</p>';
+                return;
+            }
+            const currentKey = getMonthKey();
+            const expenses = collectSearchEntries().filter(item => searchHit(tokens,
+                normalizeHistorySearch(`${item.entry.desc || ''} ${item.place} ${item.entry.paymentMethod || ''}`), item.entry.amount));
+            const visible = searchState.scope === 'all' ? expenses : expenses.filter(item => item.period === currentKey);
+            const hiddenCount = expenses.length - visible.length;
+            visible.sort((a, b) => b.period.localeCompare(a.period) || expenseDateTime(b.entry) - expenseDateTime(a.entry));
+            const records = collectSearchRecords().filter(item => searchHit(tokens, normalizeHistorySearch(`${item.name} ${item.meta}`), item.amount));
+            searchResults = [...visible.slice(0, SEARCH_LIMIT), ...records];
+            const total = visible.reduce((sum, item) => sum + item.entry.amount, 0);
+            const count = visible.length + records.length;
+            summary.innerHTML = count ? `<span>${count} ${count === 1 ? 'resultado' : 'resultados'}</span>${visible.length ? `<strong>${sanitizeHtml(formatCurrency(total))}</strong>` : ''}` : '';
+            const groups = [];
+            searchResults.forEach((item, index) => {
+                const title = item.kind === 'record' ? item.group : (() => { const [year, month] = item.period.split('-').map(Number); return `${MONTH_NAMES_LONG[month - 1]} de ${year}`; })();
+                let group = groups.find(entry => entry.title === title);
+                if (!group) { group = { title, rows: [] }; groups.push(group); }
+                let icon, name, meta, amount;
+                if (item.kind === 'expense') {
+                    const date = parseEntryDate(item.entry.date);
+                    const when = date ? `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}` : '';
+                    icon = paymentIconHtml(item.entry.paymentMethod);
+                    name = item.entry.desc || 'Gasto sem descrição';
+                    meta = [item.place, when, item.entry.paymentMethod].filter(Boolean).join(' · ');
+                    amount = item.entry.amount;
+                } else {
+                    icon = item.planId ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 4V3h6v1M9 12l2 2 4-4"></path></svg>'
+                        : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>';
+                    name = item.name; meta = item.meta; amount = item.amount;
+                }
+                group.rows.push(`<button type="button" class="search-row" data-search-index="${index}"><span class="search-row-icon">${icon}</span><span class="search-row-copy"><span class="search-row-name">${sanitizeHtml(name)}</span><span class="search-row-meta">${sanitizeHtml(meta)}</span></span><strong>${sanitizeHtml(formatCurrency(amount))}</strong></button>`);
+            });
+            host.innerHTML = (groups.length ? groups.map(group => `<section class="search-group"><h3>${sanitizeHtml(group.title)}</h3>${group.rows.join('')}</section>`).join('')
+                : '<p class="search-hint">Nada encontrado com esses filtros.</p>')
+                + (visible.length > SEARCH_LIMIT ? `<p class="search-hint">Mostrando os ${SEARCH_LIMIT} mais recentes. Refine a busca para ver os demais.</p>` : '')
+                + (hiddenCount > 0 ? `<button type="button" class="search-more" data-search-scope="all">${hiddenCount === 1 ? 'Mais 1 em meses anteriores' : `Mais ${hiddenCount} em meses anteriores`}</button>` : '');
+        };
+        const openSearch = () => {
+            if (getTopModal()?.id === 'modal-search') return;
+            openModal('modal-search');
+            renderSearch();
+            document.getElementById('search-input').focus({ preventScroll: true });
+        };
+        document.getElementById('search-input').addEventListener('input', renderSearch);
+        document.getElementById('modal-search').addEventListener('click', event => {
+            const scope = event.target.closest('[data-search-scope]');
+            if (scope) { searchState.scope = scope.dataset.searchScope; renderSearch(); return; }
+            const area = event.target.closest('[data-search-area]');
+            if (area) {
+                const key = area.dataset.searchArea;
+                if (searchState.areas.has(key)) searchState.areas.delete(key); else searchState.areas.add(key);
+                renderSearch();
+                return;
+            }
+            const row = event.target.closest('.search-row');
+            const item = row ? searchResults[Number(row.dataset.searchIndex)] : null;
+            if (!item) return;
+            closeModal('modal-search');
+            if (item.kind === 'record') {
+                if (item.planId) { showFullView('planos'); openPlanDetail(item.planId); } else showFullView(item.view);
+            } else if (item.envId === null) {
+                if (item.current) openStandaloneExpenseModal(item.entry);
+                else { openStandaloneHistory(); renderStandaloneHistory(item.period); }
+            } else if (item.current) {
+                openExpenseModal(item.envId, item.entry);
+            } else {
+                openHistoryModal(item.envId);
+                renderEnvelopeHistory(item.envId, String(item.groupId));
+            }
+        });
+        // ⌘K (Mac) ou Ctrl+K abre a busca de qualquer tela, se nenhuma outra janela estiver aberta.
+        document.getElementById('drawer-search-key').textContent = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent) ? '⌘K' : 'Ctrl K';
+        document.addEventListener('keydown', event => {
+            if (event.key?.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
+            const top = getTopModal();
+            if (top && top.id !== 'modal-search') return;
+            event.preventDefault();
+            if (!top) openSearch();
+        });
+
+        document.getElementById('month-picker-list').addEventListener('click', event => {
+            const row = event.target.closest('.month-picker-row');
+            if (!row) return;
+            const { kind, period } = row.dataset;
+            closeModal('modal-month-picker');
+            if (kind === 'current') {
+                if (currentView !== 'relatorio' && currentView !== 'graficos') showFullView('relatorio');
+            } else {
+                openMonthlyScreen(kind === 'future' ? 'projection' : 'history', period);
+            }
+        });
         // Tocar na área aberta volta ao começo dela; já no começo, rola a tela até o topo.
         const navigateTab = (group) => {
             const root = NAV_ROOTS[group];
@@ -9534,16 +10303,27 @@
                 : currentView === 'historico-mensal' ? 'Histórico e projeção'
                 : group === 'mes' ? monthLabel : group === 'contas' ? 'Contas' : 'Planos';
             document.getElementById('header-month-label').textContent = monthLabel;
-            document.getElementById('header-month-btn').setAttribute('aria-label', `${monthLabel}: ver os meses`);
+            const backLabel = currentView !== 'historico-mensal' ? 'Voltar'
+                : (monthlyReturnView === 'home' ? 'Voltar para Início' : 'Voltar para Mês');
+            const backButton = document.getElementById('header-back-btn');
+            backButton.setAttribute('aria-label', backLabel);
+            backButton.title = backLabel;
+            document.getElementById('header-month-btn').setAttribute('aria-label', `${monthLabel}: escolher mês`);
             const today = new Date();
             const daysLeft = getMonthPace(today).daysLeft;
             // O complemento "para fechar o mês" aparece só nas telas largas.
             document.getElementById('header-month-sub').innerHTML = `${WEEKDAYS_LONG[today.getDay()]}, ${today.getDate()} · ${daysLeft <= 1
                 ? 'último dia do mês' : `faltam ${daysLeft} dias<span class="header-month-sub-more"> para fechar o mês</span>`}`;
             renderMenuBackupStatus();
+            // 2027.3: com um subitem aberto (ex.: Receitas), o item-pai no menu (Contas) fica "pressionado"
+            // (.is-ancestor) em vez de receber a mesma marcação; a barra inferior continua marcando Contas.
+            const subitemOpen = Boolean(document.querySelector(`#options-drawer .drawer-subitem[data-nav="${currentView}"]`));
             document.querySelectorAll('[data-nav]').forEach(item => {
-                if (item.dataset.nav === currentView || item.dataset.nav === group) item.setAttribute('aria-current', 'page');
+                const own = item.dataset.nav === currentView;
+                const ancestor = !own && item.dataset.nav === group && subitemOpen && Boolean(item.closest('#options-drawer'));
+                if (own || (item.dataset.nav === group && !ancestor)) item.setAttribute('aria-current', 'page');
                 else item.removeAttribute('aria-current');
+                item.classList.toggle('is-ancestor', ancestor);
             });
             const host = FULL_VIEW_IDS[currentView] && document.querySelector(`#${FULL_VIEW_IDS[currentView]} > .full-view-content`);
             const accounts = document.getElementById('accounts-switcher');
@@ -13187,7 +13967,7 @@
             const incomeBalance = moneyDifference(monthIncome, totalSpentWithFixed);
             const incomeHtml = monthIncome > 0 ? `<div class="financial-overview-components financial-overview-income">
                         ${metric('Receitas', monthIncome)}
-                        <div class="financial-income-balance${incomeBalance < 0 ? ' is-short' : ''}">${metric(incomeBalance < 0 ? 'Falta até agora' : 'Sobra até agora', Math.abs(incomeBalance))}</div>
+                        <div class="financial-income-balance${incomeBalance < 0 ? ' is-short' : (incomeBalance === 0 ? ' is-zero' : '')}">${metric(incomeBalance < 0 ? 'Falta até agora' : 'Sobra até agora', Math.abs(incomeBalance))}</div>
                     </div>` : '';
 
             let paymentHtml = '';
@@ -13673,33 +14453,37 @@
             const dueTotal = dues.reduce((sum, item) => sum + item.amount, 0);
             const money = value => sanitizeHtml(formatCurrency(value));
             kpis.innerHTML = `
-                <button type="button" class="home-kpi" onclick="showFullView('relatorio')">
+                <button type="button" class="home-kpi" onclick="showFullView('relatorio')"><span class="home-kpi-chevron" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></span>
                     <span class="home-kpi-label">Receitas do mês</span>
                     <strong class="home-kpi-value">${money(income)}</strong>
                     <span class="home-kpi-label">${balance < 0 ? 'Falta até agora' : 'Sobra até agora'}</span>
-                    <strong class="home-kpi-value ${balance < 0 ? 'is-short' : 'is-positive'}">${money(Math.abs(balance))}</strong>
+                    <strong class="home-kpi-value ${balance < 0 ? 'is-short' : (balance > 0 ? 'is-positive' : '')}">${money(Math.abs(balance))}</strong>
                     <span class="home-kpi-foot">Total do mês ${money(monthTotal)}</span>
                 </button>
-                <button type="button" class="home-kpi" onclick="showFullView('contas')">
+                <button type="button" class="home-kpi" onclick="showFullView('contas')"><span class="home-kpi-chevron" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></span>
                     <span class="home-kpi-label">Compromissos</span>
                     <strong class="home-kpi-value">${money(commitments)}</strong>
                     <span class="home-kpi-label">Próximos 7 dias</span>
                     <strong class="home-kpi-value">${money(dueTotal)}</strong>
-                    <span class="home-kpi-foot is-link">Ver contas</span>
+                    <span class="home-kpi-foot">${dues.length === 1 ? '1 vencimento' : `${dues.length} vencimentos`} nos próximos 7 dias</span>
                 </button>`;
 
+            // 2027.3: cada linha abre a tela da conta. getUpcomingDues marca as fixas com "Fixa", os outros
+            // compromissos com "Compromisso" e os parcelamentos com o nome do cartão (ou "Parcelamento").
+            const dueView = due => due.detail === 'Fixa' ? 'despesas-fixas'
+                : due.detail === 'Compromisso' ? 'outros-compromissos' : 'parcelamentos';
             const dueRows = dues.slice(0, 6).map(due => `
-                <div class="home-due"><span class="home-due-date">${due.date.getDate()} ${AGENDA_WEEKDAYS[due.date.getDay()]}</span><span class="home-due-name">${sanitizeHtml(due.name)}</span><strong>${money(due.amount)}</strong></div>`).join('');
+                <button type="button" class="home-due" data-home-view="${dueView(due)}"><span class="home-due-date">${due.date.getDate()} ${AGENDA_WEEKDAYS[due.date.getDay()]}</span><span class="home-due-name">${sanitizeHtml(due.name)}</span><strong>${money(due.amount)}</strong></button>`).join('');
             const plansReadable = !moduleReadProblems.has('plans');
             const openPlans = plansReadable ? (moduleData.plans?.items || []).filter(plan => !plan.completedAt).slice(0, 3) : [];
             const planRows = openPlans.map(plan => {
                 const status = getPlanStatus(plan);
                 const amounts = status.target ? `${formatPlanCents(status.saved)} <span>de ${formatPlanCents(status.target)}</span>` : formatPlanCents(status.saved);
-                return `<div class="home-plan">
+                return `<button type="button" class="home-plan" data-home-plan="${sanitizeHtml(String(plan.id))}">
                     <div class="home-plan-top"><strong>${sanitizeHtml(plan.name)}</strong><span>${amounts}</span></div>
                     ${status.target ? `<span class="home-plan-bar" aria-hidden="true"><span style="width: ${status.percent}%"></span></span>` : ''}
                     <span class="home-plan-hint">${sanitizeHtml([planWhenText(plan, status), status.hint].filter(Boolean).join(' · '))}</span>
-                </div>`;
+                </button>`;
             }).join('');
             aside.innerHTML = `
                 <section class="home-card" aria-labelledby="home-dues-title">
@@ -13726,6 +14510,14 @@
                     </button>
                 </div>`;
         };
+
+        // 2027.3 · Linhas da coluna lateral do Início (computador): próximos 7 dias e planos.
+        document.getElementById('home-aside').addEventListener('click', event => {
+            const due = event.target.closest('[data-home-view]');
+            if (due) { showFullView(due.dataset.homeView); return; }
+            const plan = event.target.closest('[data-home-plan]');
+            if (plan) { showFullView('planos'); openPlanDetail(plan.dataset.homePlan); }
+        });
 
         // Acessibilidade dos overlays existentes. A pilha controla apenas foco e camadas:
         // não grava preferências nem altera dados. Cada modal conserva seu CSS/z-index de origem.
@@ -14008,6 +14800,7 @@
             }
             updateExpenseAfter();
             updateExpenseDateSummary();
+            syncExpenseDescLayout();
         };
         // Linha Data: hoje e agora, ou a data e a hora informadas.
         const updateExpenseDateSummary = () => {
@@ -14019,6 +14812,41 @@
             summary.textContent = date ? `${date}${time ? ` · ${time}` : ''}` : time ? `Hoje · ${time}` : editing ? 'Data do lançamento' : 'Hoje, agora';
         };
         ['expense-date', 'expense-time'].forEach(id => document.getElementById(id).addEventListener('input', updateExpenseDateSummary));
+
+        // 2027.4 · Descrição. O campo cresce com o texto; quando o texto não cabe ao lado do rótulo, a linha passa
+        // a mostrar o rótulo em cima e o texto inteiro embaixo. A decisão usa a largura ao lado do rótulo
+        // (88px do rótulo + 12px de espaço, como no CSS), para não alternar enquanto se digita. A descrição
+        // continua de uma linha só nos dados: Enter fecha o teclado e quebras coladas viram espaço.
+        const expenseDescField = document.getElementById('expense-desc');
+        const expenseDescMeter = document.createElement('canvas').getContext('2d');
+        const EXPENSE_DESC_LABEL_SPACE = 100;
+        const syncExpenseDescLayout = () => {
+            const row = document.getElementById('desc-container');
+            if (!row || !row.offsetParent) return;
+            const style = getComputedStyle(expenseDescField);
+            expenseDescMeter.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+            const room = row.clientWidth - EXPENSE_DESC_LABEL_SPACE - 4;
+            row.classList.toggle('is-stacked', expenseDescField.value.length > 0 && expenseDescMeter.measureText(expenseDescField.value).width > room);
+            expenseDescField.style.height = 'auto';
+            expenseDescField.style.height = `${expenseDescField.scrollHeight}px`;
+        };
+        expenseDescField.addEventListener('input', () => {
+            if (/[\r\n]/.test(expenseDescField.value)) {
+                const caret = expenseDescField.selectionStart;
+                expenseDescField.value = expenseDescField.value.replace(/[\r\n]+/g, ' ');
+                expenseDescField.setSelectionRange(caret, caret);
+            }
+            syncExpenseDescLayout();
+        });
+        expenseDescField.addEventListener('keydown', event => {
+            if (event.key !== 'Enter' || event.isComposing) return;
+            event.preventDefault();
+            expenseDescField.blur();
+        });
+        new MutationObserver(() => {
+            if (document.getElementById('modal-expense').classList.contains('active-modal')) requestAnimationFrame(syncExpenseDescLayout);
+        }).observe(document.getElementById('modal-expense'), { attributes: true, attributeFilter: ['class'] });
+        window.addEventListener('resize', () => { if (getTopModal()?.id === 'modal-expense') syncExpenseDescLayout(); });
         document.getElementById('expense-time').addEventListener('blur', () => setTimeout(updateExpenseDateSummary));
 
         // Prévia do saldo do envelope depois do gasto novo, no mês atual. Não grava nada.
@@ -14101,6 +14929,8 @@
         const ROW_ICONS = {
             edit: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>',
             delete: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>',
+            select: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>',
+            move: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M10 13h6M13.5 10.5 16 13l-2.5 2.5"/></svg>',
             more: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>'
         };
         const rowMenu = document.createElement('div');
@@ -14395,7 +15225,7 @@
                 document.getElementById('expense-modal-title').innerText = 'Registrar Gasto';
             }
             updateExpenseDateSummary();
-
+            syncExpenseDescLayout();
         };
 
         const openExpenseModal = (envId, expense = null) => {
@@ -14741,7 +15571,9 @@
         const PAYMENT_ICON_PATHS = {
             'Crédito': '<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10.5h18M7 15h3"/>',
             'Débito': '<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10.5h18"/>',
-            'Pix': '<path d="M12 3.5 20.5 12 12 20.5 3.5 12z"/><path d="m9 12 3-3 3 3-3 3z"/>',
+            // 2027.3: o símbolo do Pix (três peças, com o traço em ampulheta deitada no meio), preenchido e
+            // reduzido a 80% para ter o mesmo peso visual dos outros ícones de pagamento.
+            'Pix': '<g transform="translate(2.4 2.4) scale(0.8)" fill="currentColor" stroke="none"><path d="M5.283 18.36a3.505 3.505 0 0 0 2.493-1.032l3.6-3.6a.684.684 0 0 1 .946 0l3.613 3.613a3.504 3.504 0 0 0 2.493 1.032h.71l-4.56 4.56a3.647 3.647 0 0 1-5.156 0L4.85 18.36ZM18.428 5.627a3.505 3.505 0 0 0-2.493 1.032l-3.613 3.614a.67.67 0 0 1-.946 0l-3.6-3.6A3.505 3.505 0 0 0 5.283 5.64h-.434l4.573-4.572a3.646 3.646 0 0 1 5.156 0l4.559 4.559ZM1.068 9.422 3.79 6.699h1.492a2.483 2.483 0 0 1 1.744.722l3.6 3.6a1.73 1.73 0 0 0 2.443 0l3.614-3.613a2.482 2.482 0 0 1 1.744-.723h1.767l2.737 2.737a3.646 3.646 0 0 1 0 5.156l-2.736 2.736h-1.768a2.482 2.482 0 0 1-1.744-.722l-3.613-3.613a1.77 1.77 0 0 0-2.444 0l-3.6 3.6a2.483 2.483 0 0 1-1.744.722H3.791l-2.723-2.723a3.646 3.646 0 0 1 0-5.156"/></g>',
             'Dinheiro': '<rect x="3" y="6.5" width="18" height="11" rx="2"/><circle cx="12" cy="12" r="2.5"/>'
         };
         const paymentIconHtml = (method) => `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PAYMENT_ICON_PATHS[method] || '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'}</svg>`;
@@ -14779,6 +15611,8 @@
 
                 const item = document.createElement('div');
                 item.className = 'history-item history-row';
+                // 2027.3: só os gastos do mês atual podem entrar na seleção de vários.
+                if (current && editable) { item.classList.add('is-selectable'); item.expenseRef = exp; }
                 const main = document.createElement(editable ? 'button' : 'div');
                 main.className = 'history-row-main';
                 if (editable) {
@@ -14815,6 +15649,12 @@
                 const amount = document.createElement('strong');
                 amount.className = 'history-amount';
                 amount.textContent = formatCurrency(exp.amount);
+                if (current && editable) {
+                    const check = document.createElement('span');
+                    check.className = 'row-check';
+                    check.setAttribute('aria-hidden', 'true');
+                    main.append(check);
+                }
                 main.append(pay, copy, amount);
                 if (editable) main.setAttribute('aria-label', `Editar gasto: ${name.textContent}, ${amount.textContent}${valid ? `, ${dayLabel}` : ''}`);
                 item.appendChild(main);
@@ -14832,6 +15672,7 @@
                         event.stopPropagation();
                         openRowMenu(more, [
                             { label: 'Editar', icon: ROW_ICONS.edit, run: edit },
+                            ...(current ? [{ label: 'Selecionar', icon: ROW_ICONS.select, run: () => startExpenseSelection(list, exp) }] : []),
                             { label: 'Excluir', icon: ROW_ICONS.delete, danger: true, run: remove }
                         ]);
                     };
@@ -14839,6 +15680,208 @@
                 }
                 list.appendChild(item);
             });
+            syncExpenseSelection(list);
+        };
+
+        // =====================================================================
+        // 2027.3 · Selecionar vários gastos (Envelope aberto e Gastos avulsos, só os do mês atual).
+        // Entra pelo ⋯ de uma linha (Selecionar). Tocar nas linhas marca e desmarca; no topo, a quantidade e a
+        // soma, Cancelar e Todos; embaixo, Mover para… e Excluir. Excluir pede uma confirmação para o lote e
+        // segue os mesmos passos da exclusão de um gasto (registro do mês e gravação única por updateApp).
+        // Mover segue os passos de moveExpenseBetweenCategories, um gasto por vez, cada um gravado inteiro:
+        // se uma gravação falhar, para ali e avisa quantos foram movidos. Esc ou Cancelar saem da seleção.
+        // =====================================================================
+        const expenseSelection = { list: null, kind: null, selected: new Set() };
+        const selectionParts = (list) => {
+            const content = list?.closest('.modal-content');
+            return content ? { content, bar: content.querySelector('.select-bar'), actions: content.querySelector('.select-actions') } : null;
+        };
+        const ensureSelectionChrome = (list) => {
+            const content = list.closest('.modal-content');
+            if (content.querySelector('.select-bar')) return;
+            const bar = document.createElement('div');
+            bar.className = 'select-bar';
+            bar.hidden = true;
+            bar.innerHTML = `<button type="button" class="select-bar-btn" data-select-action="cancel">Cancelar</button>
+                <div class="select-bar-copy"><strong class="select-bar-count" aria-live="polite"></strong><span class="select-bar-sum"></span></div>
+                <button type="button" class="select-bar-btn" data-select-action="all">Todos</button>`;
+            content.querySelector('.sheet-bar').appendChild(bar);
+            const actions = document.createElement('div');
+            actions.className = 'select-actions';
+            actions.hidden = true;
+            actions.innerHTML = `<button type="button" class="select-action" data-select-action="move">${ROW_ICONS.move}<span>Mover para…</span></button>
+                <button type="button" class="select-action is-danger" data-select-action="delete">${ROW_ICONS.delete}<span>Excluir</span></button>`;
+            content.appendChild(actions);
+            content.addEventListener('click', event => {
+                const button = event.target.closest('[data-select-action]');
+                if (!button || expenseSelection.list?.closest('.modal-content') !== content) return;
+                const action = button.dataset.selectAction;
+                if (action === 'cancel') exitExpenseSelection();
+                else if (action === 'all') toggleAllSelection();
+                else if (action === 'move') chooseSelectionDestination(button);
+                else if (action === 'delete') deleteSelectedExpenses();
+            });
+        };
+        const selectableRows = (list) => Array.from(list.querySelectorAll('.history-item.is-selectable'));
+        const startExpenseSelection = (list, expense) => {
+            if (expenseSelection.list && expenseSelection.list !== list) exitExpenseSelection();
+            ensureSelectionChrome(list);
+            expenseSelection.list = list;
+            expenseSelection.kind = list.id === 'history-list' ? 'envelope' : 'standalone';
+            expenseSelection.selected = new Set(expense ? [expense] : []);
+            syncExpenseSelection(list);
+        };
+        const exitExpenseSelection = () => {
+            const list = expenseSelection.list;
+            expenseSelection.list = null;
+            expenseSelection.kind = null;
+            expenseSelection.selected = new Set();
+            if (!list) return;
+            const parts = selectionParts(list);
+            parts?.content.classList.remove('is-selecting');
+            if (parts?.bar) parts.bar.hidden = true;
+            if (parts?.actions) parts.actions.hidden = true;
+            selectableRows(list).forEach(row => {
+                row.classList.remove('is-selected');
+                const main = row.querySelector('.history-row-main');
+                main?.removeAttribute('aria-pressed');
+            });
+        };
+        const syncExpenseSelection = (list) => {
+            if (!list || expenseSelection.list !== list) return;
+            const rows = selectableRows(list);
+            const present = new Set(rows.map(row => row.expenseRef));
+            expenseSelection.selected = new Set([...expenseSelection.selected].filter(expense => present.has(expense)));
+            if (!rows.length) { exitExpenseSelection(); return; }
+            const parts = selectionParts(list);
+            parts.content.classList.add('is-selecting');
+            parts.bar.hidden = false;
+            parts.actions.hidden = false;
+            rows.forEach(row => {
+                const on = expenseSelection.selected.has(row.expenseRef);
+                row.classList.toggle('is-selected', on);
+                row.querySelector('.history-row-main')?.setAttribute('aria-pressed', String(on));
+            });
+            const count = expenseSelection.selected.size;
+            const sum = [...expenseSelection.selected].reduce((total, expense) => total + (finiteMoney(expense.amount) ? expense.amount : 0), 0);
+            parts.bar.querySelector('.select-bar-count').textContent = count === 0 ? 'Selecionar gastos' : (count === 1 ? '1 selecionado' : `${count} selecionados`);
+            parts.bar.querySelector('.select-bar-sum').textContent = count ? formatCurrency(sum) : 'Toque nos gastos';
+            parts.bar.querySelector('[data-select-action="all"]').textContent = count === rows.length ? 'Nenhum' : 'Todos';
+            parts.actions.querySelectorAll('.select-action').forEach(button => { button.disabled = count === 0; });
+        };
+        const toggleAllSelection = () => {
+            const list = expenseSelection.list;
+            const rows = selectableRows(list);
+            expenseSelection.selected = expenseSelection.selected.size === rows.length ? new Set() : new Set(rows.map(row => row.expenseRef));
+            syncExpenseSelection(list);
+        };
+        ['history-list', 'standalone-history-list'].forEach(id => {
+            document.getElementById(id).addEventListener('click', event => {
+                if (expenseSelection.list !== event.currentTarget) return;
+                const row = event.target.closest('.history-item');
+                if (!row) return;
+                event.preventDefault();
+                event.stopPropagation();
+                if (!row.classList.contains('is-selectable')) return;
+                if (expenseSelection.selected.has(row.expenseRef)) expenseSelection.selected.delete(row.expenseRef);
+                else expenseSelection.selected.add(row.expenseRef);
+                syncExpenseSelection(event.currentTarget);
+            }, true);
+        });
+        // Esc sai da seleção antes de fechar a folha; fechar a folha também encerra a seleção.
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Escape' || !expenseSelection.list || !rowMenu.hidden) return;
+            const modal = expenseSelection.list.closest('.modal-overlay');
+            if (getTopModal() !== modal) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            exitExpenseSelection();
+        }, true);
+        ['modal-history', 'modal-standalone-history'].forEach(id => {
+            const modal = document.getElementById(id);
+            new MutationObserver(() => {
+                if (!modal.classList.contains('active-modal') && expenseSelection.list && modal.contains(expenseSelection.list)) exitExpenseSelection();
+            }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+        });
+        const selectedCurrentExpenses = () => {
+            if (monthCycleState.lastObservedCycle !== getMonthKey()) checkMonthCycleBoundary();
+            const currentKey = getMonthKey();
+            const chosen = [...expenseSelection.selected];
+            if (expenseSelection.kind === 'envelope') {
+                const env = envelopes.find(item => item.id === currentHistoryEnvId);
+                const current = new Set(env ? getEnvCurrentExpenses(env) : []);
+                return { env, items: chosen.filter(expense => current.has(expense)), missing: chosen.filter(expense => !current.has(expense)).length };
+            }
+            const current = new Set(getStandaloneExpensesForPeriod(currentKey).filter(entry => standaloneExpenses.includes(entry)));
+            return { env: null, items: chosen.filter(expense => current.has(expense)), missing: chosen.filter(expense => !current.has(expense)).length };
+        };
+        const deleteSelectedExpenses = () => {
+            const count = expenseSelection.selected.size;
+            if (!count) return;
+            const sum = [...expenseSelection.selected].reduce((total, expense) => total + expense.amount, 0);
+            const kind = expenseSelection.kind;
+            showCustomConfirm('Excluir gastos', `Deseja excluir ${count === 1 ? 'este gasto' : `estes ${count} gastos`} (${formatCurrency(sum)})? Esta ação não pode ser desfeita.`, () => {
+                if (kind === 'standalone' && !ensureStandaloneCycle()) return;
+                const { env, items, missing } = selectedCurrentExpenses();
+                if (missing) alert(`${missing === 1 ? 'Um gasto já não está' : `${missing} gastos já não estão`} disponível no mês atual e ficou de fora.`);
+                if (!items.length) { exitExpenseSelection(); return; }
+                exitExpenseSelection();
+                if (kind === 'envelope') {
+                    if (!env) return;
+                    // Os mesmos passos de deleteExpense, para cada gasto, com uma gravação só no fim.
+                    items.forEach(expense => {
+                        const index = env.expenses.indexOf(expense);
+                        if (index === -1) return;
+                        if (expense.id != null && expense.id !== '') removeExpenseFromOpenLedger(env.id, expense.id);
+                        env.expenses.splice(index, 1);
+                    });
+                    updateApp();
+                } else {
+                    const removed = new Set(items);
+                    if (persistStandaloneExpenses(standaloneExpenses.filter(entry => !removed.has(entry)))) refreshStandaloneInterface();
+                }
+            });
+        };
+        const chooseSelectionDestination = (anchor) => {
+            if (!expenseSelection.selected.size) return;
+            const kind = expenseSelection.kind;
+            const sourceId = kind === 'envelope' ? currentHistoryEnvId : null;
+            const options = envelopes.filter(env => env.id !== sourceId).map(env => ({ label: env.name, icon: renderIconHtml(env.icon), run: () => moveSelectedExpenses(env.id) }));
+            if (kind === 'envelope') options.push({ label: 'Gastos avulsos', icon: standaloneExpenseIcon, run: () => moveSelectedExpenses(null) });
+            if (!options.length) { alert('Crie outro envelope para mover estes gastos.'); return; }
+            openRowMenu(anchor, options);
+        };
+        const moveSelectedExpenses = (destinationId) => {
+            const kind = expenseSelection.kind;
+            if (kind === 'standalone' && !ensureStandaloneCycle()) return;
+            const { items, missing } = selectedCurrentExpenses();
+            exitExpenseSelection();
+            const periodKey = getMonthKey();
+            let moved = 0, skipped = missing;
+            for (const expense of items) {
+                // Os mesmos passos de moveExpenseBetweenCategories, sem o formulário: muda só o lugar do gasto.
+                const source = kind === 'envelope' ? envelopes.find(env => env.id === currentHistoryEnvId && env.expenses.includes(expense)) : null;
+                const destination = destinationId === null ? null : envelopes.find(env => env.id === destinationId);
+                if ((kind === 'envelope' && !source) || (destinationId !== null && !destination)
+                    || getEntryPeriodKey(expense, periodKey) !== periodKey || (!destination && !getEntryPeriodKey({ date: expense.date }))) { skipped += 1; continue; }
+                const destinationEntries = destination
+                    ? getEnvelopeExpenseLists(destination, periodKey).flatMap(([entries]) => entries)
+                        .concat(openMonthlySnapshot?.envelopes.find(row => Number(row.id) === destination.id)?.retainedExpenses || [])
+                    : getStandaloneBackupExpenses();
+                const next = { ...expense, transferOrigin: getExpenseOrigin(source?.id ?? null, expense) };
+                if (destinationEntries.some(entry => String(entry.id) === String(next.id))) next.id = createUniqueNumericId(destinationEntries);
+                const nextEnvelopes = envelopes.map(env => {
+                    if (env === source) return { ...env, expenses: env.expenses.filter(entry => entry !== expense) };
+                    if (env === destination) return { ...env, expenses: [...env.expenses, next] };
+                    return env;
+                });
+                const nextStandaloneExpenses = destination ? standaloneExpenses.filter(entry => entry !== expense) : [...standaloneExpenses, next];
+                if (!updateApp({ nextEnvelopes, nextStandaloneExpenses,
+                    retainedExpenseChange: source ? { envelopeId: source.id, periodKey, before: expense, after: null } : null })) break;
+                moved += 1;
+            }
+            const notMoved = items.length + missing - moved;
+            if (notMoved > 0) alert(`${moved} de ${items.length + missing} gastos foram movidos. ${skipped ? 'Os demais já não estavam disponíveis no mês atual ou não têm data.' : 'A gravação falhou; os demais ficaram onde estavam.'}`);
         };
 
         const renderStandaloneHistory = (periodKey = standaloneHistoryPeriod ?? getMonthKey()) => {
