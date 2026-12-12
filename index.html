@@ -3967,6 +3967,16 @@
         .row-menu-item.is-danger { color: var(--danger); }
         .row-menu-icon { display: grid; place-items: center; width: 20px; color: var(--text-muted); }
         .row-menu-item.is-danger .row-menu-icon { color: var(--danger); }
+        /* 2027.7: aberto por um botão à esquerda (Mover para…), o menu sai alinhado à borda esquerda dele.
+           No toque (celular e tablet) o menu é um pouco maior, para o dedo e para a leitura: linhas de 50px (44px),
+           letra de 16,8px (15,2px) e largura mínima de 216px (176px). Com mouse, continua como antes. */
+        .row-menu.aligns-start { transform-origin: top left; }
+        .row-menu.aligns-start.opens-up { transform-origin: bottom left; }
+        @media (pointer: coarse) {
+            .row-menu { min-width: 216px; border-radius: 16px; }
+            .row-menu-item { min-height: 50px; gap: 12px; padding: 0 14px; font-size: 1.05rem; }
+            .row-menu-icon { width: 22px; }
+        }
 
         /* ---------- Folhas: cartões que sobem de baixo, com o traço para arrastar ---------- */
         /* Celular: largura total. Telas maiores: centralizadas na base, até 600 px (como as folhas do Material 3).
@@ -4075,13 +4085,19 @@
         .history-scope > button[aria-pressed="true"] { background-color: var(--card-bg); color: var(--text-main); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
         .history-tools-title { flex: 1; font-size: 0.95rem; font-weight: 600; color: var(--text-main); }
         .history-scope:not([hidden]) + .history-tools-title { display: none; }
-        .history-tool-btn { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: 12px; background-color: var(--fill-soft); color: var(--text-main); cursor: pointer; }
-        .history-tool-btn[aria-expanded="true"] { background-color: var(--primary-light-bg); color: var(--primary); }
+        /* 2027.7: a lupa tem o tamanho e os cantos dos botões da folha do envelope (calendário, lápis, lixeira).
+           Aberta, troca o cinza por um único fundo no tom do tema: a camada ::before da v110 (cantos de 8px), que
+           sobrava por cima e formava um anel claro com cantos para fora do botão, deixa de ser desenhada. */
+        .history-tool-btn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 14px; background-color: var(--fill-soft); color: var(--text-main); cursor: pointer; }
+        .history-tool-btn[aria-expanded="true"] { border-radius: 14px; background-color: var(--primary-light-bg); color: var(--primary); }
+        .history-tool-btn[aria-expanded="true"]::before { content: none; }
         #history-period-container, #standalone-history-period-container { margin: 8px 0 0 !important; }
         #history-period-container:not([style*="none"]) { display: flex !important; align-items: center; gap: 8px; }
         #history-period-container label, #standalone-history-period-container label { display: none !important; }
-        #history-period-select, #standalone-history-period { flex: 1; min-height: 42px; border-radius: 12px !important; }
-        #btn-delete-archive { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background-color: var(--fill-soft); color: var(--danger); }
+        /* 2027.7: a lixeira do período arquivado fica embaixo da lupa e ganha o mesmo tamanho e cantos (44px, 14px);
+           o seletor ao lado acompanha a altura, como os campos dos formulários (44px, cantos de 12px). */
+        #history-period-select, #standalone-history-period { flex: 1; min-height: 44px; border-radius: 12px !important; }
+        #btn-delete-archive { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background-color: var(--fill-soft); color: var(--danger); }
         #btn-delete-archive[hidden], #btn-delete-archive[style*="none"] { display: none !important; }
         /* Gastos por dia: ícone do pagamento, descrição, forma e hora, valor; tocar edita; o ⋯ mostra as opções. */
         .history-day { margin: 18px 2px 2px; font-size: 0.82rem; font-weight: 600; color: var(--text-muted); }
@@ -4591,18 +4607,21 @@
         #projection-scenario .projection-reimbursement-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         @media (max-width: 23em) { #projection-scenario .projection-reimbursement-fields { grid-template-columns: minmax(0, 1fr); } }
 
-        /* 4.1 · Registrar e editar gasto (2027.4, revisto na 2027.5 e na 2027.6).
+        /* 4.1 · Registrar e editar gasto (2027.4, revisto na 2027.5, 2027.6 e 2027.7).
            Data: a linha compacta (Data · data e hora ›) aparece também na edição. Tocar nela troca a linha pelos
-           campos "Data do gasto" e "Hora", sem o título "Data". 2027.6: os rótulos voltam para fora dos campos,
-           acima de cada um. Margem (4px) + rótulo (14px) + respiro (2px) + campo (34px) + folga embaixo (6px) somam
-           os mesmos 60px da linha compacta com a sua margem, então a janela não muda de tamanho. O campo fica um
-           pouco mais baixo que os outros formulários por isso; tocar no rótulo também foca o campo.
-           Descrição: o texto longo quebra a linha; sem caber ao lado do rótulo, passa para baixo dele. */
+           campos "Data do gasto" e "Hora", sem o título "Data", com os rótulos fora dos campos, acima de cada um.
+           2027.7: campos do tamanho da 2027.4 (44px, cantos de 12px) e com respiro: 14px da linha até o rótulo,
+           6px do rótulo ao campo e 14px do campo até a borda da caixa (a mesma folga das laterais). A janela cresce
+           um pouco ao abrir a data; tocar no rótulo também foca o campo.
+           Descrição e Data: sem as margens da v110 no topo (12px na Descrição, 8px na Data), o texto de cada linha
+           fica no meio dela, com o mesmo espaço acima e abaixo. O texto longo da Descrição quebra a linha; sem caber
+           ao lado do rótulo, passa para baixo dele. */
         #modal-expense #toggle-date-btn[aria-expanded="true"] { display: none !important; }
-        #modal-expense #date-container { gap: 8px; margin: 4px 0 0; padding: 0 0 6px; align-items: end; }
+        #modal-expense #desc-container, #modal-expense #toggle-date-btn { margin-top: 0; }
+        #modal-expense #date-container { gap: 10px; margin: 0; padding: 14px 0; align-items: end; }
         #modal-expense #date-container > div { min-width: 0; }
-        #modal-expense #date-container label { display: block; margin: 0 0 2px; font-size: 0.75rem; line-height: 14px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        #modal-expense #date-container input { display: block; width: 100%; height: 34px; min-height: 0; padding: 0 12px; border: 1px solid var(--input-border); border-radius: 10px; background-color: var(--card-bg); font-size: 16px; line-height: 20px; box-shadow: none; }
+        #modal-expense #date-container label { display: block; margin: 0 0 6px; font-size: 0.8rem; line-height: 16px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #modal-expense #date-container input { display: block; width: 100%; height: 44px; min-height: 0; padding: 0 12px; border: 1px solid var(--input-border); border-radius: 12px; background-color: var(--card-bg); font-size: 16px; line-height: 20px; box-shadow: none; }
         #modal-expense #date-container input:focus { border-color: var(--primary); outline: none; box-shadow: none; }
         #desc-container textarea { flex: 1; min-width: 0; height: auto; margin: 0; padding: 0; border: 0; background: none; color: var(--text-main); font: inherit; font-size: 16px; font-weight: 500; line-height: 1.35; resize: none; overflow: hidden; }
         #desc-container textarea:focus { outline: none; }
@@ -5994,7 +6013,7 @@
                     <p>Use o aplicativo em uma aba por vez para evitar conflitos nas alterações.</p>
 
                     <div style="border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 4px; font-size: 0.85rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;">
-                        <span><strong>Versão:</strong> 2027.6</span>
+                        <span><strong>Versão:</strong> 2027.7</span>
                         <span><strong>Desenvolvedor:</strong> Ricardo Soares</span>
                         <span>© 2026 | Todos os direitos reservados.</span>
                         <span>Gratuito para uso pessoal. Proibida a reprodução, adaptação, redistribuição ou comercialização não autorizada do código-fonte.</span>
@@ -15042,7 +15061,9 @@
             anchor?.setAttribute('aria-expanded', 'false');
             if (restoreFocus && anchor?.isConnected) anchor.focus({ preventScroll: true });
         };
-        const openRowMenu = (anchor, items) => {
+        // 2027.7: alignStart alinha o menu pela borda esquerda do botão (Mover para…, à esquerda); sem ele,
+        // o menu continua alinhado pela borda direita, como no ⋯ das linhas.
+        const openRowMenu = (anchor, items, { alignStart = false } = {}) => {
             if (rowMenuAnchor === anchor && !rowMenu.hidden) { closeRowMenu(); return; }
             closeRowMenu();
             // Dentro de uma janela, o menu fica nela (o restante do app está inerte enquanto ela está aberta).
@@ -15070,8 +15091,10 @@
             const height = rowMenu.offsetHeight;
             const below = rect.bottom + height + 8 <= hostRect.bottom;
             rowMenu.style.top = `${(below ? rect.bottom + 4 : rect.top - height - 4) - hostRect.top}px`;
-            rowMenu.style.left = `${Math.max(8, Math.min(rect.right - width, hostRect.right - width - 8) - hostRect.left)}px`;
+            const left = alignStart ? rect.left : rect.right - width;
+            rowMenu.style.left = `${Math.max(8, Math.min(left, hostRect.right - width - 8) - hostRect.left)}px`;
             rowMenu.classList.toggle('opens-up', !below);
+            rowMenu.classList.toggle('aligns-start', alignStart);
             rowMenu.querySelector('button')?.focus({ preventScroll: true });
         };
         document.addEventListener('pointerdown', event => {
@@ -15966,7 +15989,7 @@
             const options = envelopes.filter(env => env.id !== sourceId).map(env => ({ label: env.name, icon: renderIconHtml(env.icon), run: () => moveSelectedExpenses(env.id) }));
             if (kind === 'envelope') options.push({ label: 'Gastos avulsos', icon: standaloneExpenseIcon, run: () => moveSelectedExpenses(null) });
             if (!options.length) { alert('Crie outro envelope para mover estes gastos.'); return; }
-            openRowMenu(anchor, options);
+            openRowMenu(anchor, options, { alignStart: true });
         };
         const moveSelectedExpenses = (destinationId) => {
             const kind = expenseSelection.kind;

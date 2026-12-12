@@ -1,3 +1,4 @@
+// v2027.7 (app 2027.7): campos de data com respiro, Descrição centrada, menu Mover maior no toque, lupa sem camada dupla.
 // v2027.6 (app 2027.6): busca por data e Recentes, aviso do Mês mais discreto, rótulos da data fora dos campos.
 // v2027.5 (app 2027.5): Histórico e Projeção com a largura das outras telas no celular.
 // v2027.4 (app 2027.4): formulário de gasto — data só com os campos ao tocar na linha, descrição longa quebrando a linha; espaço na busca do envelope.
@@ -58,7 +59,7 @@
 // v56: Organização de parcelamentos por banco e despesas, com rascunho e controles compartilhados.
 // v55: Refinamentos visuais do Histórico mensal, seletor de envelope e nomes da Projeção.
 // v54: Mantém retenção de 12 meses e legenda refinada; restaura a abertura e a navegação originais.
-const CACHE_NAME = 'envelopes-cache-v2027-6';
+const CACHE_NAME = 'envelopes-cache-v2027-7';
 // A raiz do escopo é o endereço canônico, sem redirecionamento de index.html.
 const APP_SHELL_URL = new URL('./', self.registration.scope).href;
 const APP_SHELL_REQUEST = new Request(APP_SHELL_URL, { cache: 'reload', redirect: 'error' });
