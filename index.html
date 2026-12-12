@@ -4303,7 +4303,13 @@
         .settings-menu-hint { margin: 6px 0 0; font-size: 0.78rem; color: var(--text-muted); }
         #app-container.layout-wide .settings-compact-only { display: none; }
         .settings-interface .settings-label-group + .settings-label-group { margin-top: 12px; }
-        .settings-backup-import { margin-top: 8px; }
+        /* 2027.6: Exportar e Importar ficam num grupo com espaço fixo: 12px lado a lado e 16px visíveis quando um
+           fica embaixo do outro (antes, lado a lado, sobravam só 4px). O fundo de cada botão fica um pouco menor
+           (38px visíveis), mas a área de toque continua com 44px de altura. */
+        .settings-backup-buttons { display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: 12px; }
+        .settings-backup-buttons .settings-backup-action { margin-top: 0; padding: 9px 12px; gap: 7px; font-size: 0.82rem; }
+        .settings-backup-buttons .settings-backup-action::before { inset: 3px 0; }
+        .settings-backup-buttons .settings-backup-action svg { width: 16px; height: 16px; }
         .menu-mode-btn { min-width: 0; min-height: 44px; padding: 8px 4px; border: 0; background: transparent; color: var(--text-main); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
         .menu-mode-btn + .menu-mode-btn { border-left: 1px solid var(--border-color); }
         .menu-mode-btn[aria-pressed="true"] { background: var(--primary-light-bg); color: var(--primary); }
@@ -4410,7 +4416,7 @@
         .chart-dashboard { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; align-items: start; }
         .chart-insights { display: contents; }
         .chart-card { min-width: 0; padding: 16px; border: 1px solid var(--border-color); border-radius: var(--card-radius); background-color: var(--card-bg); box-shadow: var(--card-shadow); }
-        .chart-card-donut { padding: 12px 12px 14px; touch-action: pan-y; }
+        .chart-card-donut { padding: 12px 12px 14px; touch-action: pan-y pinch-zoom; }
         .chart-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
         .chart-pager-copy { text-align: center; min-width: 0; }
         .chart-pager-copy h3 { margin: 0; font-size: 1rem; font-weight: 700; }
@@ -4585,17 +4591,19 @@
         #projection-scenario .projection-reimbursement-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         @media (max-width: 23em) { #projection-scenario .projection-reimbursement-fields { grid-template-columns: minmax(0, 1fr); } }
 
-        /* 4.1 · Registrar e editar gasto (2027.4, revisto na 2027.5).
+        /* 4.1 · Registrar e editar gasto (2027.4, revisto na 2027.5 e na 2027.6).
            Data: a linha compacta (Data · data e hora ›) aparece também na edição. Tocar nela troca a linha pelos
-           campos "Data do gasto" e "Hora", na mesma altura (rótulo pequeno dentro de cada campo), sem o título.
+           campos "Data do gasto" e "Hora", sem o título "Data". 2027.6: os rótulos voltam para fora dos campos,
+           acima de cada um. Margem (4px) + rótulo (14px) + respiro (2px) + campo (34px) + folga embaixo (6px) somam
+           os mesmos 60px da linha compacta com a sua margem, então a janela não muda de tamanho. O campo fica um
+           pouco mais baixo que os outros formulários por isso; tocar no rótulo também foca o campo.
            Descrição: o texto longo quebra a linha; sem caber ao lado do rótulo, passa para baixo dele. */
         #modal-expense #toggle-date-btn[aria-expanded="true"] { display: none !important; }
-        #modal-expense #date-container { gap: 8px; min-height: 52px; margin: 8px 0 0; padding: 4px 0; align-items: center; }
-        #modal-expense #date-container > div { display: flex; flex-direction: column; justify-content: center; min-width: 0; min-height: 44px; padding: 3px 10px; border: 1px solid var(--input-border); border-radius: 12px; background-color: var(--card-bg); }
-        #modal-expense #date-container > div:focus-within { border-color: var(--primary); }
-        #modal-expense #date-container label { margin: 0; font-size: 0.68rem; line-height: 1.2; color: var(--text-muted); }
-        #modal-expense #date-container input { min-height: 0; height: 22px; padding: 0; border: 0; border-radius: 0; background: none; font-size: 16px; line-height: 22px; box-shadow: none; }
-        #modal-expense #date-container input:focus { outline: none; box-shadow: none; }
+        #modal-expense #date-container { gap: 8px; margin: 4px 0 0; padding: 0 0 6px; align-items: end; }
+        #modal-expense #date-container > div { min-width: 0; }
+        #modal-expense #date-container label { display: block; margin: 0 0 2px; font-size: 0.75rem; line-height: 14px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #modal-expense #date-container input { display: block; width: 100%; height: 34px; min-height: 0; padding: 0 12px; border: 1px solid var(--input-border); border-radius: 10px; background-color: var(--card-bg); font-size: 16px; line-height: 20px; box-shadow: none; }
+        #modal-expense #date-container input:focus { border-color: var(--primary); outline: none; box-shadow: none; }
         #desc-container textarea { flex: 1; min-width: 0; height: auto; margin: 0; padding: 0; border: 0; background: none; color: var(--text-main); font: inherit; font-size: 16px; font-weight: 500; line-height: 1.35; resize: none; overflow: hidden; }
         #desc-container textarea:focus { outline: none; }
         #desc-container textarea::placeholder { color: var(--text-muted); font-weight: 400; }
@@ -4607,29 +4615,32 @@
         .history-search-panel { margin-top: 10px; }
 
         /* 5.1 · Histórico e Projeção no celular (2027.5). Sem a folha branca em volta, como no Resumo e nos
-           Gráficos: os cartões dos meses ficam direto sobre o fundo, na mesma largura das outras telas, com o
-           contorno, o raio e a sombra dos cartões do redesenho. Antes, folha e cartão somavam margens e o texto
-           ficava com 289px num iPhone de 375px (301px na v110); agora fica com cerca de 317px.
+           Gráficos: os cartões dos meses ficam direto sobre o fundo, na mesma largura das outras telas. Antes, folha
+           e cartão somavam margens e o texto ficava com 289px num iPhone de 375px (301px na v110); agora fica com
+           cerca de 317px. 2027.6: o contorno, o raio e a ausência de sombra passam a ser os mesmos dos cartões do
+           Resumo do Mês (1px na cor dos campos, raio de 12px); o contorno de antes sumia sobre o fundo cinza.
            No tablet e no computador nada muda. */
         @media (max-width: 767px) {
             #view-monthly-history > .full-view-content { padding: 0 !important; border: 0; border-radius: 0 !important; background: transparent; box-shadow: none; }
-            #view-monthly-history .monthly-snapshot-card { margin-bottom: 10px; padding: 14px 16px; border: 1px solid var(--border-color); border-radius: var(--card-radius); box-shadow: var(--card-shadow); }
+            #view-monthly-history .monthly-snapshot-card { margin-bottom: 10px; padding: 14px 16px; border: 1px solid var(--input-border); border-radius: 12px; box-shadow: none; }
             #view-monthly-history .monthly-history-intro { margin: 2px 4px 12px; }
             #view-monthly-history .projection-toolbar { padding: 0 4px; }
         }
 
         /* 5.2 · Mês › Resumo: o aviso de envelopes acima do orçamento (ou de 90% usado) acompanha os cartões:
-           cantos arredondados, contorno e fundo suaves na cor do alerta, um ícone e o texto na mesma cor.
-           Sai a faixa com a borda lateral. */
+           cantos arredondados, contorno e fundo suaves na cor do alerta e um ícone. Sai a faixa com a borda lateral.
+           2027.6: mais discreto. O texto passa para a cor normal e só o ícone leva a cor do alerta; fundo e
+           contorno ficam bem mais leves e o raio é o dos cartões do Resumo (12px). Um envelope acima do orçamento
+           pede atenção, não é um erro: os valores em vermelho já ficam no próprio envelope. */
         #view-financial-report .financial-notice {
             display: flex;
             align-items: center;
             gap: 10px;
             padding: 12px 14px;
-            border: 1px solid color-mix(in srgb, var(--warn) 24%, transparent);
-            border-radius: 14px;
-            background-color: color-mix(in srgb, var(--warn) 8%, var(--card-bg));
-            color: color-mix(in srgb, var(--warn) 85%, var(--text-main));
+            border: 1px solid color-mix(in srgb, var(--warn) 14%, transparent);
+            border-radius: 12px;
+            background-color: color-mix(in srgb, var(--warn) 4%, var(--card-bg));
+            color: var(--text-main);
             font-size: 0.88rem;
             font-weight: 600;
             line-height: 1.35;
@@ -4639,16 +4650,16 @@
             flex: none;
             width: 18px;
             height: 18px;
-            background-color: currentColor;
+            background-color: var(--warn);
             -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5M12 16.5h.01'/%3E%3C/svg%3E") center / contain no-repeat;
             mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5M12 16.5h.01'/%3E%3C/svg%3E") center / contain no-repeat;
         }
         #view-financial-report .financial-notice-over {
-            border-color: color-mix(in srgb, var(--danger) 22%, transparent);
-            background-color: color-mix(in srgb, var(--danger) 7%, var(--card-bg));
-            color: color-mix(in srgb, var(--danger) 88%, var(--text-main));
+            border-color: color-mix(in srgb, var(--danger) 14%, transparent);
+            background-color: color-mix(in srgb, var(--danger) 4%, var(--card-bg));
         }
         #view-financial-report .financial-notice-over::before {
+            background-color: var(--danger);
             -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'/%3E%3Cpath d='M12 9v4.5M12 17h.01'/%3E%3C/svg%3E");
             mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'/%3E%3Cpath d='M12 9v4.5M12 17h.01'/%3E%3C/svg%3E");
         }
@@ -5942,6 +5953,8 @@
                                 <span id="settings-backup-reminder-text">Já faz 30 dias desde a última solicitação de backup completo.</span>
                                 <button type="button" class="settings-backup-dismiss" onclick="dismissBackupReminder()" aria-label="Dispensar lembrete de backup por 30 dias">Agora não</button>
                             </div>
+                            <!-- 2027.6: os dois botões num grupo com espaço fixo entre eles (lado a lado quando cabem). -->
+                            <div class="settings-backup-buttons">
                             <button type="button" class="settings-backup-action" id="settings-backup-export" onclick="openBackupFromSettings()">
                                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M4 17v3h16v-3"></path></svg>
                                 Exportar backup
@@ -5951,6 +5964,7 @@
                                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"></path><path d="m7 8 5-5 5 5"></path><path d="M4 17v3h16v-3"></path></svg>
                                 Importar backup
                             </button>
+                            </div>
                         </div>
                             </div>
                         </details>
@@ -5980,7 +5994,7 @@
                     <p>Use o aplicativo em uma aba por vez para evitar conflitos nas alterações.</p>
 
                     <div style="border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 4px; font-size: 0.85rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;">
-                        <span><strong>Versão:</strong> 2027.5</span>
+                        <span><strong>Versão:</strong> 2027.6</span>
                         <span><strong>Desenvolvedor:</strong> Ricardo Soares</span>
                         <span>© 2026 | Todos os direitos reservados.</span>
                         <span>Gratuito para uso pessoal. Proibida a reprodução, adaptação, redistribuição ou comercialização não autorizada do código-fonte.</span>
@@ -8991,6 +9005,10 @@
             };
             drawer.addEventListener('pointerup', finishSwipe);
             drawer.addEventListener('pointercancel', finishSwipe);
+            // 2027.6: se o sistema tomar o toque no meio do arraste (notificação, troca de app), o painel volta à
+            // posição aberta em vez de ficar parado no meio. Só a captura do próprio painel conta: a do item tocado
+            // é perdida de propósito quando o arraste começa (o mesmo cuidado do seletor e da reordenação).
+            drawer.addEventListener('lostpointercapture', event => { if (event.target === drawer) finishSwipe(event); });
             drawer.addEventListener('click', event => {
                 if (!suppressClick) return;
                 event.preventDefault();
@@ -10183,20 +10201,25 @@
         // =====================================================================
         // 2027.3 · Busca geral. Procura nos gastos dos envelopes e dos avulsos e, se marcados, nos cadastros de
         // Contas e nos Planos. "Este mês" é o padrão; "Todos os meses" inclui os períodos que o app guarda.
-        // Usa as mesmas regras da busca do envelope (sem acento; valor como 23,40 ou 23.40). Só lê os dados.
+        // Usa as mesmas regras da busca do envelope (sem acento; valor como 23,40 ou 23.40; desde a 2027.6,
+        // também a data completa do gasto, como 12/12/2026, 12/12/26 ou 12122026). Só lê os dados.
         // Tocar num resultado abre o que já existe: a edição do gasto do mês, o envelope (ou os avulsos) no mês
         // arquivado, a tela da conta ou o plano.
+        // 2027.6: com o campo vazio, mostra os gastos mais recentes dentro dos filtros ("Recentes").
         // =====================================================================
         const searchState = { scope: 'month', areas: new Set(['envelopes', 'avulsos']) };
         let searchResults = [];
         const SEARCH_LIMIT = 200;
+        const SEARCH_RECENT_LIMIT = 6;
         const searchTokens = (value) => {
             const query = normalizeHistorySearch(String(value || '').replace(/r\$\s*(?=\d)/gi, ''));
-            return query ? query.split(' ').map(text => ({ text, cents: historySearchCents(text) })) : [];
+            return query ? query.split(' ').map(text => ({ text, cents: historySearchCents(text), day: historySearchDate(text) })) : [];
         };
-        const searchHit = (tokens, text, amount) => {
+        // Uma data digitada também acha o gasto daquele dia. Contas e planos não têm data de gasto (day vazio).
+        const searchHit = (tokens, text, amount, day = '') => {
             const cents = Number.isFinite(amount) ? Number(historySearchFormatter.format(amount).replace(/\D/g, '')) : null;
-            return tokens.every(token => text.includes(token.text) || (token.cents !== null && cents === token.cents));
+            return tokens.every(token => text.includes(token.text) || (token.cents !== null && cents === token.cents)
+                || (token.day !== null && token.day === day));
         };
         const collectSearchEntries = () => {
             const currentKey = getMonthKey();
@@ -10229,6 +10252,24 @@
             }
             return out;
         };
+        // Uma linha de resultado (gasto, conta ou plano). O índice aponta para searchResults, usado ao tocar.
+        const searchRowHtml = (item, index) => {
+            let icon, name, meta, amount;
+            if (item.kind === 'expense') {
+                const date = parseEntryDate(item.entry.date);
+                // 2027.6: data inválida (registro antigo importado) fica sem o dia, em vez de "NaN/NaN".
+                const when = Number.isNaN(date.getTime()) ? '' : `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}`;
+                icon = paymentIconHtml(item.entry.paymentMethod);
+                name = item.entry.desc || 'Gasto sem descrição';
+                meta = [item.place, when, item.entry.paymentMethod].filter(Boolean).join(' · ');
+                amount = item.entry.amount;
+            } else {
+                icon = item.planId ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 4V3h6v1M9 12l2 2 4-4"></path></svg>'
+                    : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>';
+                name = item.name; meta = item.meta; amount = item.amount;
+            }
+            return `<button type="button" class="search-row" data-search-index="${index}"><span class="search-row-icon">${icon}</span><span class="search-row-copy"><span class="search-row-name">${sanitizeHtml(name)}</span><span class="search-row-meta">${sanitizeHtml(meta)}</span></span><strong>${sanitizeHtml(formatCurrency(amount))}</strong></button>`;
+        };
         const renderSearch = () => {
             const input = document.getElementById('search-input');
             const summary = document.getElementById('search-summary');
@@ -10236,15 +10277,23 @@
             document.querySelectorAll('[data-search-scope]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.searchScope === searchState.scope)));
             document.querySelectorAll('[data-search-area]').forEach(button => button.setAttribute('aria-pressed', String(searchState.areas.has(button.dataset.searchArea))));
             const tokens = searchTokens(input.value);
+            const currentKey = getMonthKey();
             searchResults = [];
             if (!tokens.length) {
+                // Recentes: os últimos gastos por data e hora, no período e nos lugares marcados. Ao digitar, some.
                 summary.textContent = '';
-                host.innerHTML = '<p class="search-hint">Busque por descrição, envelope, forma de pagamento ou valor.</p>';
+                searchResults = collectSearchEntries().filter(item => searchState.scope === 'all' || item.period === currentKey)
+                    .sort((a, b) => expenseDateTime(b.entry) - expenseDateTime(a.entry) || (Number(b.entry.id) || 0) - (Number(a.entry.id) || 0))
+                    .slice(0, SEARCH_RECENT_LIMIT);
+                host.innerHTML = searchResults.length
+                    ? `<section class="search-group"><h3>Recentes</h3>${searchResults.map(searchRowHtml).join('')}</section>`
+                    : '<p class="search-hint">Busque por descrição, envelope, forma de pagamento ou valor.</p>';
                 return;
             }
-            const currentKey = getMonthKey();
+            const hasDay = tokens.some(token => token.day !== null);
             const expenses = collectSearchEntries().filter(item => searchHit(tokens,
-                normalizeHistorySearch(`${item.entry.desc || ''} ${item.place} ${item.entry.paymentMethod || ''}`), item.entry.amount));
+                normalizeHistorySearch(`${item.entry.desc || ''} ${item.place} ${item.entry.paymentMethod || ''}`), item.entry.amount,
+                hasDay ? historySearchDayKey(item.entry) : ''));
             const visible = searchState.scope === 'all' ? expenses : expenses.filter(item => item.period === currentKey);
             const hiddenCount = expenses.length - visible.length;
             visible.sort((a, b) => b.period.localeCompare(a.period) || expenseDateTime(b.entry) - expenseDateTime(a.entry));
@@ -10258,20 +10307,7 @@
                 const title = item.kind === 'record' ? item.group : (() => { const [year, month] = item.period.split('-').map(Number); return `${MONTH_NAMES_LONG[month - 1]} de ${year}`; })();
                 let group = groups.find(entry => entry.title === title);
                 if (!group) { group = { title, rows: [] }; groups.push(group); }
-                let icon, name, meta, amount;
-                if (item.kind === 'expense') {
-                    const date = parseEntryDate(item.entry.date);
-                    const when = date ? `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}` : '';
-                    icon = paymentIconHtml(item.entry.paymentMethod);
-                    name = item.entry.desc || 'Gasto sem descrição';
-                    meta = [item.place, when, item.entry.paymentMethod].filter(Boolean).join(' · ');
-                    amount = item.entry.amount;
-                } else {
-                    icon = item.planId ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 4V3h6v1M9 12l2 2 4-4"></path></svg>'
-                        : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>';
-                    name = item.name; meta = item.meta; amount = item.amount;
-                }
-                group.rows.push(`<button type="button" class="search-row" data-search-index="${index}"><span class="search-row-icon">${icon}</span><span class="search-row-copy"><span class="search-row-name">${sanitizeHtml(name)}</span><span class="search-row-meta">${sanitizeHtml(meta)}</span></span><strong>${sanitizeHtml(formatCurrency(amount))}</strong></button>`);
+                group.rows.push(searchRowHtml(item, index));
             });
             host.innerHTML = (groups.length ? groups.map(group => `<section class="search-group"><h3>${sanitizeHtml(group.title)}</h3>${group.rows.join('')}</section>`).join('')
                 : '<p class="search-hint">Nada encontrado com esses filtros.</p>')
@@ -14976,6 +15012,8 @@
                 };
                 grabber.addEventListener('pointerup', finish);
                 grabber.addEventListener('pointercancel', finish);
+                // 2027.6: se o toque for perdido no meio do arraste, a folha volta ao lugar (sem fechar).
+                grabber.addEventListener('lostpointercapture', event => { if (event.target === grabber) finish(event); });
             });
         })();
 
@@ -15526,6 +15564,24 @@
             const cents = Math.round(Number(raw.replace(/\./g, '').replace(',', '.')) * 100);
             return Number.isSafeInteger(cents) ? cents : null;
         };
+        // 2027.6: leitura de data para busca. Só a data completa e existente no calendário: 12/12/2026, 12/12/26,
+        // 12122026 (também com - ou .). Dia e mês sozinhos continuam texto, para não confundir "3/12" de uma
+        // parcela na descrição. Devolve AAAA-MM-DD, comparado ao dia local do gasto (o mesmo que as listas mostram).
+        const historySearchDate = value => {
+            const match = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2}|\d{4})$/.exec(value) || /^(\d{2})(\d{2})(\d{4})$/.exec(value);
+            if (!match) return null;
+            const day = Number(match[1]);
+            const month = Number(match[2]);
+            const year = match[3].length === 2 ? 2000 + Number(match[3]) : Number(match[3]);
+            const date = new Date(year, month - 1, day);
+            if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+            return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        };
+        const historySearchDayKey = entry => {
+            const date = parseEntryDate(entry?.date || '');
+            return Number.isNaN(date.getTime()) ? ''
+                : `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+        };
         const resetHistorySearch = kind => {
             const config = historySearchConfig[kind];
             Object.assign(historySearchViews[kind], { period: kind === 'envelope' ? 'current' : null, periodBeforeSearch: null, rows: [], monthKey: null, canEdit: false, onEdit: null, onDelete: null, periodLabels: null, archiveContexts: null, allowBulk: false });
@@ -15586,7 +15642,8 @@
                 monthKey: getMonthKey(),
                 rows: entries.filter(Boolean).map(expense => ({ expense,
                     text: normalizeHistorySearch(`${expense.desc || ''} ${expense.paymentMethod || ''}`),
-                    cents: Number(historySearchFormatter.format(expense.amount).replace(/\D/g, '')), time: expenseDateTime(expense)
+                    cents: Number(historySearchFormatter.format(expense.amount).replace(/\D/g, '')), time: expenseDateTime(expense),
+                    day: historySearchDayKey(expense)
                 })).sort((a, b) => b.time - a.time)
             });
             applyHistorySearch(kind);
@@ -15602,9 +15659,10 @@
             }
             const input = document.getElementById(config.prefix + '-input');
             const query = normalizeHistorySearch(input.value.replace(/r\$\s*(?=\d)/gi, ''));
-            const tokens = query ? query.split(' ').map(text => ({ text, cents: historySearchCents(text) })) : [];
+            // 2027.6: a data completa (12/12/2026, 12/12/26 ou 12122026) também acha os gastos daquele dia.
+            const tokens = query ? query.split(' ').map(text => ({ text, cents: historySearchCents(text), day: historySearchDate(text) })) : [];
             const rows = tokens.length ? view.rows.filter(row => tokens.every(token => row.text.includes(token.text)
-                || (token.cents !== null && row.cents === token.cents))) : view.rows;
+                || (token.cents !== null && row.cents === token.cents) || (token.day !== null && row.day === token.day))) : view.rows;
             const list = document.getElementById(config.list);
             const scrollTop = resetScroll ? 0 : list.scrollTop;
             renderExpenseHistoryRows(list, rows.map(row => row.expense), view.canEdit, view.onEdit, view.onDelete,
