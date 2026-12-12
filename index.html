@@ -4734,10 +4734,11 @@
         .bills-week li[data-jump]:focus-visible b { outline: 2px solid var(--primary); outline-offset: 2px; }
         .bills-week li.is-selected:not(.is-today) b { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--primary) 45%, transparent); }
         .bills-row { position: relative; }
-        .bills-row.is-jump::before { content: ""; position: absolute; inset: 2px -8px; z-index: -1; border-radius: 12px; background-color: color-mix(in srgb, var(--primary) 8%, transparent); animation: bills-jump 1.3s ease-out forwards; pointer-events: none; }
+        .bills-row.is-jump::before { content: ""; position: absolute; inset: 2px -8px; z-index: -1; border-radius: 12px; background-color: color-mix(in srgb, var(--primary) 8%, transparent); animation: bills-jump 1.1s ease-out forwards; pointer-events: none; }
         .bills-group { position: relative; z-index: 0; }
-        /* 2027.12: acende em 0,25s, fica 0,45s e apaga até 1,3s. */
-        @keyframes bills-jump { 0% { opacity: 0; } 20% { opacity: 1; } 55% { opacity: 1; } 100% { opacity: 0; } }
+        /* 2027.12: acende em 0,25s, fica 0,45s e apaga até 1,3s.
+           2027.15: 1,1s no total. Acende no mesmo tempo (0,25s), fica 0,4s e apaga em 0,45s (antes 0,6s). */
+        @keyframes bills-jump { 0% { opacity: 0; } 23% { opacity: 1; } 60% { opacity: 1; } 100% { opacity: 0; } }
         @media (prefers-reduced-motion: reduce) { .bills-row.is-jump::before { animation-duration: 0.01s; } }
         /* Faixa Desfazer das contas pagas: o mesmo desenho da faixa de desfazer dos envelopes. */
         #bill-undo {
@@ -6127,7 +6128,7 @@
                     <p>Use o app em uma única aba ou janela por vez, para não perder alterações.</p>
 
                     <div style="border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 4px; font-size: 0.85rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;">
-                        <span><strong>Versão:</strong> 2027.14</span>
+                        <span><strong>Versão:</strong> 2027.15</span>
                         <span>© 2026 Ricardo Soares. Todos os direitos reservados.</span>
                         <span>Uso pessoal gratuito. É proibido reproduzir, adaptar, redistribuir ou vender o código-fonte sem autorização.</span>
                     </div>
@@ -10947,16 +10948,29 @@
             if (reduce) { requestAnimationFrame(highlight); return; }
             // A rolagem terminou quando a conta fica parada por alguns quadros (vale para a página e para a
             // lista com rolagem própria); no máximo 1,5s de espera.
+            // 2027.15: o destaque começa já na desaceleração final: depois de a rolagem ganhar velocidade
+            // (1 px/ms), quando ela cai abaixo de 0,35 px/ms. A velocidade é medida por tempo, não por quadro,
+            // e vale igual em telas de 60 e 120 Hz. Rolagens curtas, que não chegam a ganhar velocidade,
+            // continuam esperando a parada, como antes.
             const start = performance.now();
             let last = null;
+            let lastTime = 0;
             let still = 0;
-            const watch = () => {
+            let peak = 0;
+            const watch = (now) => {
                 if (token !== billJumpToken) return;
                 const top = row.getBoundingClientRect().top;
-                still = last !== null && Math.abs(top - last) < 0.5 ? still + 1 : 0;
+                let speed = Infinity;
+                if (last !== null) {
+                    const moved = Math.abs(top - last);
+                    speed = moved / Math.max(1, now - lastTime);
+                    peak = Math.max(peak, speed);
+                    still = moved < 0.5 ? still + 1 : 0;
+                }
                 last = top;
+                lastTime = now;
                 const elapsed = performance.now() - start;
-                if ((elapsed > 150 && still >= 4) || elapsed > 1500) highlight();
+                if ((peak >= 1 && speed < 0.35) || (elapsed > 150 && still >= 4) || elapsed > 1500) highlight();
                 else requestAnimationFrame(watch);
             };
             requestAnimationFrame(watch);

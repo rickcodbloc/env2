@@ -1,3 +1,4 @@
+// v2027.15 (app 2027.15): destaque de Contas › Tudo começa na desaceleração da rolagem e dura 1,1s.
 // v2027.14 (app 2027.14): reembolso na margem do conteúdo e textos do Histórico e da Projeção maiores.
 // v2027.6 (app 2027.6): busca por data e Recentes, aviso do Mês mais discreto, rótulos da data fora dos campos.
 // v2027.5 (app 2027.5): Histórico e Projeção com a largura das outras telas no celular.
@@ -59,7 +60,7 @@
 // v56: Organização de parcelamentos por banco e despesas, com rascunho e controles compartilhados.
 // v55: Refinamentos visuais do Histórico mensal, seletor de envelope e nomes da Projeção.
 // v54: Mantém retenção de 12 meses e legenda refinada; restaura a abertura e a navegação originais.
-const CACHE_NAME = 'envelopes-cache-v2027-14';
+const CACHE_NAME = 'envelopes-cache-v2027-15';
 // A raiz do escopo é o endereço canônico, sem redirecionamento de index.html.
 const APP_SHELL_URL = new URL('./', self.registration.scope).href;
 const APP_SHELL_REQUEST = new Request(APP_SHELL_URL, { cache: 'reload', redirect: 'error' });
