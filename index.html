@@ -4591,7 +4591,7 @@
         /* 3.10 · Ajustar cenário (revisto na 2027.5): sem os blocos brancos, que espremiam o texto no celular. O texto
            volta a ficar solto na janela, como na v110; as seções se separam por linhas um pouco mais marcadas. O
            reembolso em edição tem linhas na cor do tema em cima e embaixo e um fundo bem sutil; os campos dentro dele
-           ficam num branco levemente mais fechado. 2027.13: o bloco acompanha a margem do conteúdo da janela, em vez
+           ficam num branco levemente mais fechado. 2027.14: o bloco acompanha a margem do conteúdo da janela, em vez
            de ir até as bordas; os campos ficam a 12px das laterais do bloco. */
         #projection-scenario { --scenario-pad: 24px; --scenario-line: color-mix(in srgb, var(--text-main) 16%, transparent); }
         @media (max-width: 600px) { #projection-scenario { --scenario-pad: 20px; } }
@@ -4786,18 +4786,7 @@
         #app-container:not(.layout-wide) #envelope-undo, #app-container:not(.layout-wide) #bill-undo { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22); }
         #app-container #envelope-undo .btn, #app-container #bill-undo .btn { background: none; color: color-mix(in srgb, var(--primary) 45%, #FFF); font-weight: 700; }
 
-        /* 5.8 · Teclado do celular (2027.13): com um campo em foco e o teclado aberto, a folha sobe a altura coberta
-           pelo teclado (--keyboard-inset, medida em syncKeyboardInset). Sem teclado, o valor é 0 e nada muda. */
-        @media (max-width: 767px) {
-            .modal-overlay.active-modal:not(#modal-custom-confirm):not(#modal-restore):not(#modal-cycle-required) {
-                padding-bottom: var(--keyboard-inset, 0px) !important;
-            }
-        }
-        /* Com menos altura (teclado aberto ou tela pequena), a janela de gasto rola em vez de espremer as partes:
-           a faixa de envelopes, por ter rolagem lateral, encolhia até sumir. */
-        #modal-expense > .modal-content > * { flex-shrink: 0; }
-
-        /* 5.9 · Histórico e Projeção (2027.13): textos de apoio um pouco maiores, no padrão dos textos secundários do
+        /* 5.9 · Histórico e Projeção (2027.14): textos de apoio um pouco maiores, no padrão dos textos secundários do
            app. Introdução 12,8 → 13,6px; legenda dos meses 11,7 → 12,8px; comparação, sobra e reembolso 11,2 → 12px;
            linhas abertas 13,6 → 14,4px; títulos de grupo 13,6 → 14,4px; nome do cartão 12,5 → 13,1px. */
         #view-monthly-history .monthly-history-intro { font-size: 0.85rem; }
@@ -6138,7 +6127,7 @@
                     <p>Use o app em uma única aba ou janela por vez, para não perder alterações.</p>
 
                     <div style="border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 4px; font-size: 0.85rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;">
-                        <span><strong>Versão:</strong> 2027.13</span>
+                        <span><strong>Versão:</strong> 2027.14</span>
                         <span>© 2026 Ricardo Soares. Todos os direitos reservados.</span>
                         <span>Uso pessoal gratuito. É proibido reproduzir, adaptar, redistribuir ou vender o código-fonte sem autorização.</span>
                     </div>
@@ -15046,26 +15035,6 @@
             && !element.closest('[inert]') && element.getClientRects().length > 0
             && getComputedStyle(element).visibility !== 'hidden';
         const focusModalTitle = modal => (modal.querySelector('h2') || modal).focus({ preventScroll: true });
-
-        // 2027.13 · Teclado do celular: a parte da tela coberta pelo teclado (visualViewport) vira --keyboard-inset, e a
-        // folha aberta sobe essa altura (bloco 5.8). Só conta com um campo de digitação em foco e sem zoom de pinça;
-        // abaixo de 80px (barra do navegador mudando de tamanho), fica 0. No computador, sempre 0.
-        const syncKeyboardInset = () => {
-            const viewport = window.visualViewport;
-            if (!viewport) return;
-            const field = document.activeElement;
-            const typing = !!field && (field.isContentEditable || field.tagName === 'TEXTAREA'
-                || (field.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'submit', 'range', 'color', 'file'].includes(field.type)));
-            const covered = Math.round(window.innerHeight - viewport.height - viewport.offsetTop);
-            const inset = typing && Math.abs(viewport.scale - 1) < 0.01 && covered > 80 ? covered : 0;
-            document.documentElement.style.setProperty('--keyboard-inset', `${inset}px`);
-        };
-        if (window.visualViewport) {
-            window.visualViewport.addEventListener('resize', syncKeyboardInset);
-            window.visualViewport.addEventListener('scroll', syncKeyboardInset);
-            document.addEventListener('focusin', () => requestAnimationFrame(syncKeyboardInset));
-            document.addEventListener('focusout', () => setTimeout(syncKeyboardInset, 60));
-        }
 
         const focusModalInput = input => {
             const top = getTopModal();
