@@ -4029,6 +4029,10 @@
            O puxador fica preso no topo e continua à vista (e arrastável) com a lista rolada. */
         .modal-overlay:not(#modal-custom-confirm):not(#modal-restore):not(#modal-cycle-required) > .modal-content:has(> .sheet-bar) { padding-top: 0; }
         .modal-content:has(> .sheet-bar) > .sheet-grabber { position: sticky; top: 0; left: auto; margin: 0 auto -22px; }
+        /* 2027.5: a folha é uma coluna flexível. Com lista longa, o puxador (sem conteúdo próprio) encolhia até 0
+           de altura e, com a margem negativa, o conteúdo subia 22px: a primeira linha ficava atrás da barra fixa.
+           Os blocos dessas folhas não encolhem; quem rola é a folha. */
+        .modal-content:has(> .sheet-bar) > * { flex-shrink: 0; }
         #modal-history #history-list, #modal-standalone-history #standalone-history-list { overflow: visible; flex: none; }
         .sheet-bar { position: sticky; top: 0; z-index: 3; margin: 0 -20px; padding: 24px 20px 10px; background-color: var(--card-bg); transition: box-shadow 0.2s; }
         @media (min-width: 640px) { .sheet-bar { margin: 0 -28px; padding: 24px 28px 10px; } }
@@ -4512,7 +4516,7 @@
         .is-selecting .history-row.is-selectable .row-check { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border: 2px solid var(--fill-medium); border-radius: 50%; color: #fff; }
         .is-selecting .history-row.is-selected .row-check { border-color: var(--primary); background-color: var(--primary); }
         .is-selecting .history-row.is-selected .row-check::after { content: ""; width: 10px; height: 6px; margin-top: -3px; border-left: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(-45deg); }
-        .is-selecting .history-row.is-selected { background-color: var(--primary-light-bg); border-radius: 12px; }
+        .is-selecting .history-row.is-selected { border-bottom-color: transparent; }
         .is-selecting .history-row .row-more { visibility: hidden; }
         .is-selecting .history-tap-hint { visibility: hidden; }
         .is-selecting .history-row:not(.is-selectable) { opacity: 0.45; }
@@ -4534,20 +4538,17 @@
 
         /* 3.8 · Início no computador: os cartões de resumo inteiros são clicáveis e escurecem como os envelopes,
            com uma seta que aparece; nas listas laterais, cada linha leva ao seu item ("Ver todas" continua).
+           2027.5: nos cartões de resumo volta o contorno na cor do tema da 2027.2 (eles não são envelopes);
+           ficam o clique e o efeito das linhas laterais.
            O resumo principal (Disponível nos envelopes) não é clicável. Efeitos só com mouse. */
-        .home-kpi { position: relative; transition: background-color 0.15s; }
-        .home-kpi:hover { border-color: var(--border-color); }
-        .home-kpi-chevron { position: absolute; top: 18px; right: 16px; color: var(--text-muted); opacity: 0; transition: opacity 0.15s; }
-        .home-due, .home-plan { width: calc(100% + 20px); margin: 0 -10px; padding-inline: 10px; border: 0; border-radius: 12px; background: linear-gradient(var(--border-color), var(--border-color)) center bottom / calc(100% - 20px) 1px no-repeat; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+        .home-due, .home-plan { width: calc(100% + 20px); margin: 0 -10px; padding-inline: 10px; border: 0; border-radius: 12px; background: linear-gradient(var(--border-color), var(--border-color)) center bottom / calc(100% - 20px) 1px no-repeat; color: inherit; font-family: inherit; font-weight: inherit; line-height: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
+        /* 2027.5: o tamanho do texto vem das regras da 2027.2 (0.88rem nas contas); o botão não o sobrescreve. */
+        .home-plan { font-size: inherit; }
         .home-due:has(+ .home-card-link), .home-plan:has(+ .home-card-link) { background-image: none; }
         .home-plan { display: block; }
-        /* Nas larguras menores do computador, o nome quebra em até duas linhas em vez de ser cortado cedo. */
-        .home-due .home-due-name { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
         .home-due:active, .home-plan:active { background-color: var(--fill-soft); }
         .home-due:focus-visible, .home-plan:focus-visible, .home-kpi:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
         @media (hover: hover) and (pointer: fine) {
-            .home-kpi:hover { background-image: linear-gradient(var(--fill-soft), var(--fill-soft)); }
-            .home-kpi:hover .home-kpi-chevron, .home-kpi:focus-visible .home-kpi-chevron { opacity: 1; }
             .home-due:hover, .home-plan:hover { background-color: var(--fill-soft); }
         }
 
@@ -4560,43 +4561,41 @@
         @media (hover: hover) and (pointer: fine) { .module-order-btn:hover { background-color: var(--primary-light-bg); } }
         .module-order-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 
-        /* 3.10 · Ajustar cenário: fundo cinza com blocos brancos e sombra sutil, para cada grupo de campos ficar
-           claro. Limite e reembolsos num bloco, separados por uma divisória; cada reembolso numa linha; o
-           reembolso em edição ganha um bloco tingido, com contorno na cor do tema. Envelopes e despesas fixas
-           em blocos próprios. */
-        #projection-scenario { background-color: var(--bg); }
-        #projection-scenario .projection-scenario-adjustments,
-        #projection-scenario .projection-filter-group {
-            padding: 4px 16px 12px;
-            border: 1px solid var(--border-color);
-            border-radius: 18px;
-            background-color: var(--card-bg);
-            box-shadow: var(--card-shadow);
-        }
-        #projection-scenario .projection-filter-group { margin: 0 0 12px; padding-top: 14px; }
-        #projection-scenario .projection-filter-group legend { float: left; width: 100%; margin-bottom: 6px; padding: 0; }
+        /* 3.10 · Ajustar cenário (revisto na 2027.5): sem os blocos brancos, que espremiam o texto no celular. O texto
+           volta a ficar solto na janela, como na v110; as seções se separam por linhas um pouco mais marcadas. O
+           reembolso em edição ocupa a largura toda da janela, com linhas na cor do tema em cima e embaixo e um fundo
+           bem sutil; os campos dentro dele ficam num branco levemente mais fechado. */
+        #projection-scenario { --scenario-pad: 24px; --scenario-line: color-mix(in srgb, var(--text-main) 16%, transparent); }
+        @media (max-width: 600px) { #projection-scenario { --scenario-pad: 20px; } }
+        #projection-scenario .projection-filter-group { margin: 0 0 4px; padding: 14px 0 0; border-top: 1.5px solid var(--scenario-line); }
+        /* O título da seção fica abaixo da linha (sem cortá-la, como faz a legenda nativa). */
+        #projection-scenario .projection-filter-group legend { float: left; width: 100%; margin: 0 0 6px; padding: 0; }
         #projection-scenario .projection-filter-group legend + * { clear: both; }
-        #projection-scenario .projection-reimbursements { margin-top: 12px; padding-top: 14px; border-top: 1.5px solid var(--hairline); }
-        #projection-scenario .projection-reimbursement-item { padding: 8px 2px; }
+        #projection-scenario .projection-reimbursements { margin-top: 12px; padding-top: 14px; border-top: 1.5px solid var(--scenario-line); }
         #projection-scenario .projection-reimbursement-editor {
-            margin-top: 8px;
-            padding: 12px;
-            border-radius: 14px;
-            background-color: var(--primary-light-bg);
-            box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--primary) 45%, transparent);
+            margin: 8px calc(-1 * var(--scenario-pad)) 0;
+            padding: 12px var(--scenario-pad);
+            border-top: 1.5px solid color-mix(in srgb, var(--primary) 45%, transparent);
+            border-bottom: 1.5px solid color-mix(in srgb, var(--primary) 45%, transparent);
+            background-color: color-mix(in srgb, var(--primary) 4%, var(--card-bg));
         }
         #projection-scenario .projection-reimbursement-editor[hidden] { display: none; }
-        /* Dentro do bloco tingido sobra menos largura: colunas iguais para "Dez/2026" caber no seletor. */
+        #projection-scenario .projection-reimbursement-editor input,
+        #projection-scenario .projection-reimbursement-editor select { background-color: color-mix(in srgb, var(--card-bg) 98%, var(--text-main)); }
         #projection-scenario .projection-reimbursement-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         @media (max-width: 23em) { #projection-scenario .projection-reimbursement-fields { grid-template-columns: minmax(0, 1fr); } }
 
-        /* 4.1 · Registrar e editar gasto (2027.4).
-           Data: tocar na linha mostra só os campos, sob o título "Data"; a linha com a data e a hora resumidas
-           some enquanto os campos estão abertos (como na v110), sem repetir a informação.
+        /* 4.1 · Registrar e editar gasto (2027.4, revisto na 2027.5).
+           Data: a linha compacta (Data · data e hora ›) aparece também na edição. Tocar nela troca a linha pelos
+           campos "Data do gasto" e "Hora", na mesma altura (rótulo pequeno dentro de cada campo), sem o título.
            Descrição: o texto longo quebra a linha; sem caber ao lado do rótulo, passa para baixo dele. */
         #modal-expense #toggle-date-btn[aria-expanded="true"] { display: none !important; }
-        .expense-date-heading { grid-column: 1 / -1; padding-top: 14px; font-size: 0.95rem; color: var(--text-muted); }
-        #modal-expense #date-container { padding-top: 0; }
+        #modal-expense #date-container { gap: 8px; min-height: 52px; margin: 8px 0 0; padding: 4px 0; align-items: center; }
+        #modal-expense #date-container > div { display: flex; flex-direction: column; justify-content: center; min-width: 0; min-height: 44px; padding: 3px 10px; border: 1px solid var(--input-border); border-radius: 12px; background-color: var(--card-bg); }
+        #modal-expense #date-container > div:focus-within { border-color: var(--primary); }
+        #modal-expense #date-container label { margin: 0; font-size: 0.68rem; line-height: 1.2; color: var(--text-muted); }
+        #modal-expense #date-container input { min-height: 0; height: 22px; padding: 0; border: 0; border-radius: 0; background: none; font-size: 16px; line-height: 22px; box-shadow: none; }
+        #modal-expense #date-container input:focus { outline: none; box-shadow: none; }
         #desc-container textarea { flex: 1; min-width: 0; height: auto; margin: 0; padding: 0; border: 0; background: none; color: var(--text-main); font: inherit; font-size: 16px; font-weight: 500; line-height: 1.35; resize: none; overflow: hidden; }
         #desc-container textarea:focus { outline: none; }
         #desc-container textarea::placeholder { color: var(--text-muted); font-weight: 400; }
@@ -4606,6 +4605,59 @@
 
         /* 4.2 · Envelope aberto e Gastos avulsos: espaço entre o seletor de período e o campo da busca. */
         .history-search-panel { margin-top: 10px; }
+
+        /* 5.1 · Histórico e Projeção no celular (2027.5). Sem a folha branca em volta, como no Resumo e nos
+           Gráficos: os cartões dos meses ficam direto sobre o fundo, na mesma largura das outras telas, com o
+           contorno, o raio e a sombra dos cartões do redesenho. Antes, folha e cartão somavam margens e o texto
+           ficava com 289px num iPhone de 375px (301px na v110); agora fica com cerca de 317px.
+           No tablet e no computador nada muda. */
+        @media (max-width: 767px) {
+            #view-monthly-history > .full-view-content { padding: 0 !important; border: 0; border-radius: 0 !important; background: transparent; box-shadow: none; }
+            #view-monthly-history .monthly-snapshot-card { margin-bottom: 10px; padding: 14px 16px; border: 1px solid var(--border-color); border-radius: var(--card-radius); box-shadow: var(--card-shadow); }
+            #view-monthly-history .monthly-history-intro { margin: 2px 4px 12px; }
+            #view-monthly-history .projection-toolbar { padding: 0 4px; }
+        }
+
+        /* 5.2 · Mês › Resumo: o aviso de envelopes acima do orçamento (ou de 90% usado) acompanha os cartões:
+           cantos arredondados, contorno e fundo suaves na cor do alerta, um ícone e o texto na mesma cor.
+           Sai a faixa com a borda lateral. */
+        #view-financial-report .financial-notice {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            border: 1px solid color-mix(in srgb, var(--warn) 24%, transparent);
+            border-radius: 14px;
+            background-color: color-mix(in srgb, var(--warn) 8%, var(--card-bg));
+            color: color-mix(in srgb, var(--warn) 85%, var(--text-main));
+            font-size: 0.88rem;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+        #view-financial-report .financial-notice::before {
+            content: "";
+            flex: none;
+            width: 18px;
+            height: 18px;
+            background-color: currentColor;
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5M12 16.5h.01'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5M12 16.5h.01'/%3E%3C/svg%3E") center / contain no-repeat;
+        }
+        #view-financial-report .financial-notice-over {
+            border-color: color-mix(in srgb, var(--danger) 22%, transparent);
+            background-color: color-mix(in srgb, var(--danger) 7%, var(--card-bg));
+            color: color-mix(in srgb, var(--danger) 88%, var(--text-main));
+        }
+        #view-financial-report .financial-notice-over::before {
+            -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'/%3E%3Cpath d='M12 9v4.5M12 17h.01'/%3E%3C/svg%3E");
+            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'/%3E%3Cpath d='M12 9v4.5M12 17h.01'/%3E%3C/svg%3E");
+        }
+
+        /* 5.3 · Seleção de vários gastos: o destaque fica 4px para dentro em cima e embaixo, então dois gastos
+           marcados seguidos ganham um respiro entre si. Só o desenho do destaque muda; a altura das linhas não. */
+        .is-selecting .history-row { position: relative; }
+        .is-selecting .history-row > * { position: relative; z-index: 1; }
+        .is-selecting .history-row.is-selected::before { content: ""; position: absolute; inset: 4px 0; z-index: 0; border-radius: 12px; background-color: var(--primary-light-bg); }
 
         /* 3.1 · Computador e tablet (a partir de 768px): as folhas sobem da base e param no centro da tela,
            com o puxador e o X. No celular continuam presas à base. Os três alertas seguem como estavam. */
@@ -4688,9 +4740,16 @@
                         <span class="drawer-item-label">Início</span>
                     </button>
                     <button class="drawer-item" data-nav="mes" onclick="toggleOptionsDrawer(); showFullView('relatorio')" title="Mês">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5a8.5 8.5 0 1 0 9.5 9.5H11z"></path><path d="M14 2.6a8 8 0 0 1 7.4 7.4H14z"></path></svg>
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
                         <span class="drawer-item-label">Mês</span>
                     </button>
+                    <!-- 2027.5: atalho direto para Histórico e projeção, como subitem de Mês. -->
+                    <div role="group" aria-label="Mês" class="drawer-subgroup">
+                    <button class="drawer-item drawer-subitem" data-nav="historico-mensal" onclick="toggleOptionsDrawer(); showFullView('historico-mensal')" title="Histórico e projeção">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"></path><path d="M3.5 3.5v5h5"></path><path d="M12 7.5V12l3 2"></path></svg>
+                        <span class="drawer-item-label">Histórico e projeção</span>
+                    </button>
+                    </div>
                     <button class="drawer-item" data-nav="contas" onclick="toggleOptionsDrawer(); showFullView('contas')" title="Contas">
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6"></path><path d="M16 2v4M8 2v4M3 10h18"></path><circle cx="17.5" cy="17.5" r="4.5"></circle><path d="M17.5 15.5v2l1.3 1.3"></path></svg>
                         <span class="drawer-item-label">Contas</span>
@@ -5074,7 +5133,7 @@
                 <span>Início</span>
             </button>
             <button type="button" class="tab-bar-item" data-nav="mes" onclick="navigateTab('mes')">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5a8.5 8.5 0 1 0 9.5 9.5H11z"></path><path d="M14 2.6a8 8 0 0 1 7.4 7.4H14z"></path></svg>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
                 <span>Mês</span>
             </button>
             <button type="button" class="tab-bar-item" data-nav="contas" onclick="navigateTab('contas')">
@@ -5921,7 +5980,7 @@
                     <p>Use o aplicativo em uma aba por vez para evitar conflitos nas alterações.</p>
 
                     <div style="border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 4px; font-size: 0.85rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;">
-                        <span><strong>Versão:</strong> 2027.4</span>
+                        <span><strong>Versão:</strong> 2027.5</span>
                         <span><strong>Desenvolvedor:</strong> Ricardo Soares</span>
                         <span>© 2026 | Todos os direitos reservados.</span>
                         <span>Gratuito para uso pessoal. Proibida a reprodução, adaptação, redistribuição ou comercialização não autorizada do código-fonte.</span>
@@ -6145,7 +6204,7 @@
                     <div id="desc-container" class="expense-field-row">
                         <label for="expense-desc">Descrição</label>
                         <!-- 2027.4: textarea de uma linha que cresce; o texto longo quebra e passa para baixo do rótulo. -->
-                        <textarea id="expense-desc" rows="1" placeholder="Opcional" maxlength="50" autocomplete="off" enterkeyhint="done"></textarea>
+                        <textarea id="expense-desc" rows="1" placeholder="Opcional" maxlength="100" autocomplete="off" enterkeyhint="done"></textarea>
                     </div>
                     <button type="button" class="toggle-desc" id="toggle-desc-btn" onclick="toggleDescField()" aria-controls="desc-container" aria-expanded="true" hidden>Descrição</button>
                     <button type="button" class="toggle-date expense-field-row" id="toggle-date-btn" onclick="toggleDateField()" aria-controls="date-container" aria-expanded="false">
@@ -6154,7 +6213,6 @@
                         <svg class="expense-field-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
                     </button>
                     <div id="date-container">
-                        <span class="expense-date-heading" aria-hidden="true">Data</span>
                         <div>
                             <label for="expense-date">Data do gasto</label>
                             <input type="text" id="expense-date" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10">
@@ -14453,14 +14511,14 @@
             const dueTotal = dues.reduce((sum, item) => sum + item.amount, 0);
             const money = value => sanitizeHtml(formatCurrency(value));
             kpis.innerHTML = `
-                <button type="button" class="home-kpi" onclick="showFullView('relatorio')"><span class="home-kpi-chevron" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></span>
+                <button type="button" class="home-kpi" onclick="showFullView('relatorio')">
                     <span class="home-kpi-label">Receitas do mês</span>
                     <strong class="home-kpi-value">${money(income)}</strong>
                     <span class="home-kpi-label">${balance < 0 ? 'Falta até agora' : 'Sobra até agora'}</span>
                     <strong class="home-kpi-value ${balance < 0 ? 'is-short' : (balance > 0 ? 'is-positive' : '')}">${money(Math.abs(balance))}</strong>
                     <span class="home-kpi-foot">Total do mês ${money(monthTotal)}</span>
                 </button>
-                <button type="button" class="home-kpi" onclick="showFullView('contas')"><span class="home-kpi-chevron" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></span>
+                <button type="button" class="home-kpi" onclick="showFullView('contas')">
                     <span class="home-kpi-label">Compromissos</span>
                     <strong class="home-kpi-value">${money(commitments)}</strong>
                     <span class="home-kpi-label">Próximos 7 dias</span>
@@ -15215,7 +15273,8 @@
                 if (dateInput) {
                     document.getElementById('expense-date').value = dateInput;
                     expenseTimeField.value = formatExpenseTimeInput(expense.date);
-                    toggleDateField(true);
+                    // 2027.5: na edição a data também começa na linha compacta (Data · data e hora ›);
+                    // tocar na linha mostra os campos, já preenchidos. A gravação lê os campos como antes.
                 }
                 if (expense.desc) {
                     document.getElementById('expense-desc').value = expense.desc;
