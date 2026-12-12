@@ -2075,10 +2075,11 @@
         .theme-mode-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: -3px; }
 
         /* Indicador preventivo dos dados locais; não confundir com o cache offline do PWA. */
+        /* 2027.9: contorno no cinza dos campos, o mesmo do seletor Modo logo acima (antes, o tom claro do tema). */
         .settings-storage-monitor {
             padding: 12px;
             margin-bottom: 12px;
-            border: 1px solid var(--primary-light-bg);
+            border: 1px solid var(--input-border);
             border-radius: 10px;
             background: var(--card-bg);
         }
@@ -2225,8 +2226,11 @@
             cursor: pointer;
         }
         .settings-backup-dismiss:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-        /* Ação destrutiva permanece identificada, mas com peso visual secundário. */
+        /* Ação destrutiva permanece identificada, mas com peso visual secundário.
+           2027.9: contorno no cinza dos campos, como o cartão Dados do aplicativo e o seletor Modo (antes, quase
+           invisível). O botão continua com 40px visíveis; o ::after estende a área de toque a 44px, sem aparecer. */
         .settings-danger-action {
+            position: relative;
             width: auto;
             display: inline-flex;
             align-items: center;
@@ -2234,7 +2238,7 @@
             gap: 8px;
             min-height: 40px;
             padding: 8px 10px;
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--input-border);
             border-radius: 9px;
             background: transparent;
             color: var(--danger);
@@ -2246,6 +2250,7 @@
             outline: 2px solid var(--danger);
             outline-offset: 2px;
         }
+        .settings-danger-action::after { content: ""; position: absolute; inset: -3px 0; }
 
         /* Aviso discreto da virada mensal: permanece separado do conteúdo dos envelopes. */
         .cycle-notice[hidden] { display: none !important; }
@@ -4319,10 +4324,10 @@
         .settings-menu-hint { margin: 6px 0 0; font-size: 0.78rem; color: var(--text-muted); }
         #app-container.layout-wide .settings-compact-only { display: none; }
         .settings-interface .settings-label-group + .settings-label-group { margin-top: 12px; }
-        /* 2027.6: Exportar e Importar ficam num grupo com espaço fixo: 12px lado a lado e 16px visíveis quando um
-           fica embaixo do outro (antes, lado a lado, sobravam só 4px). O fundo de cada botão fica um pouco menor
-           (38px visíveis), mas a área de toque continua com 44px de altura. */
-        .settings-backup-buttons { display: flex; flex-wrap: wrap; gap: 10px 12px; margin-top: 12px; }
+        /* 2027.6: Exportar e Importar ficam num grupo com espaço fixo (antes, lado a lado, sobravam só 4px).
+           2027.8: 20% mais próximos: 10px lado a lado e 13px visíveis quando um fica embaixo do outro (eram 12 e 16).
+           O fundo de cada botão fica um pouco menor (38px visíveis), mas a área de toque continua com 44px de altura. */
+        .settings-backup-buttons { display: flex; flex-wrap: wrap; gap: 7px 10px; margin-top: 12px; }
         .settings-backup-buttons .settings-backup-action { margin-top: 0; padding: 9px 12px; gap: 7px; font-size: 0.82rem; }
         .settings-backup-buttons .settings-backup-action::before { inset: 3px 0; }
         .settings-backup-buttons .settings-backup-action svg { width: 16px; height: 16px; }
@@ -4650,15 +4655,17 @@
            cantos arredondados, contorno e fundo suaves na cor do alerta e um ícone. Sai a faixa com a borda lateral.
            2027.6: mais discreto. O texto passa para a cor normal e só o ícone leva a cor do alerta; fundo e
            contorno ficam bem mais leves e o raio é o dos cartões do Resumo (12px). Um envelope acima do orçamento
-           pede atenção, não é um erro: os valores em vermelho já ficam no próprio envelope. */
+           pede atenção, não é um erro: os valores em vermelho já ficam no próprio envelope.
+           2027.9: fundo e contorno iguais aos dos outros cartões do Resumo (branco e o cinza dos campos; no escuro,
+           os do tema escuro). O fundo rosado quase branco parecia desbotado ao lado dos cartões brancos. */
         #view-financial-report .financial-notice {
             display: flex;
             align-items: center;
             gap: 10px;
             padding: 12px 14px;
-            border: 1px solid color-mix(in srgb, var(--warn) 14%, transparent);
+            border: 1px solid var(--input-border);
             border-radius: 12px;
-            background-color: color-mix(in srgb, var(--warn) 4%, var(--card-bg));
+            background-color: var(--card-bg);
             color: var(--text-main);
             font-size: 0.88rem;
             font-weight: 600;
@@ -4672,10 +4679,6 @@
             background-color: var(--warn);
             -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5M12 16.5h.01'/%3E%3C/svg%3E") center / contain no-repeat;
             mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5M12 16.5h.01'/%3E%3C/svg%3E") center / contain no-repeat;
-        }
-        #view-financial-report .financial-notice-over {
-            border-color: color-mix(in srgb, var(--danger) 14%, transparent);
-            background-color: color-mix(in srgb, var(--danger) 4%, var(--card-bg));
         }
         #view-financial-report .financial-notice-over::before {
             background-color: var(--danger);
@@ -4814,9 +4817,9 @@
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg>
                         <span class="drawer-item-label">Ajustes</span>
                     </button>
-                    <button class="drawer-item" onclick="openFromMenu(openAppInfoModal)" title="Informações do APP">
+                    <button class="drawer-item" onclick="openFromMenu(openAppInfoModal)" title="Informações do app">
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-                        <span class="drawer-item-label">Informações do APP</span>
+                        <span class="drawer-item-label">Informações do app</span>
                     </button>
                 </div>
                 <!-- Data do último backup completo solicitado neste aparelho; tocar abre a exportação. -->
@@ -4888,7 +4891,7 @@
                         <h2>Despesas fixas</h2>
                     </div>
                     <div class="section-header-actions">
-                        <button class="card-btn module-add-btn" onclick="openFixedExpenseModal()" title="Adicionar Despesa Fixa" style="--action-background: var(--primary-light-bg); padding: 7px; color: var(--primary); display: flex; align-items: center; justify-content: center;">
+                        <button class="card-btn module-add-btn" onclick="openFixedExpenseModal()" title="Adicionar despesa fixa" style="--action-background: var(--primary-light-bg); padding: 7px; color: var(--primary); display: flex; align-items: center; justify-content: center;">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                     </button>
                     </div>
@@ -4920,7 +4923,7 @@
                         <h2>Receitas</h2>
                     </div>
                     <div class="section-header-actions">
-                        <button class="card-btn module-add-btn" onclick="openIncomeModal()" title="Adicionar Receita" aria-label="Adicionar receita" style="--action-background: var(--primary-light-bg); padding: 7px; color: var(--primary); display: flex; align-items: center; justify-content: center;">
+                        <button class="card-btn module-add-btn" onclick="openIncomeModal()" title="Adicionar receita" aria-label="Adicionar receita" style="--action-background: var(--primary-light-bg); padding: 7px; color: var(--primary); display: flex; align-items: center; justify-content: center;">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                     </button>
                     </div>
@@ -4950,7 +4953,7 @@
                         <span class="module-title-text">Parcelamentos</span>
                     </h2>
                     <div class="section-header-actions">
-                        <button class="card-btn module-add-btn" onclick="openCreditInstallmentModal()" title="Adicionar Compra Parcelada" style="--action-background: var(--primary-light-bg); padding: 7px; color: var(--primary); display: flex; align-items: center; justify-content: center;">
+                        <button class="card-btn module-add-btn" onclick="openCreditInstallmentModal()" title="Adicionar compra parcelada" style="--action-background: var(--primary-light-bg); padding: 7px; color: var(--primary); display: flex; align-items: center; justify-content: center;">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                 </button>
                     </div>
@@ -4979,7 +4982,7 @@
                         <span class="module-title-text">Outros compromissos</span>
                     </h2>
                     <div class="section-header-actions">
-                        <button class="card-btn module-add-btn" onclick="openOtherCommitmentModal()" title="Adicionar Compromisso" style="--action-background: var(--primary-light-bg); padding: 7px; color: var(--primary); display: flex; align-items: center; justify-content: center;">
+                        <button class="card-btn module-add-btn" onclick="openOtherCommitmentModal()" title="Adicionar compromisso" style="--action-background: var(--primary-light-bg); padding: 7px; color: var(--primary); display: flex; align-items: center; justify-content: center;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                         </button>
                     </div>
@@ -5052,7 +5055,7 @@
                         <div class="financial-title-copy"><h2>Consolidado</h2><p id="financial-report-period" class="financial-period"></p></div>
                     </div>
                     <div class="section-header-actions">
-                        <button class="card-btn" onclick="showFullView('graficos')" title="Análise Visual (Gráficos)" aria-label="Análise Visual (Gráficos)" style="--action-background: var(--primary-light-bg); padding: 7px; color: var(--primary); display: flex; align-items: center; justify-content: center;">
+                        <button class="card-btn" onclick="showFullView('graficos')" title="Análise visual (Gráficos)" aria-label="Análise visual (Gráficos)" style="--action-background: var(--primary-light-bg); padding: 7px; color: var(--primary); display: flex; align-items: center; justify-content: center;">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
                         </button>
                         <!-- Acesso minimalista às fotografias mensais e à projeção, sem criar uma nova aba lateral. -->
@@ -5072,7 +5075,7 @@
                 <div class="module-heading">
                     <div class="module-title-group">
                         <div class="module-heading-icon" style="width:20px; height:20px; display:flex; align-items:center; justify-content:center; color:var(--primary);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg></div>
-                        <h2>Análise Visual</h2>
+                        <h2>Análise visual</h2>
                     </div>
                     <button class="card-btn section-action-button" onclick="showFullView('relatorio')" title="Voltar ao modo de dados" aria-label="Voltar ao modo de dados" style="--action-background: var(--primary-light-bg); padding: 7px; color: var(--primary); display: flex; align-items: center; justify-content: center;">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
@@ -5080,7 +5083,7 @@
                 </div>
                 <p class="modal-subtitle">Acompanhe a distribuição dos seus gastos de forma intuitiva.</p>
 
-                <div class="view-selector" id="chart-view-selector" role="group" aria-label="Visão da Análise Visual">
+                <div class="view-selector" id="chart-view-selector" role="group" aria-label="Visão da análise visual">
                     <button type="button" id="chart-tab-general" data-view-option="general" aria-pressed="true">Geral</button>
                     <button type="button" id="chart-tab-envelopes" data-view-option="envelopes" aria-pressed="false">Envelopes</button>
                     <span class="view-selector-indicator" aria-hidden="true"></span>
@@ -5246,10 +5249,10 @@
         <!-- Modais de Ações -->
         <div id="modal-fixed-expense" class="modal-overlay">
             <div class="modal-content">
-                <h2 id="fixed-modal-title">Adicionar Despesa Fixa</h2>
+                <h2 id="fixed-modal-title">Adicionar despesa fixa</h2>
                 <input type="hidden" id="edit-fixed-id">
                 <div class="form-group">
-                    <label for="fixed-item-name">Nome da Despesa</label>
+                    <label for="fixed-item-name">Nome da despesa</label>
                     <input type="text" id="fixed-item-name" placeholder="Ex: Aluguel" maxlength="35">
                 </div>
                 <div style="display: flex; gap: 8px;">
@@ -5321,10 +5324,10 @@
              "Uma vez" grava o mesmo mês como início e último recebimento. -->
         <div id="modal-income" class="modal-overlay">
             <div class="modal-content">
-                <h2 id="income-modal-title">Adicionar Receita</h2>
+                <h2 id="income-modal-title">Adicionar receita</h2>
                 <input type="hidden" id="edit-income-id">
                 <div class="form-group">
-                    <label for="income-item-name">Nome da Receita</label>
+                    <label for="income-item-name">Nome da receita</label>
                     <input type="text" id="income-item-name" placeholder="Ex: Salário" maxlength="35">
                 </div>
                 <div style="display: flex; gap: 8px;">
@@ -5504,15 +5507,15 @@
 
         <div id="modal-credit-installment" class="modal-overlay">
             <div class="modal-content">
-                <h2 id="credit-modal-title">Adicionar Compra Parcelada</h2>
+                <h2 id="credit-modal-title">Adicionar compra parcelada</h2>
                 <input type="hidden" id="edit-credit-id">
                 <div class="form-group">
-                    <label for="credit-item-name">Nome da Compra</label>
+                    <label for="credit-item-name">Nome da compra</label>
                     <input type="text" id="credit-item-name" placeholder="Smartphone" maxlength="35">
                 </div>
                 <div style="display: flex; gap: 8px;">
                     <div class="form-group" style="flex: 1.3; min-width: 0;">
-                        <label for="credit-item-amount">Valor da Parcela (R$)</label>
+                        <label for="credit-item-amount">Valor da parcela (R$)</label>
                         <input type="text" id="credit-item-amount" inputmode="decimal" placeholder="150,00" maxlength="15">
                     </div>
                     <div class="form-group" style="width: 100px; flex-shrink: 0;">
@@ -5522,11 +5525,11 @@
                 </div>
                 <div style="display: flex; gap: 8px;">
                     <div class="form-group" style="flex: 1; min-width: 0;">
-                        <label for="credit-item-current">Parcela Atual</label>
+                        <label for="credit-item-current">Parcela atual</label>
                         <input type="text" id="credit-item-current" inputmode="numeric" pattern="[0-9]*" maxlength="4" oninput="limitIntegerInput(this, 1001, 4)" placeholder="1">
                     </div>
                     <div class="form-group" style="flex: 1; min-width: 0;">
-                        <label for="credit-item-total">Total de Parcelas</label>
+                        <label for="credit-item-total">Total de parcelas</label>
                         <input type="text" id="credit-item-total" inputmode="numeric" pattern="[0-9]*" maxlength="4" oninput="limitIntegerInput(this, 1000, 4)" placeholder="10">
                     </div>
                 </div>
@@ -5553,7 +5556,7 @@
             <div class="modal-content">
                 <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
                     <div style="width:20px; height:20px; display:flex; align-items:center; justify-content:center; color:var(--primary);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg></div>
-                    <h2 style="margin:0;">Reordenar Envelopes</h2>
+                    <h2 style="margin:0;">Reordenar envelopes</h2>
                 </div>
                 <p class="modal-subtitle">Ajuste a ordem dos seus envelopes:</p>
                 <div id="reorder-list" class="checkbox-list" style="padding: 8px;"></div>
@@ -5568,7 +5571,7 @@
             <div class="modal-content">
                 <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
                     <div style="width:20px; height:20px; display:flex; align-items:center; justify-content:center; color:var(--primary);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></div>
-                    <h2 style="margin:0;">Reordenar Despesas Fixas</h2>
+                    <h2 style="margin:0;">Reordenar despesas fixas</h2>
                 </div>
                 <p class="modal-subtitle">Ajuste a ordem das suas despesas fixas:</p>
                 <label for="fixed-auto-sort-cb" style="display:flex; align-items:center; gap:8px; margin:0 0 12px; padding:8px 10px; border-radius:8px; background:var(--border-color); min-width:0; cursor:pointer;">
@@ -5587,7 +5590,7 @@
             <div class="modal-content">
                 <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
                     <div style="width:20px; height:20px; display:flex; align-items:center; justify-content:center; color:var(--primary);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
-                    <h2 style="margin:0;">Reordenar Parcelamentos</h2>
+                    <h2 style="margin:0;">Reordenar parcelamentos</h2>
                 </div>
                 <p class="modal-subtitle">Mova os bancos ou organize as despesas dentro deles.</p>
                 <div id="credit-reorder-list" class="checkbox-list" style="padding: 8px;"></div>
@@ -5599,10 +5602,10 @@
         </div>
         <div id="modal-other-commitment" class="modal-overlay">
         <div class="modal-content">
-            <h2 id="other-modal-title">Adicionar Compromisso</h2>
+            <h2 id="other-modal-title">Adicionar compromisso</h2>
             <input type="hidden" id="edit-other-id">
             <div class="form-group">
-                <label for="other-item-name">Nome do Compromisso</label>
+                <label for="other-item-name">Nome do compromisso</label>
                 <input type="text" id="other-item-name" placeholder="Ex: Reforma da casa" maxlength="35">
             </div>
             <div style="display: flex; gap: 8px;">
@@ -5619,11 +5622,11 @@
             <button type="button" class="toggle-desc" id="other-installment-toggle" aria-expanded="false" aria-controls="other-installment-fields" onclick="setOtherInstallmentFieldsVisible(true, true)">+ Informar parcelamento</button>
             <div id="other-installment-fields" style="display: none; gap: 8px;" hidden>
                 <div class="form-group" style="flex: 1; min-width: 0;">
-                    <label for="other-item-current">Parcela Atual</label>
+                    <label for="other-item-current">Parcela atual</label>
                     <input type="text" id="other-item-current" value="1" inputmode="numeric" pattern="[0-9]*" maxlength="4" oninput="limitIntegerInput(this, 1001, 4)" placeholder="1">
                 </div>
                 <div class="form-group" style="flex: 1; min-width: 0;">
-                    <label for="other-item-total">Total de Parcelas</label>
+                    <label for="other-item-total">Total de parcelas</label>
                     <input type="text" id="other-item-total" value="1" inputmode="numeric" pattern="[0-9]*" maxlength="4" oninput="limitIntegerInput(this, 1000, 4)" placeholder="12">
                 </div>
             </div>
@@ -5644,7 +5647,7 @@
     <div id="modal-other-reorder" class="modal-overlay">
     <div class="modal-content">
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
-            <h2 style="margin:0;">Reordenar Compromissos</h2>
+            <h2 style="margin:0;">Reordenar compromissos</h2>
         </div>
         <p class="modal-subtitle">Ajuste a ordem dos seus compromissos:</p>
         <label for="other-auto-sort-cb" style="display:flex; align-items:center; gap:8px; margin:0 0 12px; padding:8px 10px; border-radius:8px; background:var(--border-color); cursor:pointer;">
@@ -5910,11 +5913,11 @@
                     <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Acessibilidade</label>
                     <div class="settings-label-group">
                         <div>
-                            <span style="font-size: 0.95rem; font-weight: 600; color: var(--text-main); display: block;">Permitir Zoom na Tela</span>
+                            <span style="font-size: 0.95rem; font-weight: 600; color: var(--text-main); display: block;">Permitir zoom na tela</span>
                             <span style="font-size: 0.8rem; color: var(--text-muted);">Ativar ou desativar o gesto de pinça.</span>
                         </div>
                         <label class="switch">
-                            <input type="checkbox" id="zoom-toggle-input" aria-label="Permitir Zoom na Tela" onchange="toggleZoomSetting(this)">
+                            <input type="checkbox" id="zoom-toggle-input" aria-label="Permitir zoom na tela" onchange="toggleZoomSetting(this)">
                             <span class="slider"></span>
                         </label>
                     </div>
@@ -5951,7 +5954,7 @@
                             </summary>
                             <div class="settings-storage-expanded">
                          <!-- Estimativa dos registros. Referência preventiva: 3 MB (não é o limite do navegador). Cache offline à parte. -->
-                        <span class="settings-storage-note">Estimativa dos registros. Ref. Preventiva: 3 MB.</span>
+                        <span class="settings-storage-note">Estimativa dos registros. Ref. preventiva: 3 MB.</span>
                         <!-- v100: resultado do pedido de armazenamento persistente ao navegador. -->
                         <span class="settings-storage-note" id="settings-storage-persistence">Proteção contra limpeza automática: verificando...</span>
                         <p class="settings-storage-warning" id="settings-storage-warning" role="status" hidden>Os dados atingiram a referência preventiva. Exporte um backup JSON completo para segurança.</p>
@@ -6004,7 +6007,7 @@
             <div class="modal-content">
                 <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
                     <div style="width:20px; height:20px; display:flex; align-items:center; justify-content:center; color:var(--primary);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
-                    <h2 style="margin:0;">Informações do APP</h2>
+                    <h2 style="margin:0;">Informações do app</h2>
                 </div>
                 <div style="font-size: 0.9rem; color: var(--text-main); display: flex; flex-direction: column; gap: 12px; line-height: 1.5; margin-top: 8px;">
                     <p>Organize seu orçamento por envelopes, acompanhe receitas, despesas e compromissos, guarde para seus planos e planeje os próximos meses.</p>
@@ -6013,7 +6016,7 @@
                     <p>Use o aplicativo em uma aba por vez para evitar conflitos nas alterações.</p>
 
                     <div style="border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 4px; font-size: 0.85rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;">
-                        <span><strong>Versão:</strong> 2027.7</span>
+                        <span><strong>Versão:</strong> 2027.9</span>
                         <span><strong>Desenvolvedor:</strong> Ricardo Soares</span>
                         <span>© 2026 | Todos os direitos reservados.</span>
                         <span>Gratuito para uso pessoal. Proibida a reprodução, adaptação, redistribuição ou comercialização não autorizada do código-fonte.</span>
@@ -6053,11 +6056,11 @@
 
         <div id="modal-new-envelope" class="modal-overlay">
             <div class="modal-content">
-                <h2 id="modal-env-title">Criar Novo Envelope</h2>
+                <h2 id="modal-env-title">Criar novo envelope</h2>
                 <input type="hidden" id="edit-env-id">
                 
                 <div class="form-group">
-                    <label for="env-icon">Ícone do Envelope</label>
+                    <label for="env-icon">Ícone do envelope</label>
                         <div class="env-icon-field">
                         <span id="env-icon-preview" class="envelope-icon-wrap" aria-hidden="true"></span>
                         <input type="text" id="env-icon" placeholder="Ex: 🛒 (ícone ou emoji)">
@@ -6099,7 +6102,7 @@
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
                         </button>
                         <!-- Educação e Leitura -->
-                        <button type="button" class="icon-option" onclick="selectSvgIcon(this)" title="Educação e Leitura" aria-label="Educação e Leitura" aria-pressed="false">
+                        <button type="button" class="icon-option" onclick="selectSvgIcon(this)" title="Educação e leitura" aria-label="Educação e leitura" aria-pressed="false">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M10 2v6l3-2 3 2V2"/></svg>
                         </button>
                         <!-- Saúde -->
@@ -6107,7 +6110,7 @@
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
                         </button>
                         <!-- Compras e Lojas -->
-                        <button type="button" class="icon-option" onclick="selectSvgIcon(this)" title="Compras e Lojas" aria-label="Compras e Lojas" aria-pressed="false">
+                        <button type="button" class="icon-option" onclick="selectSvgIcon(this)" title="Compras e lojas" aria-label="Compras e lojas" aria-pressed="false">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
                         </button>
                         <!-- Trabalho -->
@@ -6123,19 +6126,19 @@
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
                         </button>
                         <!-- Notebook / Tecnologia e Utilidades Digitais -->
-                        <button type="button" class="icon-option" onclick="selectSvgIcon(this)" title="Notebook e Tecnologia" aria-label="Notebook e Tecnologia" aria-pressed="false">
+                        <button type="button" class="icon-option" onclick="selectSvgIcon(this)" title="Notebook e tecnologia" aria-label="Notebook e tecnologia" aria-pressed="false">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg>
                         </button>
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label for="env-name">Nome do Envelope</label>
+                    <label for="env-name">Nome do envelope</label>
                     <input type="text" id="env-name" placeholder="Ex: Supermercado" maxlength="35">
                 </div>
 
                 <div class="form-group">
-                    <label for="env-total">Orçamento do Mês (R$)</label>
+                    <label for="env-total">Orçamento do mês (R$)</label>
                     <input type="text" id="env-total" inputmode="decimal" placeholder="Ex: 1000,00" maxlength="15">
                 </div>
 
@@ -6166,7 +6169,7 @@
                 <div class="history-tools">
                     <div class="history-scope" id="standalone-history-scope" role="group" aria-label="Período" hidden>
                         <button type="button" data-scope="current" aria-pressed="true" onclick="setHistoryScope('standalone', 'current')">Este mês</button>
-                        <button type="button" data-scope="all" aria-pressed="false" onclick="setHistoryScope('standalone', 'all')">Todos os períodos</button>
+                        <button type="button" data-scope="all" aria-pressed="false" aria-label="Todos os períodos" onclick="setHistoryScope('standalone', 'all')">Todos</button>
                     </div>
                     <span class="history-tools-title">Gastos do mês</span>
                     <button type="button" id="standalone-history-search-toggle" class="history-search-toggle history-tool-btn" onclick="toggleHistorySearch('standalone')" aria-label="Buscar gastos avulsos" title="Buscar gastos" aria-controls="standalone-history-search-panel" aria-expanded="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
@@ -6195,7 +6198,7 @@
         <div id="modal-expense" class="modal-overlay">
             <div class="modal-content">
                 <div class="sheet-head">
-                    <h2 id="expense-modal-title">Registrar Gasto</h2>
+                    <h2 id="expense-modal-title">Registrar gasto</h2>
                     <button type="button" class="sheet-close" onclick="closeModal('modal-expense')" aria-label="Fechar" title="Fechar"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></span></button>
                 </div>
                 <p id="expense-envelope-name" style="margin-bottom:16px; color:var(--primary); font-weight:bold;"></p>
@@ -6312,7 +6315,7 @@
                 <div class="history-tools">
                     <div class="history-scope" id="history-scope" role="group" aria-label="Período" hidden>
                         <button type="button" data-scope="current" aria-pressed="true" onclick="setHistoryScope('envelope', 'current')">Este mês</button>
-                        <button type="button" data-scope="all" aria-pressed="false" onclick="setHistoryScope('envelope', 'all')">Todos os períodos</button>
+                        <button type="button" data-scope="all" aria-pressed="false" aria-label="Todos os períodos" onclick="setHistoryScope('envelope', 'all')">Todos</button>
                     </div>
                     <span class="history-tools-title">Gastos do mês</span>
                     <button type="button" id="history-search-toggle" class="history-search-toggle history-tool-btn" onclick="toggleHistorySearch('envelope')" aria-label="Buscar gastos do envelope" title="Buscar gastos" aria-controls="history-search-panel" aria-expanded="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
@@ -6365,7 +6368,7 @@
                 </p>
                 <input type="hidden" id="reset-id">
                 <div class="form-group">
-                    <label for="reset-total">Novo Orçamento (R$)</label>
+                    <label for="reset-total">Novo orçamento (R$)</label>
                     <input type="text" id="reset-total" inputmode="decimal" maxlength="15">
                 </div>
                 <div class="modal-buttons">
@@ -6379,7 +6382,7 @@
             <div class="modal-content">
                 <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
                     <div style="width:20px; height:20px; display:flex; align-items:center; justify-content:center; color:var(--primary);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
-                    <h2 style="margin:0;">Exportar Dados</h2>
+                    <h2 style="margin:0;">Exportar dados</h2>
                 </div>
                 <p class="modal-subtitle">Selecione o que deseja incluir na exportação:</p>
                 <div id="export-list" class="checkbox-list"></div>
@@ -6392,10 +6395,10 @@
                 </label>
                 
                 <div class="form-group" style="margin-top: 8px;">
-                    <label for="export-format">Formato de Exportação</label>
+                    <label for="export-format">Formato de exportação</label>
                     <select id="export-format" onchange="updateExportFormatView()">
-                        <option value="json">Arquivo de Backup (.json)</option>
-                        <option value="txt" selected>Relatório em Texto (.txt)</option>
+                        <option value="json">Arquivo de backup (.json)</option>
+                        <option value="txt" selected>Relatório em texto (.txt)</option>
                     </select>
                 </div>
 
@@ -6410,7 +6413,7 @@
             <div class="modal-content">
                 <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
                     <div style="width:20px; height:20px; display:flex; align-items:center; justify-content:center; color:var(--primary);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg></div>
-                    <h2 style="margin:0;">Importar Dados</h2>
+                    <h2 style="margin:0;">Importar dados</h2>
                 </div>
                 <p class="modal-subtitle">Selecione o que deseja recuperar. Registros ausentes serão trazidos, inclusive os apagados. Suas edições atuais serão mantidas.</p>
                 <div id="import-list" class="checkbox-list"></div>
@@ -6605,18 +6608,18 @@
             casa: { label: 'Casa', shapes: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>' },
             reserva: { label: 'Reserva', shapes: '<path d="M4.5 12.5c0-3.6 3.3-6 7.5-6 1.3 0 2.6.2 3.7.7L18.5 5.5v3.4c.8.6 1.4 1.4 1.8 2.3h1.2v3.6h-1.3c-.5 1-1.3 1.8-2.2 2.3V19.5h-3v-1.5c-1 .2-2 .2-3 0v1.5h-3v-2.4c-2.4-1.1-4-3.1-4-4.6z"/><path d="M10 9.5h3.5"/><path d="M4.6 12c-1.3 0-2.1-.8-2.1-1.9"/><path d="M16.2 11.5h.01"/>' },
             transporte: { label: 'Transporte', shapes: '<circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 17H3v-6l2-5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0H9m-6-6h15m-6 0V6"/>' },
-            educacao: { label: 'Educação e Leitura', shapes: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M10 2v6l3-2 3 2V2"/>' },
+            educacao: { label: 'Educação e leitura', shapes: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M10 2v6l3-2 3 2V2"/>' },
             saude: { label: 'Saúde', shapes: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>' },
             oculos: { label: 'Óculos', shapes: '<circle cx="6.5" cy="14.5" r="3.5"/><circle cx="17.5" cy="14.5" r="3.5"/><path d="M10 14c1.2-1 2.8-1 4 0"/><path d="M3 14.5V10l2.2-3.5M21 14.5V10l-2.2-3.5"/>' },
             presente: { label: 'Presente', shapes: '<polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>' },
             celular: { label: 'Celular', shapes: '<rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>' },
-            tecnologia: { label: 'Notebook e Tecnologia', shapes: '<rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="2" y1="20" x2="22" y2="20"/>' },
+            tecnologia: { label: 'Notebook e tecnologia', shapes: '<rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="2" y1="20" x2="22" y2="20"/>' },
             games: { label: 'Games', shapes: '<path d="M7.5 7h9a5 5 0 0 1 4.9 4l.6 3.8a2.9 2.9 0 0 1-5.1 2.4L15.5 16h-7l-1.4 1.2A2.9 2.9 0 0 1 2 14.8l.6-3.8A5 5 0 0 1 7.5 7z"/><path d="M7 10v3.5M5.25 11.75h3.5"/><path d="M15.5 11h.01M18 13h.01"/>' },
             lazer: { label: 'Lazer', shapes: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>' },
             tenis: { label: 'Tênis', shapes: '<path d="M3 17V8a1 1 0 0 1 1-1h2.5l2 2.5 3-1.5 4.2 5.2 3.6.9a3 3 0 0 1 2.2 2.9v1"/><path d="M2.5 17h19v.5a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z"/><path d="M12.4 10l-1.5 1.2M13.9 11.9l-1.5 1.2"/>' },
             moveis: { label: 'Móveis', shapes: '<path d="M20 9V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v2"/><path d="M2 11a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/><path d="M6 18v2M18 18v2"/>' },
             eletrodomesticos: { label: 'Eletrodomésticos', shapes: '<rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M4 7h16"/><circle cx="12" cy="14" r="4.5"/><path d="M7 4.75h.01M9.5 4.75h.01"/>' },
-            compras: { label: 'Compras e Lojas', shapes: '<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>' },
+            compras: { label: 'Compras e lojas', shapes: '<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>' },
             alimentacao: { label: 'Alimentação', shapes: '<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>' },
             cartao: { label: 'Cartão', shapes: '<rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/>' }
         };
@@ -7498,8 +7501,8 @@
             const isHigh = usedBytes >= STORAGE_WARNING_REFERENCE;
             if (usageLabel) {
                 usageLabel.textContent = usedBytes < 1024 * 1024
-                    ? `≈ ${(usedBytes / 1024).toFixed(1)} KB`
-                    : `≈ ${usedMB.toFixed(2)} MB`;
+                    ? `≈ ${(usedBytes / 1024).toFixed(1).replace('.', ',')} KB`
+                    : `≈ ${usedMB.toFixed(2).replace('.', ',')} MB`;
             }
             if (progress) {
                 progress.setAttribute('aria-valuenow', String(Math.round(percentage)));
@@ -9348,29 +9351,22 @@
                     .reduce((acc, curr) => acc + curr.amount, 0);
 
                 const grandTotal = totalSpentCurrent + totalFixed + activeCreditTotal + totalOther;
-                // v102: as receitas do mês, as mesmas do Relatório, ficam numa linha própria abaixo da
-                // legenda. Não entram na rosca, no total nem nas porcentagens.
-                const monthIncome = getIncomeTotalForPeriod(getMonthKey());
-                const incomeHtml = monthIncome > 0 ? `
-                    <div class="donut-legend-card">
-                        <span class="donut-legend-label">Receitas</span>
-                        <span class="donut-legend-value">${formatCurrency(monthIncome)}</span>
-                    </div>
-                ` : '';
+                // 2027.9: a linha Receitas (v102) sai daqui. O gráfico mostra para onde vai o dinheiro do mês;
+                // as receitas ficam no Resumo do Mês (Receitas e Sobra até agora).
 
                 if (grandTotal === 0) {
-                    container.innerHTML = '<p style="text-align:center; color:var(--text-muted); padding: 30px;">Nenhum gasto registrado para exibir no gráfico geral.</p>' + incomeHtml;
+                    container.innerHTML = '<p style="text-align:center; color:var(--text-muted); padding: 30px;">Nenhum gasto registrado para exibir no gráfico geral.</p>';
                     return;
                 }
 
                 const items = [
-                { label: 'Despesas Variáveis', value: totalSpentCurrent, color: 'var(--primary-chart)' },
-                { label: 'Despesas Fixas', value: totalFixed, color: getThemeVisualColor('--chart-general-fixed', '#32D74B') },
+                { label: 'Despesas variáveis', value: totalSpentCurrent, color: 'var(--primary-chart)' },
+                { label: 'Despesas fixas', value: totalFixed, color: getThemeVisualColor('--chart-general-fixed', '#32D74B') },
                 { label: 'Parcelamentos', value: activeCreditTotal, color: getThemeVisualColor('--chart-general-installments', '#FF9F0A') },
                 { label: 'Outros compromissos', value: totalOther, color: getThemeVisualColor('--chart-general-other', '#64D2FF') }
                 ].filter(i => i.value > 0);
 
-                container.innerHTML = generateDonutSvg(items, grandTotal) + incomeHtml;
+                container.innerHTML = generateDonutSvg(items, grandTotal);
             } else {
                 let totalSpentCurrent = 0;
                 envelopes.forEach(env => { totalSpentCurrent += getEnvSpent(env); });
@@ -11287,7 +11283,7 @@
                     : 'Excluir o envelope selecionado e seu histórico?';
             }
 
-            showCustomConfirm('Excluir Envelopes', message, () => {
+            showCustomConfirm('Excluir envelopes', message, () => {
                 if (deleteEnvelopesWithUndo(selectedIds)) closeModal('modal-multi-delete');
             });
         };
@@ -11404,7 +11400,7 @@
             const intervalField = document.getElementById('fixed-item-interval');
 
             if (id) {
-                titleEl.innerText = 'Editar Despesa Fixa';
+                titleEl.innerText = 'Editar despesa fixa';
                 btnEl.innerText = 'Salvar';
                 idField.value = item.id;
                 nameField.value = item.name;
@@ -11415,7 +11411,7 @@
                 startField.value = displayFirstDueMonth(item.firstDueMonth);
                 intervalField.value = String(getFixedIntervalMonths(item));
             } else {
-                titleEl.innerText = 'Adicionar Despesa Fixa';
+                titleEl.innerText = 'Adicionar despesa fixa';
                 btnEl.innerText = 'Adicionar';
                 idField.value = '';
                 nameField.value = '';
@@ -11544,7 +11540,7 @@
 
                     const editBtn = document.createElement('button');
                     editBtn.className = 'card-btn edit-btn';
-                    editBtn.title = 'Editar Despesa';
+                    editBtn.title = 'Editar despesa';
                     editBtn.setAttribute('aria-label', `Editar ${item.name}`);
                     editBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>';
                     editBtn.onclick = () => openFixedExpenseModal(item.id);
@@ -11554,7 +11550,7 @@
 
                     const delBtn = document.createElement('button');
                     delBtn.className = 'card-btn delete-btn';
-                    delBtn.title = 'Excluir Despesa';
+                    delBtn.title = 'Excluir despesa';
                     delBtn.setAttribute('aria-label', `Excluir ${item.name}`);
                     delBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>';
                     delBtn.onclick = () => deleteFixedExpense(item.id);
@@ -11715,7 +11711,7 @@
         };
 
         const deleteFixedExpense = (id) => {
-            showCustomConfirm('Excluir Despesa', 'Deseja realmente excluir esta despesa fixa?', () => {
+            showCustomConfirm('Excluir despesa', 'Deseja realmente excluir esta despesa fixa?', () => {
                 const nextFixedExpenses = fixedExpenses.filter(item => item.id !== id);
                 if (isFixedAutoSort) sortFixedExpensesByDueDate(nextFixedExpenses);
                 if (!persistFinancialChanges([['myFixedExpenses', JSON.stringify(nextFixedExpenses)]])) return;
@@ -11759,7 +11755,7 @@
             if (id && !item) return;
             incomeFormMonth = getMonthKey();
             const once = !!item && isSingleMonthIncome(item);
-            document.getElementById('income-modal-title').innerText = item ? 'Editar Receita' : 'Adicionar Receita';
+            document.getElementById('income-modal-title').innerText = item ? 'Editar receita' : 'Adicionar receita';
             document.getElementById('income-submit-btn').innerText = item ? 'Salvar' : 'Adicionar';
             document.getElementById('edit-income-id').value = item ? item.id : '';
             document.getElementById('income-item-name').value = item ? item.name : '';
@@ -11880,7 +11876,7 @@
                     actionsDiv.style.cssText = 'display:flex; gap:6px; align-items:center; flex-shrink:0; margin-left:16px;';
                     const editBtn = document.createElement('button');
                     editBtn.className = 'card-btn edit-btn';
-                    editBtn.title = 'Editar Receita';
+                    editBtn.title = 'Editar receita';
                     editBtn.setAttribute('aria-label', `Editar ${item.name}`);
                     editBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>';
                     editBtn.onclick = () => openIncomeModal(item.id);
@@ -11888,7 +11884,7 @@
                     sep.style.cssText = 'width:1px; height:14px; background-color:var(--action-divider); margin:0 2px;';
                     const delBtn = document.createElement('button');
                     delBtn.className = 'card-btn delete-btn';
-                    delBtn.title = 'Excluir Receita';
+                    delBtn.title = 'Excluir receita';
                     delBtn.setAttribute('aria-label', `Excluir ${item.name}`);
                     delBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>';
                     delBtn.onclick = () => deleteIncome(item.id);
@@ -12018,7 +12014,7 @@
         };
 
         const deleteIncome = (id) => {
-            showCustomConfirm('Excluir Receita', 'Deseja realmente excluir esta receita?', () => {
+            showCustomConfirm('Excluir receita', 'Deseja realmente excluir esta receita?', () => {
                 const nextIncomes = incomes.filter(item => item.id !== id);
                 if (!persistFinancialChanges([[INCOMES_STORAGE_KEY, JSON.stringify(nextIncomes)]])) return;
                 incomes = nextIncomes;
@@ -12224,7 +12220,7 @@
             if (id) {
                 const item = creditInstallments.find(i => i.id === id);
                 if (!item) return;
-                titleEl.innerText = 'Editar Parcelamento';
+                titleEl.innerText = 'Editar parcelamento';
                 btnEl.innerText = 'Salvar';
                 idField.value = item.id;
                 nameField.value = item.name;
@@ -12235,7 +12231,7 @@
                 startField.value = displayFirstDueMonth(item.firstDueMonth);
                 cardInput.value = item.cardName || 'Outros';
             } else {
-                titleEl.innerText = 'Adicionar Compra Parcelada';
+                titleEl.innerText = 'Adicionar compra parcelada';
                 btnEl.innerText = 'Adicionar';
                 idField.value = '';
                 nameField.value = '';
@@ -12624,7 +12620,7 @@
         };
 
         const deleteCreditInstallment = (id) => {
-            showCustomConfirm('Excluir Parcelamento', 'Deseja realmente excluir este parcelamento?', () => {
+            showCustomConfirm('Excluir parcelamento', 'Deseja realmente excluir este parcelamento?', () => {
                 const nextCreditInstallments = creditInstallments.filter(item => item.id !== id);
                 if (!persistFinancialChanges([['myCreditInstallments', JSON.stringify(nextCreditInstallments)]])) return;
                 creditInstallments = nextCreditInstallments;
@@ -12769,7 +12765,7 @@
             if (id !== null && id !== undefined) {
                 const item = otherCommitments.find(i => i.id === id);
                 if (!item) return;
-                titleEl.innerText = 'Editar Compromisso';
+                titleEl.innerText = 'Editar compromisso';
                 btnEl.innerText = 'Salvar';
                 idField.value = item.id;
                 nameField.value = item.name;
@@ -12779,7 +12775,7 @@
                 totalField.value = item.totalInstallments;
                 startField.value = displayFirstDueMonth(item.firstDueMonth);
             } else {
-                titleEl.innerText = 'Adicionar Compromisso';
+                titleEl.innerText = 'Adicionar compromisso';
                 btnEl.innerText = 'Adicionar';
                 idField.value = '';
                 nameField.value = '';
@@ -12809,7 +12805,7 @@
 
             const editBtn = document.createElement('button');
             editBtn.className = 'card-btn edit-btn';
-            editBtn.title = 'Editar Compromisso';
+            editBtn.title = 'Editar compromisso';
             editBtn.setAttribute('aria-label', `Editar ${item.name}`);
             editBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>';
             editBtn.onclick = () => openOtherCommitmentModal(item.id);
@@ -12820,7 +12816,7 @@
 
             const delBtn = document.createElement('button');
             delBtn.className = 'card-btn delete-btn';
-            delBtn.title = 'Excluir Compromisso';
+            delBtn.title = 'Excluir compromisso';
             delBtn.setAttribute('aria-label', `Excluir ${item.name}`);
             delBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>';
             delBtn.onclick = () => deleteOtherCommitment(item.id);
@@ -13088,7 +13084,7 @@
         };
 
         const deleteOtherCommitment = (id) => {
-            showCustomConfirm('Excluir Compromisso', 'Deseja realmente excluir este compromisso?', () => {
+            showCustomConfirm('Excluir compromisso', 'Deseja realmente excluir este compromisso?', () => {
                 const nextOtherCommitments = otherCommitments.filter(item => item.id !== id);
                 if (isOtherAutoSort) sortOtherCommitmentsByDueDate(nextOtherCommitments);
                 if (!persistFinancialChanges([['myOtherCommitments', JSON.stringify(nextOtherCommitments)]])) return;
@@ -14215,7 +14211,7 @@
                 <details class="report-details financial-section">
                     <summary class="report-summary-compact" style="font-weight:600; font-size:0.9rem; cursor:pointer; color:var(--text-main); outline:none;">
                         <div class="report-summary-row">
-                            <span>Despesas Variáveis</span>
+                            <span>Despesas variáveis</span>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="report-chevron"><polyline points="6 9 12 15 18 9"></polyline></svg>
                         </div>
                         <div class="report-summary-row">
@@ -14232,7 +14228,7 @@
                 <details class="report-details financial-section">
                     <summary class="report-summary-compact" style="font-weight:600; font-size:0.9rem; cursor:pointer; color:var(--text-main); outline:none;">
                         <div class="report-summary-row">
-                            <span>Despesas Fixas</span>
+                            <span>Despesas fixas</span>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="report-chevron"><polyline points="6 9 12 15 18 9"></polyline></svg>
                         </div>
                         <div class="report-summary-row">
@@ -14987,7 +14983,7 @@
             if (expenseChipMode === 'new') {
                 expenseEntryContext = destination ? 'envelope' : 'standalone';
                 document.getElementById('expense-env-id').value = destination ? String(destination.id) : '';
-                document.getElementById('expense-modal-title').textContent = destination ? 'Registrar Gasto' : 'Registrar Gasto Avulso';
+                document.getElementById('expense-modal-title').textContent = destination ? 'Registrar gasto' : 'Registrar gasto avulso';
             }
             expenseDestinationId = destination ? destination.id : null;
             document.getElementById('expense-envelope-selection').textContent = destination ? `Envelope: ${destination.name}` : 'Gastos avulsos';
@@ -15322,7 +15318,7 @@
 
         const populateExpenseForm = (expense) => {
             if (expense) {
-                document.getElementById('expense-modal-title').innerText = 'Editar Gasto';
+                document.getElementById('expense-modal-title').innerText = 'Editar gasto';
                 document.getElementById('expense-amount').value = expense.amount.toFixed(2).replace('.', ',');
                 if (expense.paymentMethod) {
                     document.getElementById('expense-payment-method').value = expense.paymentMethod;
@@ -15342,10 +15338,21 @@
                     toggleDescField(true);
                 }
             } else {
-                document.getElementById('expense-modal-title').innerText = 'Registrar Gasto';
+                document.getElementById('expense-modal-title').innerText = 'Registrar gasto';
             }
             updateExpenseDateSummary();
             syncExpenseDescLayout();
+        };
+
+        // 2027.9: num gasto novo, o cursor vai para Valor ainda dentro do toque que abriu a janela. O iPhone só
+        // abre o teclado quando o foco acontece no próprio toque; o foco de 100ms depois (abaixo) continua para os
+        // demais casos e não age quando o cursor já está em Valor. Na edição, o teclado não abre sozinho no celular.
+        // É o foco de um campo de texto (cursor e linha de Valor), não o contorno de navegação por teclado.
+        const focusNewExpenseAmount = (expense) => {
+            if (expense) return;
+            const amount = document.getElementById('expense-amount');
+            const top = getTopModal();
+            if (top && top.contains(amount) && document.activeElement === top.querySelector('h2')) amount.focus({ preventScroll: true });
         };
 
         const openExpenseModal = (envId, expense = null) => {
@@ -15363,6 +15370,7 @@
             populateExpenseForm(expense);
 
             openModal('modal-expense');
+            focusNewExpenseAmount(expense);
             setTimeout(() => focusModalInput(document.getElementById('expense-amount')), 100);
         };
 
@@ -15370,6 +15378,8 @@
         // Aguarda 350ms para permitir a saída do modal e separar o início do destaque da atualização da barra.
         // O destaque dura 1600ms, sem atrasar a gravação nem bloquear a interação.
         // O anel de 1px usa a cor do tema; a borda e a sombra originais ficam preservadas.
+        // 2027.9: no celular e no tablet (fora das telas largas), o anel tem 1,5px e 70% da cor; as linhas
+        // compridas tornavam o anel de 1px quase invisível. No computador continua com 1px e 55%.
         const highlightSavedEnvelope = (envelopeId) => {
             if (currentView !== 'home' || getTopModal() || uiMotionPreference.matches) return;
             const list = document.getElementById('envelope-list');
@@ -15387,8 +15397,10 @@
                 const style = getComputedStyle(card);
                 const shadow = style.boxShadow === 'none' ? '' : `${style.boxShadow}, `;
                 const themeColor = style.getPropertyValue('--primary').trim();
-                const resting = `${shadow}0 0 0 1px transparent`;
-                const highlighted = `${shadow}0 0 0 1px color-mix(in srgb, ${themeColor} 55%, transparent)`;
+                const wide = document.getElementById('app-container').classList.contains('layout-wide');
+                const ring = wide ? '1px' : '1.5px';
+                const resting = `${shadow}0 0 0 ${ring} transparent`;
+                const highlighted = `${shadow}0 0 0 ${ring} color-mix(in srgb, ${themeColor} ${wide ? 55 : 70}%, transparent)`;
                 // Um destaque de 1400ms: acende em 400ms, sustenta por 400ms e apaga em 800ms.
                 // Nenhum estilo permanece após a conclusão.
                 playLocalFeedback(card, [
@@ -15507,7 +15519,7 @@
             if (!timestampUnchanged && selectedDate > today) {
                 alert(isStandalone
                     ? 'Não é permitido registrar gastos avulsos com data futura. Para obrigações futuras, utilize os módulos de compromissos.'
-                    : 'Não é permitido registrar gastos com data futura nos envelopes. O sistema de envelopes controla o mês atual. Para despesas futuras, utilize o módulo de Despesas Fixas ou Parcelamentos.');
+                    : 'Não é permitido registrar gastos com data futura nos envelopes. O sistema de envelopes controla o mês atual. Para despesas futuras, utilize o módulo de Despesas fixas ou Parcelamentos.');
                 return;
             }
 
@@ -16030,7 +16042,7 @@
             const keys = [...periods].filter(key => isValidMonthKey(key) && key <= currentKey).sort().reverse();
             standaloneHistoryPeriod = keys.includes(periodKey) || (periodKey === '' && keys.length > 1) ? periodKey : currentKey;
             const select = document.getElementById('standalone-history-period');
-            select.innerHTML = keys.map((key, index) => `<option value="${key}">${key === currentKey ? 'Mês Atual (Em andamento)' : formatMonthLabelKey(key)}</option>${index === 0 && keys.length > 1 ? '<option value="">Todos os períodos</option>' : ''}`).join('');
+            select.innerHTML = keys.map((key, index) => `<option value="${key}">${key === currentKey ? 'Mês atual (em andamento)' : formatMonthLabelKey(key)}</option>${index === 0 && keys.length > 1 ? '<option value="">Todos os períodos</option>' : ''}`).join('');
             select.value = standaloneHistoryPeriod;
             // Como nos envelopes, só exibe o seletor quando há períodos arquivados.
             document.getElementById('standalone-history-period-container').style.display = keys.length > 1 ? 'block' : 'none';
@@ -16078,8 +16090,9 @@
             document.getElementById('expense-env-id').value = '';
             configureExpenseDestination(null, !!expense && envelopes.length > 0);
             populateExpenseForm(expense);
-            document.getElementById('expense-modal-title').textContent = expense ? 'Editar Gasto Avulso' : 'Registrar Gasto Avulso';
+            document.getElementById('expense-modal-title').textContent = expense ? 'Editar gasto avulso' : 'Registrar gasto avulso';
             openModal('modal-expense');
+            focusNewExpenseAmount(expense);
             setTimeout(() => focusModalInput(document.getElementById('expense-amount')), 100);
         };
 
@@ -16300,7 +16313,7 @@
         };
 
         const deleteStandaloneExpense = (id) => {
-            showCustomConfirm('Excluir Lançamento', 'Deseja realmente excluir este gasto avulso?', () => {
+            showCustomConfirm('Excluir lançamento', 'Deseja realmente excluir este gasto avulso?', () => {
                 if (!ensureStandaloneCycle()) return;
                 const entry = standaloneExpenses.find(item => String(item.id) === String(id));
                 if (!entry || getEntryPeriodKey(entry) !== getMonthKey()) {
@@ -16429,11 +16442,11 @@
             if (archivedPeriods.length > 0) {
                 periodContainer.style.display = 'block';
                 // A ordem cronológica vale apenas no seletor. Preserva os IDs e os grupos do arquivo.
-                periodSelect.innerHTML = '<option value="current">Mês Atual (Em andamento)</option><option value="">Todos os períodos</option>' + archivedPeriods
+                periodSelect.innerHTML = '<option value="current">Mês atual (em andamento)</option><option value="">Todos os períodos</option>' + archivedPeriods
                     .map(h => `<option value="${sanitizeHtml(String(h.id))}">${sanitizeHtml(h.label)}</option>`).join('');
             } else {
                 periodContainer.style.display = 'none';
-                periodSelect.innerHTML = '<option value="current">Mês Atual (Em andamento)</option>';
+                periodSelect.innerHTML = '<option value="current">Mês atual (em andamento)</option>';
             }
             periodSelect.value = selected;
 
@@ -16497,7 +16510,7 @@
         };
 
         const deleteExpense = (envId, expense) => {
-            showCustomConfirm('Excluir Lançamento', 'Deseja realmente excluir este lançamento?', () => {
+            showCustomConfirm('Excluir lançamento', 'Deseja realmente excluir este lançamento?', () => {
                 const env = envelopes.find(entry => entry.id === envId);
                 // A referência da linha identifica só o gasto selecionado, mesmo se o ID estiver ausente.
                 const expenseIndex = env?.expenses.indexOf(expense) ?? -1;
@@ -16530,7 +16543,7 @@
             if (envId) {
                 const env = envelopes.find(e => e.id === envId);
                 if (!env) return;
-                titleEl.innerText = 'Editar Envelope';
+                titleEl.innerText = 'Editar envelope';
                 btnEl.innerText = 'Salvar';
                 idField.value = env.id;
                 nameField.value = env.name;
@@ -16553,7 +16566,7 @@
                     iconField.value = icon === '📦' ? '' : icon;
                 }
             } else {
-                titleEl.innerText = 'Criar Novo Envelope';
+                titleEl.innerText = 'Criar novo envelope';
                 btnEl.innerText = 'Criar';
                 idField.value = '';
                 currentSelectedSvg = null;
@@ -16765,7 +16778,7 @@
         };
 
         const deleteEnvelope = (id) => {
-            showCustomConfirm('Excluir Envelope', 'Excluir este envelope e seu histórico individual? Os meses encerrados serão mantidos.', () => {
+            showCustomConfirm('Excluir envelope', 'Excluir este envelope e seu histórico individual? Os meses encerrados serão mantidos.', () => {
                 deleteEnvelopesWithUndo([id]);
             });
         };
@@ -16839,7 +16852,7 @@
                             <div class="envelope-icon-wrap" style="color: var(--primary);">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
                             </div>
-                            <span class="checkbox-item-title" style="font-weight: 700;">Despesas Fixas (${fixedExpenses.length})</span>
+                            <span class="checkbox-item-title" style="font-weight: 700;">Despesas fixas (${fixedExpenses.length})</span>
                         </div>
                     </label>
                 `;
@@ -17044,15 +17057,15 @@
                 dataToExport.forEach(env => {
                     fileContent += `--------------------------------------------------\n`;
                     fileContent += `${env.name.toUpperCase()}\n`;
-                    fileContent += `Orçamento Limite: ${formatMoneyValue(env.total)}\n`;
+                    fileContent += `Orçamento limite: ${formatMoneyValue(env.total)}\n`;
 
                     const envSpent = getEnvSpent(env);
                     const available = moneyDifference(env.total, envSpent);
 
-                    fileContent += `Total Gasto: ${formatMoneyValue(envSpent)}\n`;
+                    fileContent += `Total gasto: ${formatMoneyValue(envSpent)}\n`;
                     fileContent += available >= 0 
-                        ? `Restante Disponível: ${formatMoneyValue(available)}\n\n` 
-                        : `Valor Excedido: ${formatMoneyValue(Math.abs(available))} (ACIMA DO LIMITE)\n\n`;
+                        ? `Restante disponível: ${formatMoneyValue(available)}\n\n` 
+                        : `Valor excedido: ${formatMoneyValue(Math.abs(available))} (ACIMA DO LIMITE)\n\n`;
 
                     const currentMonthExpenses = getEnvCurrentExpenses(env);
                     if (currentMonthExpenses.length > 0) {
@@ -17095,7 +17108,7 @@
                             const histExpenses = Array.isArray(hist.expenses) ? hist.expenses : [];
                             const histSpent = histExpenses.reduce((acc, curr) => acc + (curr ? curr.amount : 0), 0);
                             fileContent += `  > Período: ${hist.label}\n`;
-                            fileContent += `    Orçamento: ${formatMoneyValue(hist.total)} | Gasto Final: ${formatMoneyValue(histSpent)}`;
+                            fileContent += `    Orçamento: ${formatMoneyValue(hist.total)} | Gasto final: ${formatMoneyValue(histSpent)}`;
                             
                             if (histSpent > hist.total) {
                                 fileContent += ` (Excedeu ${formatMoneyValue(histSpent - hist.total)})\n`;
@@ -17413,7 +17426,7 @@
                         cb.className = 'import-checkbox-fixed';
                         const div = document.createElement('div');
                         div.style.cssText = 'display:flex; align-items:center; gap:10px; min-width:0; flex:1;';
-                        div.innerHTML = `<div class="envelope-icon-wrap" style="color: var(--primary);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></div><span class="checkbox-item-title" style="font-weight: 700;">Despesas Fixas (${validFixed.length})</span>`;
+                        div.innerHTML = `<div class="envelope-icon-wrap" style="color: var(--primary);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></div><span class="checkbox-item-title" style="font-weight: 700;">Despesas fixas (${validFixed.length})</span>`;
                         fixedLabel.appendChild(cb);
                         fixedLabel.appendChild(div);
                         importListEl.appendChild(fixedLabel);
