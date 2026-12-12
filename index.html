@@ -4686,6 +4686,92 @@
             mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'/%3E%3Cpath d='M12 9v4.5M12 17h.01'/%3E%3C/svg%3E");
         }
 
+        /* 5.4 · Exportar (2027.10): Tipo e Período lado a lado; o Período só aparece na planilha. As abas da planilha
+           usam a mesma lista de marcar das outras exportações, com uma linha de explicação. */
+        #modal-export .export-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0 12px; }
+        #modal-export .export-options.is-single { grid-template-columns: minmax(0, 1fr); }
+        #modal-export .export-options .form-group { margin: 0; }
+        #modal-export .export-options .form-group[hidden], #modal-export .checkbox-list[hidden] { display: none; }
+        #modal-export .export-sheet-item { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+        #modal-export .export-sheet-copy { display: flex; flex-direction: column; min-width: 0; }
+        #modal-export .export-sheet-copy .checkbox-item-title { font-weight: 600; }
+        #modal-export .export-sheet-copy small { font-size: 0.78rem; color: var(--text-muted); line-height: 1.3; }
+        #modal-export .export-sheet-note { margin: 10px 2px 0; font-size: 0.78rem; color: var(--text-muted); line-height: 1.4; }
+        #modal-export .export-sheet-note[hidden] { display: none; }
+
+        /* 5.5 · Sugestões de descrição (2027.10): até três descrições já usadas, em fichas brancas sobre a caixa
+           cinza, logo abaixo da Descrição. A linha divisória passa a ficar abaixo das fichas. */
+        #expense-desc-suggestions { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 12px; border-bottom: 1px solid var(--hairline); scrollbar-width: none; }
+        #expense-desc-suggestions[hidden] { display: none; }
+        #expense-desc-suggestions::-webkit-scrollbar { display: none; }
+        .expense-fields.has-suggestions #desc-container { border-bottom-color: transparent; }
+        .expense-desc-suggestion { position: relative; flex: none; max-width: 72%; min-height: 34px; padding: 0 12px; border: 0; border-radius: 10px; background-color: var(--card-bg); box-shadow: 0 0 0 1px var(--border-color); color: var(--text-main); font: inherit; font-size: 0.88rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+        .expense-desc-suggestion::after { content: ""; position: absolute; inset: -5px 0; }
+        @media (hover: hover) and (pointer: fine) { .expense-desc-suggestion:hover { background-color: var(--primary-light-bg); } }
+
+        /* 5.6 · Contas pagas (2027.11): círculo de 26px (toque de 44px) à direita de cada conta; marcado, roxo nas
+           despesas e verde nas receitas, com o texto em cinza. Atrasada: data e frase em vermelho suave. O dia
+           escolhido no calendário ganha um anel de 2px mais claro que o dia de hoje; ao rolar até ele, as contas
+           do dia recebem um fundo leve que some em 0,9s. */
+        .bill-check { flex: none; width: 44px; height: 44px; margin: -8px -10px -8px -6px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
+        .bill-check i { width: 26px; height: 26px; display: grid; place-items: center; box-sizing: border-box; border: 1.5px solid var(--input-border); border-radius: 50%; transition: background-color 0.15s ease, border-color 0.15s ease; }
+        .bill-check svg { width: 14px; height: 14px; fill: none; stroke: #FFF; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+        .bill-check[aria-pressed="true"] i { border-color: var(--primary-fill); background-color: var(--primary-fill); }
+        .is-income .bill-check[aria-pressed="true"] i { border-color: var(--success); background-color: var(--success); }
+        .bill-check[aria-pressed="true"] svg { opacity: 1; }
+        .bill-check:focus-visible { outline: none; }
+        .bill-check:focus-visible i { outline: 2px solid var(--primary); outline-offset: 2px; }
+        .bills-row.is-paid .bills-row-copy strong, .bills-row.is-paid > strong { color: var(--text-muted); }
+        .bills-row.is-paid .bills-date { opacity: 0.55; }
+        .bills-row.is-late .bills-date { background-color: color-mix(in srgb, var(--danger) 10%, var(--card-bg)); color: var(--danger); }
+        .bills-row.is-late .bills-date b { color: var(--danger); }
+        .bills-row.is-late .bills-row-copy span { color: var(--danger); }
+        .bills-tile-bar { display: block; height: 4px; margin-top: 8px; overflow: hidden; border-radius: 2px; background-color: var(--primary-light-bg); }
+        .bills-tile-bar > span { display: block; height: 100%; border-radius: 2px; background-color: var(--primary-fill); }
+        .bills-week li[data-jump] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .bills-week li[data-jump]:focus-visible { outline: none; }
+        .bills-week li[data-jump]:focus-visible b { outline: 2px solid var(--primary); outline-offset: 2px; }
+        .bills-week li.is-selected:not(.is-today) b { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--primary) 45%, transparent); }
+        .bills-row { position: relative; }
+        .bills-row.is-jump::before { content: ""; position: absolute; inset: 2px -8px; z-index: -1; border-radius: 12px; background-color: color-mix(in srgb, var(--primary) 8%, transparent); animation: bills-jump 0.9s ease-out forwards; pointer-events: none; }
+        .bills-group { position: relative; z-index: 0; }
+        @keyframes bills-jump { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+        @media (prefers-reduced-motion: reduce) { .bills-row.is-jump::before { animation-duration: 0.01s; } }
+        /* Faixa Desfazer das contas pagas: o mesmo desenho da faixa de desfazer dos envelopes. */
+        #bill-undo {
+            --undo-side: max(12px, env(safe-area-inset-left), env(safe-area-inset-right));
+            flex: 0 0 auto;
+            width: min(440px, calc(100% - 2 * var(--undo-side)));
+            margin: 0 auto max(12px, env(safe-area-inset-bottom));
+            padding: 4px 6px 4px 12px;
+            align-items: center;
+            gap: 8px;
+            background: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            font-size: 0.85rem;
+        }
+        #bill-undo:not([hidden]) { display: flex; }
+        .modal-overlay.active-modal ~ #bill-undo { visibility: hidden; }
+        #bill-undo-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        #bill-undo .btn { flex: 0 0 auto; min-height: 44px; padding: 0 10px; background: var(--primary-light-bg); color: var(--primary); font-size: inherit; }
+        #bill-undo-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        #app-container:not(.layout-wide) #bill-undo {
+            position: absolute;
+            left: 50%;
+            bottom: calc(var(--tab-bar-height) + var(--tab-bar-bottom) + 10px);
+            z-index: 160;
+            margin: 0;
+            min-height: 48px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+            transform: translateX(-50%);
+            transition: bottom 0.38s var(--ease-out);
+        }
+        #app-container.tab-bar-hidden:not(.layout-wide) #bill-undo { bottom: var(--tab-bar-bottom); }
+
         /* 5.3 · Seleção de vários gastos: o destaque fica 4px para dentro em cima e embaixo, então dois gastos
            marcados seguidos ganham um respiro entre si. Só o desenho do destaque muda; a altura das linhas não. */
         .is-selecting .history-row { position: relative; }
@@ -6013,13 +6099,12 @@
                     <p>Organize seu orçamento por envelopes, acompanhe receitas, despesas e compromissos, guarde para seus planos e planeje os próximos meses.</p>
                     <p>Funciona offline, sem cadastro e sem publicidade. Seus dados ficam armazenados no aparelho, sem sincronização automática.</p>
                     <p>Exporte backups regularmente e antes de trocar de aparelho ou limpar os dados do navegador.</p>
-                    <p>Use o aplicativo em uma aba por vez para evitar conflitos nas alterações.</p>
+                    <p>Use o app em uma única aba ou janela por vez, para não perder alterações.</p>
 
                     <div style="border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 4px; font-size: 0.85rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;">
-                        <span><strong>Versão:</strong> 2027.9</span>
-                        <span><strong>Desenvolvedor:</strong> Ricardo Soares</span>
-                        <span>© 2026 | Todos os direitos reservados.</span>
-                        <span>Gratuito para uso pessoal. Proibida a reprodução, adaptação, redistribuição ou comercialização não autorizada do código-fonte.</span>
+                        <span><strong>Versão:</strong> 2027.11</span>
+                        <span>© 2026 Ricardo Soares. Todos os direitos reservados.</span>
+                        <span>Uso pessoal gratuito. É proibido reproduzir, adaptar, redistribuir ou vender o código-fonte sem autorização.</span>
                     </div>
                 </div>
                 <div class="modal-buttons" style="margin-top: 20px;">
@@ -6242,6 +6327,8 @@
                         <!-- 2027.4: textarea de uma linha que cresce; o texto longo quebra e passa para baixo do rótulo. -->
                         <textarea id="expense-desc" rows="1" placeholder="Opcional" maxlength="100" autocomplete="off" enterkeyhint="done"></textarea>
                     </div>
+                    <!-- 2027.10: descrições já usadas, enquanto se digita (renderExpenseDescSuggestions). -->
+                    <div id="expense-desc-suggestions" role="group" aria-label="Sugestões de descrição" hidden></div>
                     <button type="button" class="toggle-desc" id="toggle-desc-btn" onclick="toggleDescField()" aria-controls="desc-container" aria-expanded="true" hidden>Descrição</button>
                     <button type="button" class="toggle-date expense-field-row" id="toggle-date-btn" onclick="toggleDateField()" aria-controls="date-container" aria-expanded="false">
                         <span class="expense-field-label">Data</span>
@@ -6384,23 +6471,74 @@
                     <div style="width:20px; height:20px; display:flex; align-items:center; justify-content:center; color:var(--primary);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></div>
                     <h2 style="margin:0;">Exportar dados</h2>
                 </div>
-                <p class="modal-subtitle">Selecione o que deseja incluir na exportação:</p>
+                <!-- 2027.10: Tipo e Período lado a lado, antes da seleção. O Período só vale para a planilha; no Texto e
+                     no Backup, o Tipo ocupa a linha inteira. Os valores json e txt continuam os mesmos. -->
+                <div class="export-options is-single" id="export-options">
+                    <div class="form-group">
+                        <label for="export-format">Tipo</label>
+                        <select id="export-format" onchange="updateExportFormatView()">
+                            <option value="xlsx">Planilha (.xlsx)</option>
+                            <option value="txt" selected>Texto (.txt)</option>
+                            <option value="json">Backup (.json)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="export-period-field" hidden>
+                        <label for="export-period">Período</label>
+                        <select id="export-period">
+                            <option value="1">Este mês</option>
+                            <option value="3">3 meses</option>
+                            <option value="12" selected>12 meses</option>
+                        </select>
+                    </div>
+                </div>
+                <p class="modal-subtitle" id="export-subtitle">Selecione o que deseja incluir na exportação:</p>
                 <div id="export-list" class="checkbox-list"></div>
+                <!-- 2027.10: abas da planilha (todas marcadas ao abrir). -->
+                <div id="export-sheet-list" class="checkbox-list" hidden>
+                    <label class="checkbox-item">
+                        <input type="checkbox" class="export-sheet-checkbox" value="summary" checked>
+                        <div class="export-sheet-item">
+                            <div class="envelope-icon-wrap" style="color:var(--primary);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10"></path><path d="M12 20V4"></path><path d="M19 20v-7"></path></svg></div>
+                            <span class="export-sheet-copy"><span class="checkbox-item-title">Resumo por mês</span><small>Orçamento, gastos, compromissos, receitas e sobra</small></span>
+                        </div>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" class="export-sheet-checkbox" value="expenses" checked>
+                        <div class="export-sheet-item">
+                            <div class="envelope-icon-wrap" style="color:var(--primary);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6"></path><path d="M9 12h6"></path></svg></div>
+                            <span class="export-sheet-copy"><span class="checkbox-item-title">Gastos</span><small>Data, hora, envelope, descrição, pagamento e valor</small></span>
+                        </div>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" class="export-sheet-checkbox" value="bills" checked>
+                        <div class="export-sheet-item">
+                            <div class="envelope-icon-wrap" style="color:var(--primary);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18"></path><path d="M8 3v4"></path><path d="M16 3v4"></path></svg></div>
+                            <span class="export-sheet-copy"><span class="checkbox-item-title">Contas</span><small>Despesas fixas, parcelamentos e outros compromissos, com a situação</small></span>
+                        </div>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" class="export-sheet-checkbox" value="incomes" checked>
+                        <div class="export-sheet-item">
+                            <div class="envelope-icon-wrap" style="color:var(--primary);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 12h.01M18 12h.01"></path></svg></div>
+                            <span class="export-sheet-copy"><span class="checkbox-item-title">Receitas</span><small>Dia, receita, repetição, valor e situação</small></span>
+                        </div>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" class="export-sheet-checkbox" value="plans" checked>
+                        <div class="export-sheet-item">
+                            <div class="envelope-icon-wrap" style="color:var(--primary);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><path d="M4 22v-7"></path></svg></div>
+                            <span class="export-sheet-copy"><span class="checkbox-item-title">Planos</span><small>Meta, valor guardado, prazo e situação</small></span>
+                        </div>
+                    </label>
+                </div>
 
                 <!-- O TXT inclui gastos dos envelopes e avulsos. O Histórico mensal completo pertence ao backup JSON. -->
-                <!-- Agrupa a opção de histórico com os gastos selecionados, antes do formato. -->
+                <!-- Agrupa a opção de histórico com os gastos selecionados. -->
                 <label id="export-txt-history-option" class="modal-checkbox-label" style="display:none; margin-top:12px;">
                     <input type="checkbox" id="export-txt-history-cb" checked style="width:20px; height:20px; accent-color:var(--primary-fill);">
                     Incluir histórico dos gastos
                 </label>
-                
-                <div class="form-group" style="margin-top: 8px;">
-                    <label for="export-format">Formato de exportação</label>
-                    <select id="export-format" onchange="updateExportFormatView()">
-                        <option value="json">Arquivo de backup (.json)</option>
-                        <option value="txt" selected>Relatório em texto (.txt)</option>
-                    </select>
-                </div>
+                <p class="export-sheet-note" id="export-sheet-note" hidden>Abre no Excel, no Numbers e no Google Planilhas. O período conta a partir do mês atual.</p>
 
                 <div class="modal-buttons">
                     <button class="btn btn-cancel" onclick="closeModal('modal-export')">Cancelar</button>
@@ -6433,6 +6571,12 @@
             <button type="button" class="btn" aria-describedby="envelope-undo-text" onclick="undoEnvelopeDeletion()">Desfazer</button>
         </div>
         <div id="envelope-undo-status" role="status"></div>
+        <!-- 2027.11: Desfazer da marcação de conta paga (Contas › Tudo). -->
+        <div id="bill-undo" hidden>
+            <span id="bill-undo-text"></span>
+            <button type="button" class="btn" aria-describedby="bill-undo-text" onclick="undoBillPaid()">Desfazer</button>
+        </div>
+        <div id="bill-undo-status" role="status"></div>
         </div>
 
         <script>
@@ -6457,11 +6601,14 @@
         const PROJECTION_SCENARIO_KEY = 'myProjectionScenario';
         // v13 (app 7.2.0): acrescenta a seção opcional "modules" com os módulos independentes (Planos).
         // v14 (app 7.3.0): acrescenta a lista financeira "incomes" (Receitas).
-        const BACKUP_VERSION = 14;
+        // 2027.11: v15 acrescenta o módulo Contas pagas (modules.paidBills).
+        const BACKUP_VERSION = 15;
         // Planos (v100): dados independentes dos cálculos; o modelo fica em "MÓDULOS INDEPENDENTES".
         const PLANS_STORAGE_KEY = 'myPlans';
         // Receitas (v101): coleção financeira com o mesmo formato das despesas fixas.
         const INCOMES_STORAGE_KEY = 'myIncomes';
+        // Contas pagas (2027.11): marcas por mês, fora dos cálculos; o modelo fica em "MÓDULOS INDEPENDENTES".
+        const PAID_BILLS_STORAGE_KEY = 'myPaidBills';
         // Integridade local: gravações financeiras relacionadas usam um registro de recuperação.
         // O registro de recuperação não altera as coleções de negócio; guarda apenas
         // os valores anteriores até que todas as chaves tenham sido gravadas com sucesso.
@@ -6470,7 +6617,7 @@
             'myEnvelopes', 'myFixedExpenses', 'myFixedAutoSort', 'myCreditInstallments',
             'myOtherCommitments', 'myOtherAutoSort', 'myMonthlySnapshots',
             'myOpenMonthlySnapshot', 'myCycleState', 'myStandaloneExpenses', PROJECTION_SCENARIO_KEY,
-            PLANS_STORAGE_KEY, INCOMES_STORAGE_KEY
+            PLANS_STORAGE_KEY, INCOMES_STORAGE_KEY, PAID_BILLS_STORAGE_KEY
         ];
         const FINANCIAL_RECOVERY_KEY = 'myPendingFinancialWrite';
         const storageReadProblems = new Set();
@@ -6703,6 +6850,42 @@
             };
         };
 
+        // 2027.11 · Contas pagas: { schemaVersion, months: { 'AAAA-MM': { 'tipo:id': 'AAAA-MM-DD' } } }, com tipo
+        // fixed, credit, other ou income e a data local da marcação. Cada mês de vencimento é marcado à parte.
+        // Na recuperação seletiva, entram só as marcas que faltam (a local prevalece); os IDs das contas são os
+        // mesmos entre aparelhos, como na importação das próprias contas.
+        const PAID_BILLS_SCHEMA_VERSION = 1;
+        const normalizePaidBills = (value) => {
+            const fail = message => { throw new Error(message); };
+            if (!value || typeof value !== 'object' || Array.isArray(value)) fail('Contas pagas inválidas.');
+            if (value.schemaVersion !== PAID_BILLS_SCHEMA_VERSION) fail('Versão de contas pagas não suportada.');
+            const months = value.months ?? {};
+            if (!months || typeof months !== 'object' || Array.isArray(months)) fail('Meses de contas pagas inválidos.');
+            const result = {};
+            Object.keys(months).sort().forEach(month => {
+                if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) fail('Mês de conta paga inválido.');
+                const marks = months[month];
+                if (!marks || typeof marks !== 'object' || Array.isArray(marks)) fail('Contas pagas do mês inválidas.');
+                const clean = {};
+                Object.keys(marks).sort().forEach(key => {
+                    if (!/^(fixed|credit|other|income):[A-Za-z0-9_.-]{1,64}$/.test(key)) fail('Conta paga inválida.');
+                    if (typeof marks[key] !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(marks[key])) fail('Data de conta paga inválida.');
+                    clean[key] = marks[key];
+                });
+                if (Object.keys(clean).length) result[month] = clean;
+            });
+            return { schemaVersion: PAID_BILLS_SCHEMA_VERSION, months: result };
+        };
+        const mergePaidBills = (local, incoming) => {
+            const months = JSON.parse(JSON.stringify(local.months));
+            let added = 0;
+            Object.entries(incoming.months).forEach(([month, marks]) => Object.entries(marks).forEach(([key, date]) => {
+                if (months[month]?.[key]) return;
+                (months[month] ||= {})[key] = date;
+                added++;
+            }));
+            return { value: normalizePaidBills({ schemaVersion: PAID_BILLS_SCHEMA_VERSION, months }), added };
+        };
         const APP_MODULES = [{
             id: 'plans',
             label: 'Planos',
@@ -6713,6 +6896,16 @@
             normalize: normalizePlansCollection,
             merge: mergePlansCollections,
             count: value => value.items.length
+        }, {
+            id: 'paidBills',
+            label: 'Contas pagas',
+            icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="m8 12.5 2.8 2.8L16.5 9.5"></path></svg>',
+            storageKey: PAID_BILLS_STORAGE_KEY,
+            sinceBackupVersion: 15,
+            empty: () => ({ schemaVersion: PAID_BILLS_SCHEMA_VERSION, months: {} }),
+            normalize: normalizePaidBills,
+            merge: mergePaidBills,
+            count: value => Object.values(value.months).reduce((sum, marks) => sum + Object.keys(marks).length, 0)
         }];
         const getAppModule = id => APP_MODULES.find(module => module.id === id) || null;
 
@@ -7462,7 +7655,7 @@
         const APP_LOCAL_STORAGE_KEYS = [
             'myEnvelopes', 'myFixedExpenses', 'myFixedAutoSort',
             'myCreditInstallments', 'myOtherCommitments', 'myOtherAutoSort', 'myStandaloneExpenses',
-            'myMonthlySnapshots', 'myOpenMonthlySnapshot', 'myCycleState', PROJECTION_SCENARIO_KEY, PLANS_STORAGE_KEY, INCOMES_STORAGE_KEY,
+            'myMonthlySnapshots', 'myOpenMonthlySnapshot', 'myCycleState', PROJECTION_SCENARIO_KEY, PLANS_STORAGE_KEY, INCOMES_STORAGE_KEY, PAID_BILLS_STORAGE_KEY,
             'myAppTheme', 'myColorMode', 'myAllowZoom', SCROLLBAR_PREF_KEY, 'myHideValues',
             'myMenuMode', 'myMenuCollapsed', 'myTabBarAutoHide', 'myShowPace', 'myGlassEffect',
             'myBackupReminderStart', 'myBackupLastRequestedAt', 'myBackupReminderDismissedAt', FINANCIAL_RECOVERY_KEY
@@ -10613,24 +10806,94 @@
             const items = [];
             const dayOf = item => effectiveDueDay(item.dueDateDay, periodKey);
             getFixedExpensesForPeriod(fixedExpenses, periodKey).forEach(item => {
-                items.push({ day: dayOf(item), name: item.name, detail: 'Despesa fixa', amount: item.amount });
+                items.push({ day: dayOf(item), name: item.name, detail: 'Despesa fixa', amount: item.amount, key: `fixed:${item.id}`, periodKey });
             });
             creditInstallments.forEach(item => {
                 const number = installmentNumberForPeriod(item, periodKey);
                 if (number === null) return;
                 const detail = [item.totalInstallments > 1 ? `Parcela ${number}/${item.totalInstallments}` : 'Parcelamento', item.cardName].filter(Boolean).join(' · ');
-                items.push({ day: dayOf(item), name: item.name, detail, amount: item.amount });
+                items.push({ day: dayOf(item), name: item.name, detail, amount: item.amount, key: `credit:${item.id}`, periodKey });
             });
             otherCommitments.forEach(item => {
                 const number = installmentNumberForPeriod(item, periodKey);
                 if (number === null) return;
                 const detail = item.totalInstallments > 1 ? `Outro compromisso · ${number}/${item.totalInstallments}` : 'Outro compromisso';
-                items.push({ day: dayOf(item), name: item.name, detail, amount: item.amount });
+                items.push({ day: dayOf(item), name: item.name, detail, amount: item.amount, key: `other:${item.id}`, periodKey });
             });
             getIncomesForPeriod(periodKey).forEach(item => {
-                items.push({ day: dayOf(item), name: item.name, detail: 'Receita', amount: item.amount, income: true });
+                items.push({ day: dayOf(item), name: item.name, detail: 'Receita', amount: item.amount, income: true, key: `income:${item.id}`, periodKey });
             });
             return items;
+        };
+
+        // 2027.11 · Contas pagas: em Contas › Tudo, o círculo à direita marca a conta como paga (roxo) ou a receita
+        // como recebida (verde); outro toque desmarca, e a faixa Desfazer volta o último toque. Despesas vencidas e
+        // não pagas sobem para Atrasadas (data e frase em vermelho). Tocar num dia do calendário rola até as contas
+        // dele, com um fundo leve que some. As marcas ficam no módulo paidBills, fora dos cálculos.
+        const isBillPaid = (key, periodKey) => !!key && !moduleReadProblems.has('paidBills')
+            && !!moduleData.paidBills?.months?.[periodKey]?.[key];
+        const billPaidDate = (key, periodKey) => moduleData.paidBills?.months?.[periodKey]?.[key] || null;
+        let billUndo = null;
+        const hideBillUndo = () => {
+            if (billUndo) clearTimeout(billUndo.timer);
+            billUndo = null;
+            document.getElementById('bill-undo').hidden = true;
+        };
+        const writePaidBillMark = (key, periodKey, date) => {
+            const months = JSON.parse(JSON.stringify(moduleData.paidBills.months));
+            if (date) (months[periodKey] ||= {})[key] = date;
+            else if (months[periodKey]) {
+                delete months[periodKey][key];
+                if (!Object.keys(months[periodKey]).length) delete months[periodKey];
+            }
+            // Guarda o mês atual e os 12 anteriores, o mesmo alcance do Histórico mensal.
+            const oldest = shiftMonthKey(getMonthKey(), -12);
+            Object.keys(months).forEach(month => { if (month < oldest) delete months[month]; });
+            try {
+                saveModuleData('paidBills', { schemaVersion: PAID_BILLS_SCHEMA_VERSION, months });
+            } catch (error) {
+                console.error('Alteração em Contas pagas não confirmada:', error);
+                alert(storageRecoveryPending
+                    ? 'A gravação falhou e a recuperação local ficou pendente. Faça um backup dos dados disponíveis e verifique o armazenamento.'
+                    : 'Não foi possível salvar a marcação. Verifique o armazenamento e tente novamente.');
+                return false;
+            }
+            setTimeout(() => updateStorageMonitor(true), 0);
+            return true;
+        };
+        const toggleBillPaid = (key, periodKey, name, income) => {
+            if (moduleReadProblems.has('paidBills') || !key || !isValidMonthKey(periodKey)) return;
+            const previous = billPaidDate(key, periodKey);
+            if (!writePaidBillMark(key, periodKey, previous ? null : planTodayKey())) return;
+            renderBillsView();
+            hideBillUndo();
+            const message = previous ? `${name} desmarcada` : `${name} marcada como ${income ? 'recebida' : 'paga'}`;
+            const undo = { key, periodKey, previous, timer: null };
+            undo.timer = setTimeout(() => { if (billUndo === undo) hideBillUndo(); }, 6000);
+            billUndo = undo;
+            document.getElementById('bill-undo-text').textContent = message;
+            document.getElementById('bill-undo').hidden = false;
+            document.getElementById('bill-undo-status').textContent = `${message}. Desfazer disponível por 6 segundos.`;
+        };
+        const undoBillPaid = () => {
+            const undo = billUndo;
+            if (!undo) return;
+            hideBillUndo();
+            if (writePaidBillMark(undo.key, undo.periodKey, undo.previous)) renderBillsView();
+        };
+        const jumpToBillDay = (iso) => {
+            const rows = [...document.querySelectorAll(`#bills-body .bills-row[data-date="${iso}"]`)];
+            const row = rows.find(item => !item.classList.contains('is-paid')) || rows[0];
+            if (!row) return;
+            document.querySelectorAll('#bills-body .bills-week li.is-selected').forEach(item => item.classList.remove('is-selected'));
+            document.querySelector(`#bills-body .bills-week li[data-jump="${iso}"]`)?.classList.add('is-selected');
+            row.scrollIntoView({ block: 'center', behavior: uiMotionPreference.matches ? 'auto' : 'smooth' });
+            rows.forEach(item => {
+                item.classList.remove('is-jump');
+                void item.offsetWidth;
+                item.classList.add('is-jump');
+                item.addEventListener('animationend', () => item.classList.remove('is-jump'), { once: true });
+            });
         };
 
         const renderBillsView = () => {
@@ -10643,50 +10906,101 @@
             document.getElementById('bills-title').textContent = formatMonthLong(periodKey);
             const agenda = getMonthAgenda(periodKey);
             const dues = getUpcomingDues(today);
-            const dueTotal = dues.reduce((sum, item) => sum + item.amount, 0);
-            const commitments = agenda.filter(item => !item.income);
-            const commitmentsTotal = commitments.reduce((sum, item) => sum + item.amount, 0);
+            const canMark = !moduleReadProblems.has('paidBills');
+            const paid = item => isBillPaid(item.key, item.periodKey);
+            const isoOf = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
             const dateFor = day => new Date(today.getFullYear(), today.getMonth(), day);
             const byDay = (a, b) => a.day - b.day;
-            const row = (item, date) => {
+            const paidText = (item) => {
+                const mark = billPaidDate(item.key, item.periodKey);
+                const verb = item.income ? 'recebida' : 'paga';
+                if (!mark) return verb;
+                if (mark === isoOf(today)) return `${verb} hoje`;
+                return mark.slice(0, 7) === item.periodKey ? `${verb} dia ${Number(mark.slice(8, 10))}` : `${verb} em ${mark.slice(8, 10)}/${mark.slice(5, 7)}`;
+            };
+            const row = (item, date, state = '') => {
                 const dateHtml = date
                     ? `<span class="bills-date"><b>${date.getDate()}</b><span>${AGENDA_WEEKDAYS[date.getDay()]}</span></span>`
                     : '<span class="bills-date"><b>—</b><span>sem dia</span></span>';
-                return `<div class="bills-row${item.income ? ' is-income' : ''}">${dateHtml}<span class="bills-row-copy"><strong>${sanitizeHtml(item.name)}</strong><span>${sanitizeHtml(item.detail)}</span></span><strong>${item.income ? '+ ' : ''}${sanitizeHtml(formatCurrency(item.amount))}</strong></div>`;
+                const isPaid = state === 'paid';
+                const detail = state === 'late' ? `Venceu dia ${item.day} · ${item.detail}` : isPaid ? `${item.detail} · ${paidText(item)}` : item.detail;
+                const action = isPaid ? `Desmarcar ${item.name}` : `Marcar ${item.name} como ${item.income ? 'recebida' : 'paga'}`;
+                const check = canMark && item.key
+                    ? `<button type="button" class="bill-check" data-bill-key="${sanitizeHtml(item.key)}" data-bill-period="${item.periodKey}" data-bill-name="${sanitizeHtml(item.name)}" data-bill-income="${item.income ? '1' : ''}" aria-pressed="${isPaid}" aria-label="${sanitizeHtml(action)}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>`
+                    : '';
+                return `<div class="bills-row${item.income ? ' is-income' : ''}${isPaid ? ' is-paid' : ''}${state === 'late' ? ' is-late' : ''}"${date ? ` data-date="${isoOf(date)}"` : ''}>${dateHtml}<span class="bills-row-copy"><strong>${sanitizeHtml(item.name)}</strong><span>${sanitizeHtml(detail)}</span></span><strong>${item.income ? '+ ' : ''}${sanitizeHtml(formatCurrency(item.amount))}</strong>${check}</div>`;
             };
             // Próximos 7 dias: os itens do mês nessa janela e, perto da virada, os vencimentos do mês seguinte.
             const week = agenda.filter(item => item.day !== null && item.day >= pace.day && item.day <= lastWindowDay).sort(byDay)
                 .map(item => ({ item, date: dateFor(item.day) }))
                 .concat(dues.filter(due => due.date.getMonth() !== today.getMonth())
-                    .map(due => ({ item: { name: due.name, detail: due.detail, amount: due.amount }, date: due.date })));
+                    .map(due => ({ item: { name: due.name, detail: due.detail, amount: due.amount, key: due.key, periodKey: due.periodKey, day: due.date.getDate() }, date: due.date })));
             const later = agenda.filter(item => item.day !== null && item.day > lastWindowDay).sort(byDay);
             const earlier = agenda.filter(item => item.day !== null && item.day < pace.day).sort(byDay);
             const undated = agenda.filter(item => item.day === null);
+            const paidRows = [...week.filter(({ item }) => paid(item)), ...[...later, ...earlier, ...undated].filter(paid)
+                .map(item => ({ item, date: item.day === null ? null : dateFor(item.day) }))]
+                .sort((a, b) => (a.date ? a.date.getTime() : Infinity) - (b.date ? b.date.getTime() : Infinity));
+            const weekOpen = week.filter(({ item }) => !paid(item));
+            const late = earlier.filter(item => !item.income && !paid(item));
+            const toReceive = earlier.filter(item => item.income && !paid(item));
+            // Resumo: a pagar nos próximos 7 dias (sem receitas) e o pago no mês entre os compromissos do mês.
+            const dueOpen = weekOpen.filter(({ item }) => !item.income);
+            const dueTotal = dueOpen.reduce((sum, { item }) => sum + item.amount, 0);
+            const commitments = agenda.filter(item => !item.income);
+            const commitmentsTotal = commitments.reduce((sum, item) => sum + item.amount, 0);
+            const paidCommitments = commitments.filter(paid);
+            const paidTotal = paidCommitments.reduce((sum, item) => sum + item.amount, 0);
+            const paidPercent = commitmentsTotal > 0 ? Math.min(100, Math.round(paidTotal / commitmentsTotal * 100)) : 0;
             const counts = new Map();
-            week.forEach(({ date }) => counts.set(date.toDateString(), (counts.get(date.toDateString()) || 0) + 1));
+            const marked = new Set();
+            [...week, ...paidRows].forEach(({ item, date }) => {
+                if (!date) return;
+                marked.add(isoOf(date));
+                if (!paid(item)) counts.set(isoOf(date), (counts.get(isoOf(date)) || 0) + 1);
+            });
             const strip = Array.from({ length: 7 }, (_, offset) => {
                 const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
-                const count = Math.min(2, counts.get(date.toDateString()) || 0);
-                return `<li${offset === 0 ? ' class="is-today"' : ''}>${AGENDA_WEEKDAYS[date.getDay()]}<b>${date.getDate()}</b><i data-count="${count}"></i></li>`;
+                const iso = isoOf(date);
+                const count = Math.min(2, counts.get(iso) || 0);
+                const jump = marked.has(iso) ? ` data-jump="${iso}" role="button" tabindex="0" aria-label="Ir para ${WEEKDAYS_LONG[date.getDay()].toLowerCase()}, ${date.getDate()}"` : '';
+                return `<li${offset === 0 ? ' class="is-today"' : ''}${jump}>${AGENDA_WEEKDAYS[date.getDay()]}<b>${date.getDate()}</b><i data-count="${count}"></i></li>`;
             }).join('');
             const group = (title, rows) => rows.length ? `<div class="bills-group-head"><span>${title}</span></div><div class="bills-group">${rows.join('')}</div>` : '';
+            const contas = n => `${n} ${n === 1 ? 'conta' : 'contas'}`;
             body.innerHTML = `
                 <div class="bills-side">
                 <div class="bills-summary">
-                    <div class="bills-tile"><span>Próximos 7 dias</span><strong>${sanitizeHtml(formatCurrency(dueTotal))}</strong><small>${dues.length} ${dues.length === 1 ? 'vencimento' : 'vencimentos'}</small></div>
-                    <div class="bills-tile"><span>Compromissos</span><strong>${sanitizeHtml(formatCurrency(commitmentsTotal))}</strong><small>${commitments.length} neste mês</small></div>
+                    <div class="bills-tile"><span>A pagar · 7 dias</span><strong>${sanitizeHtml(formatCurrency(dueTotal))}</strong><small>${dueOpen.length ? contas(dueOpen.length) : 'nenhuma conta'}</small></div>
+                    <div class="bills-tile"><span>Pago no mês</span><strong>${sanitizeHtml(formatCurrency(paidTotal))}</strong><small>de ${sanitizeHtml(formatCurrency(commitmentsTotal))} · ${paidCommitments.length} de ${commitments.length}</small>${commitments.length ? `<span class="bills-tile-bar" aria-hidden="true"><span style="width: ${paidPercent}%"></span></span>` : ''}</div>
                 </div>
                 <ol class="bills-week" aria-label="Próximos 7 dias">${strip}</ol>
                 </div>
                 <div class="bills-main">
                 ${agenda.length || week.length ? '' : '<p class="bills-empty">Nenhuma receita ou compromisso para este mês. Use o + para cadastrar.</p>'}
-                ${group('Próximos 7 dias', week.map(({ item, date }) => row(item, date)))}
-                ${group(`Ainda em ${MONTH_NAMES_LONG[today.getMonth()].toLowerCase()}`, later.map(item => row(item, dateFor(item.day))))}
-                ${group('Sem dia definido', undated.map(item => row(item, null)))}
-                ${group('Antes de hoje', earlier.map(item => row(item, dateFor(item.day))))}
-                <p class="bills-note">Mostra o dia do vencimento ou do recebimento; não indica se a conta foi paga.</p>
+                ${group('Atrasadas', late.map(item => row(item, dateFor(item.day), 'late')))}
+                ${group('Próximos 7 dias', weekOpen.map(({ item, date }) => row(item, date)))}
+                ${group(`Ainda em ${MONTH_NAMES_LONG[today.getMonth()].toLowerCase()}`, later.filter(item => !paid(item)).map(item => row(item, dateFor(item.day))))}
+                ${group('Sem dia definido', undated.filter(item => !paid(item)).map(item => row(item, null)))}
+                ${group('Antes de hoje', toReceive.map(item => row(item, dateFor(item.day))))}
+                ${group('Pagas e recebidas', paidRows.map(({ item, date }) => row(item, date, 'paid')))}
                 </div>`;
         };
+        document.getElementById('bills-body').addEventListener('click', event => {
+            const check = event.target.closest('.bill-check');
+            if (check) {
+                toggleBillPaid(check.dataset.billKey, check.dataset.billPeriod, check.dataset.billName, check.dataset.billIncome === '1');
+                return;
+            }
+            const day = event.target.closest('.bills-week li[data-jump]');
+            if (day) jumpToBillDay(day.dataset.jump);
+        });
+        document.getElementById('bills-body').addEventListener('keydown', event => {
+            const day = event.target.closest('.bills-week li[data-jump]');
+            if (!day || (event.key !== 'Enter' && event.key !== ' ')) return;
+            event.preventDefault();
+            jumpToBillDay(day.dataset.jump);
+        });
 
         const WEEKDAYS_LONG = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 
@@ -14335,23 +14649,25 @@
                 const periodKey = getMonthKey(date);
                 const day = date.getDate();
                 getFixedExpensesForPeriod(fixedExpenses, periodKey).forEach(item => {
-                    if (effectiveDueDay(item.dueDateDay, periodKey) === day) dues.push({ offset, date, name: item.name, detail: 'Fixa', amount: item.amount });
+                    if (effectiveDueDay(item.dueDateDay, periodKey) === day) dues.push({ offset, date, name: item.name, detail: 'Fixa', amount: item.amount, key: `fixed:${item.id}`, periodKey });
                 });
-                [[creditInstallments, item => item.cardName || 'Parcelamento'], [otherCommitments, () => 'Compromisso']].forEach(([items, detail]) => {
+                [[creditInstallments, item => item.cardName || 'Parcelamento', 'credit'], [otherCommitments, () => 'Compromisso', 'other']].forEach(([items, detail, type]) => {
                     items.forEach(item => {
                         if (item.currentInstallment > item.totalInstallments) return;
                         const number = installmentNumberForPeriod(item, periodKey, currentKey);
                         if (number === null || effectiveDueDay(item.dueDateDay, periodKey) !== day) return;
                         const name = item.totalInstallments > 1 ? `${item.name} ${number}/${item.totalInstallments}` : item.name;
-                        dues.push({ offset, date, name, detail: detail(item), amount: item.amount });
+                        dues.push({ offset, date, name, detail: detail(item), amount: item.amount, key: `${type}:${item.id}`, periodKey });
                     });
                 });
             }
             return dues;
         };
 
+        // 2027.11: os vencimentos da tela inicial mostram só o que ainda não foi marcado como pago em Contas.
+        const getUnpaidUpcomingDues = () => getUpcomingDues().filter(due => !isBillPaid(due.key, due.periodKey));
         const createUpcomingAccess = () => {
-            const dues = getUpcomingDues();
+            const dues = getUnpaidUpcomingDues();
             if (!dues.length) return null;
             const button = document.createElement('button');
             button.type = 'button';
@@ -14362,7 +14678,7 @@
         };
 
         const openUpcomingModal = () => {
-            const dues = getUpcomingDues();
+            const dues = getUnpaidUpcomingDues();
             const total = dues.reduce((sum, item) => sum + item.amount, 0);
             document.getElementById('upcoming-subtitle').textContent = `Próximos 7 dias · ${formatCurrency(total)}`;
             const list = document.getElementById('upcoming-list');
@@ -14405,7 +14721,7 @@
                     <section class="home-empty" aria-labelledby="home-empty-title">
                         <span class="home-empty-icon" aria-hidden="true">${svgDefault}</span>
                         <h3 class="home-empty-title" id="home-empty-title">Crie seu primeiro envelope</h3>
-                        <p class="home-empty-text">Você ainda não tem envelopes. Use <strong>Novo envelope</strong> para criar o primeiro. Já tem um backup? Use <strong>Importar backup</strong>.</p>
+                        <p class="home-empty-text">Você ainda não tem envelopes. Crie o primeiro ou restaure um backup.</p>
                         <div class="home-empty-actions">
                             <button type="button" class="btn btn-confirm" onclick="openEnvelopeModal()">Criar envelope</button>
                             <button type="button" class="btn btn-cancel" onclick="triggerImport()">Importar backup</button>
@@ -14413,7 +14729,7 @@
                         <ol class="home-empty-steps">
                             <li>Separe seu orçamento em envelopes e registre os gastos do dia a dia.</li>
                             <li>Cadastre receitas, despesas fixas, compras parceladas e outros compromissos.</li>
-                            <li>Consulte o histórico e veja a previsão dos próximos meses.</li>
+                            <li>Acompanhe o histórico, a previsão dos próximos meses e seus planos.</li>
                         </ol>
                         <details class="home-install-guide">
                             <summary>
@@ -14431,8 +14747,8 @@
                                 Toque em <strong>Adicionar</strong>.
                             </p>
                             <p><strong>Android (Chrome)</strong><br>
-                                Abra o menu de três pontos, toque em <strong>Instalar e criar atalho</strong>
-                                e escolha <strong>Instalar</strong>.
+                                Abra o menu de três pontos e toque em <strong>Instalar app</strong>
+                                ou <strong>Adicionar à tela inicial</strong>. Confirme em <strong>Instalar</strong>.
                             </p>
                         </details>
                     </section>
@@ -14558,7 +14874,7 @@
             const income = getIncomeTotalForPeriod(key);
             const balance = moneyDifference(income, monthTotal);
             const commitments = (totals.fixed || 0) + (totals.credit || 0) + (totals.other || 0);
-            const dues = getUpcomingDues();
+            const dues = getUnpaidUpcomingDues();
             const dueTotal = dues.reduce((sum, item) => sum + item.amount, 0);
             const money = value => sanitizeHtml(formatCurrency(value));
             kpis.innerHTML = `
@@ -14952,6 +15268,71 @@
             event.preventDefault();
             expenseDescField.blur();
         });
+
+        // 2027.10 · Sugestões de descrição: com duas letras ou mais, até três descrições já usadas que começam
+        // com o texto (ou têm uma palavra que começa com ele), sem diferenciar acentos nem maiúsculas. Primeiro as
+        // do mesmo destino (envelope ou avulsos), depois as mais usadas e as mais recentes. Só lê os gastos já
+        // gravados (inclusive os arquivados); o índice é montado uma vez por abertura do formulário.
+        let expenseDescIndex = null;
+        const normalizeSuggestionText = text => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase().replace(/\s+/g, ' ').trim();
+        const buildExpenseDescIndex = () => {
+            const index = new Map();
+            const add = (entry, destination) => {
+                const text = typeof entry?.desc === 'string' ? entry.desc.replace(/\s+/g, ' ').trim() : '';
+                if (!text) return;
+                const key = normalizeSuggestionText(text);
+                const time = expenseDateTime(entry);
+                const item = index.get(key) || { text, key, count: 0, last: -1, destinations: new Set() };
+                item.count++;
+                if (time >= item.last) { item.last = time; item.text = text; }
+                item.destinations.add(destination);
+                index.set(key, item);
+            };
+            envelopes.forEach(env => {
+                (Array.isArray(env.expenses) ? env.expenses : []).forEach(entry => add(entry, String(env.id)));
+                (Array.isArray(env.history) ? env.history : []).forEach(group =>
+                    (Array.isArray(group?.expenses) ? group.expenses : []).forEach(entry => add(entry, String(env.id))));
+            });
+            getStandaloneBackupExpenses().forEach(entry => add(entry, 'standalone'));
+            return [...index.values()];
+        };
+        const hideExpenseDescSuggestions = () => {
+            const box = document.getElementById('expense-desc-suggestions');
+            box.hidden = true;
+            box.innerHTML = '';
+            box.parentElement.classList.remove('has-suggestions');
+        };
+        const renderExpenseDescSuggestions = () => {
+            const query = normalizeSuggestionText(expenseDescField.value);
+            if (query.length < 2 || document.activeElement !== expenseDescField) { hideExpenseDescSuggestions(); return; }
+            if (!expenseDescIndex) expenseDescIndex = buildExpenseDescIndex();
+            const destination = expenseDestinationId == null ? 'standalone' : String(expenseDestinationId);
+            const matches = expenseDescIndex
+                .filter(item => item.key !== query && (item.key.startsWith(query) || item.key.includes(` ${query}`)))
+                .sort((a, b) => (Number(b.destinations.has(destination)) - Number(a.destinations.has(destination)))
+                    || (b.count - a.count) || (b.last - a.last))
+                .slice(0, 3);
+            if (!matches.length) { hideExpenseDescSuggestions(); return; }
+            const box = document.getElementById('expense-desc-suggestions');
+            box.innerHTML = matches.map(item => `<button type="button" class="expense-desc-suggestion">${sanitizeHtml(item.text)}</button>`).join('');
+            box.hidden = false;
+            box.parentElement.classList.add('has-suggestions');
+        };
+        expenseDescField.addEventListener('input', renderExpenseDescSuggestions);
+        expenseDescField.addEventListener('focus', renderExpenseDescSuggestions);
+        // A ficha recebe o clique antes de sumir; no computador, o campo continua com o cursor.
+        expenseDescField.addEventListener('blur', () => setTimeout(() => {
+            if (document.activeElement !== expenseDescField) hideExpenseDescSuggestions();
+        }, 250));
+        document.getElementById('expense-desc-suggestions').addEventListener('mousedown', event => event.preventDefault());
+        document.getElementById('expense-desc-suggestions').addEventListener('click', event => {
+            const choice = event.target.closest('.expense-desc-suggestion');
+            if (!choice) return;
+            expenseDescField.value = choice.textContent;
+            syncExpenseDescLayout();
+            hideExpenseDescSuggestions();
+        });
         new MutationObserver(() => {
             if (document.getElementById('modal-expense').classList.contains('active-modal')) requestAnimationFrame(syncExpenseDescLayout);
         }).observe(document.getElementById('modal-expense'), { attributes: true, attributeFilter: ['class'] });
@@ -15234,6 +15615,9 @@
 
         const resetExpenseModal = () => {
             archivedExpenseEdit = null;
+            // 2027.10: as sugestões de descrição recomeçam a cada abertura, com os gastos gravados até então.
+            expenseDescIndex = null;
+            hideExpenseDescSuggestions();
             document.getElementById('expense-amount').value = '';
             document.getElementById('expense-desc').value = '';
             document.getElementById('expense-date').value = '';
@@ -16809,6 +17193,14 @@
 
         const updateExportFormatView = () => {
             const format = document.getElementById('export-format').value;
+            // 2027.10: na planilha, o Período aparece ao lado do Tipo e a lista mostra as abas.
+            const isSheet = format === 'xlsx';
+            document.getElementById('export-options').classList.toggle('is-single', !isSheet);
+            document.getElementById('export-period-field').hidden = !isSheet;
+            document.getElementById('export-list').hidden = isSheet;
+            document.getElementById('export-sheet-list').hidden = !isSheet;
+            document.getElementById('export-sheet-note').hidden = !isSheet;
+            document.getElementById('export-subtitle').textContent = isSheet ? 'Escolha as abas da planilha:' : 'Selecione o que deseja incluir na exportação:';
             const incomeContainer = document.getElementById('export-income-container');
             if (incomeContainer) incomeContainer.style.display = (format === 'txt') ? 'none' : 'flex';
             const fixedContainer = document.getElementById('export-fixed-container');
@@ -16936,6 +17328,9 @@
             document.getElementById('export-list').innerHTML = htmlList;
             document.getElementById('export-list').scrollTop = 0;
             document.getElementById('export-txt-history-cb').checked = true;
+            // 2027.10: a planilha começa com todas as abas e os 12 meses.
+            document.querySelectorAll('.export-sheet-checkbox').forEach(checkbox => { checkbox.checked = true; });
+            document.getElementById('export-period').value = '12';
             // Sem envelopes, continua priorizando o JSON; o TXT também pode incluir os avulsos selecionados.
             if (envelopes.length === 0) document.getElementById('export-format').value = 'json';
             updateExportFormatView();
@@ -16950,6 +17345,318 @@
                 document.getElementById('export-format').value = 'json';
                 updateExportFormatView();
             }
+        };
+
+        // 2027.10 · Planilha (.xlsx) com abas, montada no próprio aparelho, sem internet e sem biblioteca externa.
+        // O arquivo é um ZIP sem compressão com o XML do formato Office Open (ECMA-376): textos compartilhados,
+        // estilos, cabeçalho fixo com filtro, datas e valores como números e totais por fórmula, com o resultado já
+        // calculado para as prévias do celular. Abre no Excel, no Numbers e no Google Planilhas. Os números vêm das
+        // fotografias mensais, as mesmas do Histórico mensal; o mês aberto é a fotografia atualizada no início de
+        // confirmExport(). Só leitura: nada é gravado.
+        const XLSX_MIME_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+        const buildStoredZip = (files) => {
+            const table = new Uint32Array(256);
+            for (let n = 0; n < 256; n++) {
+                let c = n;
+                for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+                table[n] = c >>> 0;
+            }
+            const crc32 = bytes => {
+                let c = 0xFFFFFFFF;
+                for (let i = 0; i < bytes.length; i++) c = table[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+                return (c ^ 0xFFFFFFFF) >>> 0;
+            };
+            const encoder = new TextEncoder();
+            const now = new Date();
+            const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+            const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+            const parts = [];
+            const central = [];
+            let offset = 0;
+            files.forEach(file => {
+                const name = encoder.encode(file.name);
+                const data = file.data;
+                const crc = crc32(data);
+                const local = new Uint8Array(30 + name.length);
+                const lv = new DataView(local.buffer);
+                lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+                lv.setUint16(10, dosTime, true); lv.setUint16(12, dosDate, true); lv.setUint32(14, crc, true);
+                lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true); lv.setUint16(26, name.length, true);
+                local.set(name, 30);
+                const entry = new Uint8Array(46 + name.length);
+                const cv = new DataView(entry.buffer);
+                cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true);
+                cv.setUint16(12, dosTime, true); cv.setUint16(14, dosDate, true); cv.setUint32(16, crc, true);
+                cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true); cv.setUint16(28, name.length, true);
+                cv.setUint32(42, offset, true);
+                entry.set(name, 46);
+                parts.push(local, data);
+                central.push(entry);
+                offset += local.length + data.length;
+            });
+            const centralSize = central.reduce((sum, entry) => sum + entry.length, 0);
+            const end = new Uint8Array(22);
+            const ev = new DataView(end.buffer);
+            ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+            ev.setUint32(12, centralSize, true); ev.setUint32(16, offset, true);
+            const out = new Uint8Array(offset + centralSize + end.length);
+            let position = 0;
+            [...parts, ...central, end].forEach(part => { out.set(part, position); position += part.length; });
+            return out;
+        };
+        const xlsxEscape = value => String(value).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '')
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const xlsxColumn = index => {
+            let name = '';
+            for (let n = index + 1; n > 0; n = Math.floor((n - 1) / 26)) name = String.fromCharCode(65 + ((n - 1) % 26)) + name;
+            return name;
+        };
+        const xlsxSerial = (year, monthIndex, day) => (Date.UTC(year, monthIndex, day) - Date.UTC(1899, 11, 30)) / 86400000;
+        const xlsxMonthSerial = key => isValidMonthKey(key) ? xlsxSerial(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, 1) : null;
+        const xlsxDueSerial = (key, day) => {
+            if (!isValidMonthKey(key) || !Number.isInteger(day) || day < 1) return null;
+            const year = Number(key.slice(0, 4));
+            const month = Number(key.slice(5, 7)) - 1;
+            return xlsxSerial(year, month, Math.min(day, new Date(year, month + 1, 0).getDate()));
+        };
+        const xlsxRound = value => Math.round((Number(value) || 0) * 100) / 100;
+        // Estilos (cellXfs): 1 cabeçalho (sempre à esquerda: à direita, a seta do filtro cobria o texto), 2 data,
+        // 3 hora, 4 mês, 5 valor em R$, 6 rótulo do total, 7 valor do total, 8 célula vazia da linha do total.
+        const XLSX_STYLE = { header: 1, date: 2, time: 3, month: 4, money: 5, totalLabel: 6, totalMoney: 7, totalEmpty: 8 };
+        const XLSX_STYLES_XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+            + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            + '<numFmts count="4"><numFmt numFmtId="164" formatCode="&quot;R$ &quot;#,##0.00;\\-&quot;R$ &quot;#,##0.00"/>'
+            + '<numFmt numFmtId="165" formatCode="dd/mm/yyyy"/><numFmt numFmtId="166" formatCode="hh:mm"/><numFmt numFmtId="167" formatCode="mmm/yyyy"/></numFmts>'
+            + '<fonts count="3"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font>'
+            + '<font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font>'
+            + '<font><b/><sz val="11"/><color rgb="FF3B0A52"/><name val="Calibri"/><family val="2"/></font></fonts>'
+            + '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
+            + '<fill><patternFill patternType="solid"><fgColor rgb="FFF3E8FA"/><bgColor indexed="64"/></patternFill></fill></fills>'
+            + '<borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border>'
+            + '<border><left/><right/><top/><bottom style="medium"><color rgb="FF8A05BE"/></bottom><diagonal/></border>'
+            + '<border><left/><right/><top style="thin"><color rgb="FFB8B8B8"/></top><bottom/><diagonal/></border></borders>'
+            + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+            + '<cellXfs count="9"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+            + '<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+            + '<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left"/></xf>'
+            + '<xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left"/></xf>'
+            + '<xf numFmtId="167" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left"/></xf>'
+            + '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
+            + '<xf numFmtId="0" fontId="1" fillId="0" borderId="2" xfId="0" applyFont="1" applyBorder="1"/>'
+            + '<xf numFmtId="164" fontId="1" fillId="0" borderId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/>'
+            + '<xf numFmtId="0" fontId="0" fillId="0" borderId="2" xfId="0" applyBorder="1"/></cellXfs>'
+            + '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+        // Cada aba: colunas { title, type, width } (text, date, time, month ou money), linhas e rodapé
+        // 'sum' (Total) ou 'average' (Média, só com dois meses ou mais), aplicado às colunas de valor.
+        const buildXlsxWorkbook = (sheets) => {
+            const strings = [];
+            const stringIndex = new Map();
+            let stringUses = 0;
+            const shared = text => {
+                const key = String(text);
+                if (!stringIndex.has(key)) { stringIndex.set(key, strings.length); strings.push(key); }
+                stringUses++;
+                return stringIndex.get(key);
+            };
+            const cell = (ref, value, type, style) => {
+                const styleAttr = style ? ` s="${style}"` : '';
+                if (value === null || value === undefined || value === '' || (type !== 'text' && !Number.isFinite(Number(value)))) {
+                    return style ? `<c r="${ref}"${styleAttr}/>` : '';
+                }
+                if (type === 'text') return `<c r="${ref}"${styleAttr} t="s"><v>${shared(value)}</v></c>`;
+                return `<c r="${ref}"${styleAttr}><v>${type === 'money' ? xlsxRound(value) : Number(value)}</v></c>`;
+            };
+            const worksheets = sheets.map((sheet, sheetIndex) => {
+                const lastColumn = xlsxColumn(sheet.columns.length - 1);
+                const rows = [`<row r="1" ht="22" customHeight="1">${sheet.columns.map((column, i) =>
+                    cell(`${xlsxColumn(i)}1`, column.title, 'text', XLSX_STYLE.header)).join('')}</row>`];
+                sheet.rows.forEach((row, r) => {
+                    rows.push(`<row r="${r + 2}">${row.map((value, i) => {
+                        const type = sheet.columns[i].type;
+                        return cell(`${xlsxColumn(i)}${r + 2}`, value, type, XLSX_STYLE[type] || 0);
+                    }).join('')}</row>`);
+                });
+                const lastDataRow = sheet.rows.length + 1;
+                if (sheet.footer && sheet.rows.length >= (sheet.footer === 'average' ? 2 : 1)) {
+                    const r = lastDataRow + 1;
+                    const average = sheet.footer === 'average';
+                    rows.push(`<row r="${r}">${sheet.columns.map((column, i) => {
+                        const ref = `${xlsxColumn(i)}${r}`;
+                        if (i === 0) return cell(ref, average ? 'Média' : 'Total', 'text', XLSX_STYLE.totalLabel);
+                        if (column.type !== 'money') return `<c r="${ref}" s="${XLSX_STYLE.totalEmpty}"/>`;
+                        const values = sheet.rows.map(row => row[i])
+                            .filter(value => value !== null && value !== '' && Number.isFinite(Number(value))).map(Number);
+                        const total = values.reduce((sum, value) => sum + value, 0);
+                        const result = average ? (values.length ? total / values.length : 0) : total;
+                        const letter = xlsxColumn(i);
+                        return `<c r="${ref}" s="${XLSX_STYLE.totalMoney}"><f>${average ? 'AVERAGE' : 'SUM'}(${letter}2:${letter}${lastDataRow})</f><v>${xlsxRound(result)}</v></c>`;
+                    }).join('')}</row>`);
+                }
+                const filterRange = sheet.rows.length ? `A1:${lastColumn}${lastDataRow}` : null;
+                return {
+                    name: sheet.name,
+                    filterRef: filterRange ? `$A$1:$${lastColumn}$${lastDataRow}` : null,
+                    xml: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+                        + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+                        + `<dimension ref="A1:${lastColumn}${rows.length}"/>`
+                        + `<sheetViews><sheetView workbookViewId="0"${sheetIndex === 0 ? ' tabSelected="1"' : ''}><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews>`
+                        + '<sheetFormatPr defaultRowHeight="15"/>'
+                        // A largura cabe o título em negrito e a seta do filtro.
+                        + `<cols>${sheet.columns.map((column, i) => `<col min="${i + 1}" max="${i + 1}" width="${Math.max(column.width, Math.ceil(column.title.length * 1.15) + 5)}" customWidth="1"/>`).join('')}</cols>`
+                        + `<sheetData>${rows.join('')}</sheetData>`
+                        + (filterRange ? `<autoFilter ref="${filterRange}"/>` : '')
+                        + '<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/></worksheet>'
+                };
+            });
+            const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+            const main = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+            const rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+            const filters = worksheets.map((sheet, i) => sheet.filterRef
+                ? `<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${xlsxEscape(sheet.name.replace(/'/g, "''"))}'!${sheet.filterRef}</definedName>` : '').join('');
+            const files = [
+                ['[Content_Types].xml', `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">`
+                    + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+                    + '<Default Extension="xml" ContentType="application/xml"/>'
+                    + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+                    + worksheets.map((sheet, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')
+                    + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+                    + '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/></Types>'],
+                ['_rels/.rels', `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`
+                    + `<Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+                ['xl/workbook.xml', `${head}<workbook xmlns="${main}" xmlns:r="${rel}"><bookViews><workbookView activeTab="0"/></bookViews><sheets>`
+                    + worksheets.map((sheet, i) => `<sheet name="${xlsxEscape(sheet.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')
+                    + `</sheets>${filters ? `<definedNames>${filters}</definedNames>` : ''}</workbook>`],
+                ['xl/_rels/workbook.xml.rels', `${head}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`
+                    + worksheets.map((sheet, i) => `<Relationship Id="rId${i + 1}" Type="${rel}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')
+                    + `<Relationship Id="rId${worksheets.length + 1}" Type="${rel}/styles" Target="styles.xml"/>`
+                    + `<Relationship Id="rId${worksheets.length + 2}" Type="${rel}/sharedStrings" Target="sharedStrings.xml"/></Relationships>`],
+                ['xl/styles.xml', XLSX_STYLES_XML],
+                ['xl/sharedStrings.xml', `${head}<sst xmlns="${main}" count="${stringUses}" uniqueCount="${strings.length}">`
+                    + strings.map(text => `<si><t xml:space="preserve">${xlsxEscape(text)}</t></si>`).join('') + '</sst>'],
+                ...worksheets.map((sheet, i) => [`xl/worksheets/sheet${i + 1}.xml`, sheet.xml])
+            ];
+            const encoder = new TextEncoder();
+            return buildStoredZip(files.map(([name, text]) => ({ name, data: encoder.encode(text) })));
+        };
+        // Meses da planilha, do mais recente ao mais antigo: o mês atual e os anteriores que têm fotografia.
+        const getSpreadsheetSnapshots = (months) => {
+            const current = getMonthKey();
+            const closed = new Map(monthlySnapshots.filter(Boolean).map(snapshot => [snapshot.periodKey, snapshot]));
+            const list = [];
+            for (let i = 0; i < months; i++) {
+                const key = shiftMonthKey(current, -i);
+                const snapshot = i === 0
+                    ? (openMonthlySnapshot && openMonthlySnapshot.periodKey === current ? openMonthlySnapshot : buildMonthlySnapshot(current))
+                    : closed.get(key);
+                if (snapshot) list.push(snapshot);
+            }
+            return list;
+        };
+        const buildSpreadsheetFile = (sheetIds, months) => {
+            const snapshots = getSpreadsheetSnapshots(months);
+            const list = value => Array.isArray(value) ? value : [];
+            const money = value => Number.isFinite(Number(value)) ? Number(value) : 0;
+            const sum = (items, pick) => items.reduce((total, item) => total + money(pick(item)), 0);
+            const byMonthAndDay = (a, b) => (a.key === b.key ? a.day - b.day : (a.key < b.key ? 1 : -1));
+            const sheets = [];
+            if (sheetIds.includes('summary')) {
+                sheets.push({ name: 'Resumo por mês', footer: 'average', columns: [
+                    { title: 'Mês', type: 'month', width: 11 }, { title: 'Orçamento dos envelopes', type: 'money', width: 23 },
+                    { title: 'Gasto nos envelopes', type: 'money', width: 19 }, { title: 'Gastos avulsos', type: 'money', width: 15 },
+                    { title: 'Despesas fixas', type: 'money', width: 15 }, { title: 'Parcelamentos', type: 'money', width: 15 },
+                    { title: 'Outros compromissos', type: 'money', width: 20 }, { title: 'Total do mês', type: 'money', width: 15 },
+                    { title: 'Receitas', type: 'money', width: 15 }, { title: 'Sobra', type: 'money', width: 15 }
+                ], rows: snapshots.map(snapshot => {
+                    const envelopeRows = list(snapshot.envelopes);
+                    const totals = snapshot.totals || {};
+                    const total = money(totals.grandTotal);
+                    const income = money(totals.income);
+                    return [xlsxMonthSerial(snapshot.periodKey), sum(envelopeRows, env => env.total), sum(envelopeRows, env => env.spent),
+                        sum(list(snapshot.standaloneExpenses), entry => entry.amount), money(totals.fixed), money(totals.credit),
+                        money(totals.other), total, income, income - total];
+                }) });
+            }
+            if (sheetIds.includes('expenses')) {
+                const rows = [];
+                snapshots.forEach(snapshot => {
+                    const add = (entry, place) => {
+                        if (!entry || !Number.isFinite(Number(entry.amount))) return;
+                        const date = parseEntryDate(entry.date || '');
+                        const valid = !Number.isNaN(date.getTime());
+                        const hasTime = valid && !/^\d{4}-\d{2}-\d{2}$/.test(entry.date);
+                        rows.push({ time: valid ? date.getTime() : 0, values: [
+                            valid ? xlsxSerial(date.getFullYear(), date.getMonth(), date.getDate()) : null,
+                            hasTime ? (date.getHours() * 60 + date.getMinutes()) / 1440 : null,
+                            xlsxMonthSerial(snapshot.periodKey), place, entry.desc || '', entry.paymentMethod || '', Number(entry.amount)] });
+                    };
+                    list(snapshot.envelopes).forEach(env => list(env.expenses).forEach(entry => add(entry, env.name || 'Envelope')));
+                    list(snapshot.standaloneExpenses).forEach(entry => add(entry, 'Avulso'));
+                });
+                rows.sort((a, b) => b.time - a.time);
+                sheets.push({ name: 'Gastos', footer: 'sum', columns: [
+                    { title: 'Data', type: 'date', width: 12 }, { title: 'Hora', type: 'time', width: 8 }, { title: 'Mês', type: 'month', width: 11 },
+                    { title: 'Envelope', type: 'text', width: 18 }, { title: 'Descrição', type: 'text', width: 34 },
+                    { title: 'Pagamento', type: 'text', width: 13 }, { title: 'Valor', type: 'money', width: 14 }
+                ], rows: rows.map(row => row.values) });
+            }
+            // 2027.11: situação de cada conta pelas marcas de Contas pagas (vencida e não paga = Atrasada).
+            const todayKey = planTodayKey();
+            const paidSerial = date => date ? xlsxSerial(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10))) : null;
+            const billStatus = (key, periodKey, day, income) => {
+                const date = isBillPaid(key, periodKey) ? billPaidDate(key, periodKey) : null;
+                if (date) return [income ? 'Recebida' : 'Paga', paidSerial(date)];
+                const due = Number.isInteger(day) && day > 0 ? `${periodKey}-${String(day).padStart(2, '0')}` : `${periodKey}-99`;
+                return [income ? 'A receber' : (due < todayKey ? 'Atrasada' : 'A pagar'), null];
+            };
+            if (sheetIds.includes('bills')) {
+                const rows = [];
+                snapshots.forEach(snapshot => {
+                    const add = (item, kind, installment, card, type) => rows.push({ key: snapshot.periodKey, day: Number(item.dueDateDay) || 99, values: [
+                        xlsxMonthSerial(snapshot.periodKey), xlsxDueSerial(snapshot.periodKey, Number(item.dueDateDay)),
+                        item.name || '', kind, installment, card, money(item.amount),
+                        ...billStatus(`${type}:${item.id}`, snapshot.periodKey, effectiveDueDay(item.dueDateDay, snapshot.periodKey), false)] });
+                    list(snapshot.fixedExpenses).forEach(item => add(item, 'Despesa fixa', '', '', 'fixed'));
+                    list(snapshot.creditInstallments).forEach(item => add(item, 'Parcelamento',
+                        Number(item.totalInstallments) > 0 ? `${item.currentInstallment}/${item.totalInstallments}` : '', item.cardName || '', 'credit'));
+                    list(snapshot.otherCommitments).forEach(item => add(item, 'Outro compromisso',
+                        Number(item.totalInstallments) > 1 ? `${item.currentInstallment}/${item.totalInstallments}` : '', '', 'other'));
+                });
+                rows.sort(byMonthAndDay);
+                sheets.push({ name: 'Contas', footer: 'sum', columns: [
+                    { title: 'Mês', type: 'month', width: 11 }, { title: 'Vencimento', type: 'date', width: 12 }, { title: 'Conta', type: 'text', width: 24 },
+                    { title: 'Tipo', type: 'text', width: 18 }, { title: 'Parcela', type: 'text', width: 9 }, { title: 'Cartão', type: 'text', width: 18 },
+                    { title: 'Valor', type: 'money', width: 14 }, { title: 'Situação', type: 'text', width: 12 }, { title: 'Pago em', type: 'date', width: 12 }
+                ], rows: rows.map(row => row.values) });
+            }
+            if (sheetIds.includes('incomes')) {
+                const rows = [];
+                snapshots.forEach(snapshot => list(snapshot.incomes).forEach(item => {
+                    const live = incomes.find(entry => Number(entry.id) === Number(item.id));
+                    rows.push({ key: snapshot.periodKey, day: Number(item.dueDateDay) || 99, values: [
+                        xlsxMonthSerial(snapshot.periodKey), xlsxDueSerial(snapshot.periodKey, Number(item.dueDateDay)), item.name || '',
+                        live && isSingleMonthIncome(live) ? 'Uma vez' : fixedRecurrenceLabel(item), money(item.amount),
+                        ...billStatus(`income:${item.id}`, snapshot.periodKey, effectiveDueDay(item.dueDateDay, snapshot.periodKey), true)] });
+                }));
+                rows.sort(byMonthAndDay);
+                sheets.push({ name: 'Receitas', footer: 'sum', columns: [
+                    { title: 'Mês', type: 'month', width: 11 }, { title: 'Dia', type: 'date', width: 12 }, { title: 'Receita', type: 'text', width: 26 },
+                    { title: 'Repetição', type: 'text', width: 17 }, { title: 'Valor', type: 'money', width: 14 },
+                    { title: 'Situação', type: 'text', width: 12 }, { title: 'Recebida em', type: 'date', width: 13 }
+                ], rows: rows.map(row => row.values) });
+            }
+            if (sheetIds.includes('plans')) {
+                const plans = moduleReadProblems.has('plans') ? [] : list(moduleData.plans?.items);
+                sheets.push({ name: 'Planos', footer: 'sum', columns: [
+                    { title: 'Plano', type: 'text', width: 26 }, { title: 'Meta', type: 'money', width: 14 }, { title: 'Guardado', type: 'money', width: 14 },
+                    { title: 'Falta', type: 'money', width: 14 }, { title: 'Prazo', type: 'month', width: 11 }, { title: 'Situação', type: 'text', width: 15 }
+                ], rows: plans.map(plan => {
+                    const saved = planSavedCents(plan) / 100;
+                    const target = Number.isFinite(plan.targetCents) ? plan.targetCents / 100 : null;
+                    return [plan.name || '', target, saved, target === null ? null : Math.max(0, target - saved),
+                        plan.targetMonth ? xlsxMonthSerial(plan.targetMonth) : null, plan.completedAt ? 'Concluído' : 'Em andamento'];
+                }) });
+            }
+            return buildXlsxWorkbook(sheets);
         };
 
         const confirmExport = async () => {
@@ -16969,7 +17676,18 @@
             let mimeType = '';
             let isCompleteJsonBackup = false;
 
-            if (format === 'json') {
+            if (format === 'xlsx') {
+                // 2027.10: a planilha é montada aqui mesmo, sem esperar nada, para o compartilhamento do iPhone
+                // continuar valendo como resposta ao toque em Exportar.
+                const sheetIds = Array.from(document.querySelectorAll('.export-sheet-checkbox:checked')).map(cb => cb.value);
+                if (!sheetIds.length) {
+                    alert('Selecione pelo menos uma aba para a planilha.');
+                    return;
+                }
+                fileContent = buildSpreadsheetFile(sheetIds, Number(document.getElementById('export-period').value) || 12);
+                fileName = `meus_envelopes_planilha_${todayStr}.xlsx`;
+                mimeType = XLSX_MIME_TYPE;
+            } else if (format === 'json') {
                 const checkboxes = document.querySelectorAll('.export-checkbox:checked');
                 const selectedIds = Array.from(checkboxes).map(cb => parseInt(cb.value));
                 const fixedCb = document.getElementById('export-fixed-cb');

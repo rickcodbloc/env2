@@ -117,12 +117,18 @@
                         </div>
                         <figure><a class="capture" hidden href="img/busca.png" aria-label="Ampliar a busca geral"><img src="img/busca.png" width="786" height="1184" loading="lazy" decoding="async" alt="Busca por compra no mês atual: um resultado no Mercado, a quantidade e a soma no topo e o botão Mais 1 em meses anteriores."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p></figure>
                     </section>
+                    <section class="task" id="marcar-conta-paga" data-entry data-keywords="paga pago pagar marcar conta quitada quitar recebida receber receita atrasada vencida desfazer círculo calendário dia contas tudo">
+                        <h3>Marcar uma conta como paga</h3>
+                        <p data-answer>Em <strong>Contas → Tudo</strong>, toque no círculo à direita da conta. Ele fica roxo e a conta vai para <strong>Pagas e recebidas</strong>; nas receitas, o círculo fica verde e a receita aparece como recebida. Toque de novo para desmarcar, ou use <strong>Desfazer</strong> logo depois.</p>
+                        <p>Despesas vencidas e ainda não pagas aparecem em <strong>Atrasadas</strong>, com a data em vermelho. O resumo do topo mostra o que falta pagar nos próximos 7 dias e quanto já foi pago no mês.</p>
+                        <p>Toque num dia do calendário para ir direto às contas daquele dia. A marcação vale para o mês de cada vencimento e entra no backup completo.</p>
+                    </section>
                     <section class="task illustrated" id="proximos-vencimentos" data-entry data-keywords="vencimentos próximos vencer vence contas pagar semana sete 7 dias hoje amanhã lembrete agenda">
                         <div class="task-copy">
                             <h3>Ver os próximos vencimentos</h3>
                             <p data-answer>Quando houver contas com vencimento nos próximos 7 dias, a tela inicial mostra <strong>Vencimentos</strong>. Toque para ver a lista por dia. <strong>Ver contas</strong> abre <strong>Contas → Tudo</strong>, com o mês inteiro em ordem de data.</p>
                             <p>Entram despesas fixas, parcelas e outros compromissos com dia de vencimento informado.</p>
-                            <p class="tip">A lista mostra a data prevista. Ela não indica se a conta já foi paga.</p>
+                            <p class="tip">A lista mostra só as contas que ainda não foram marcadas como pagas em <strong>Contas → Tudo</strong>.</p>
                         </div>
                         <figure><a class="capture" hidden href="img/vencimentos.png" aria-label="Ampliar os próximos vencimentos"><img src="img/vencimentos.png" width="786" height="1032" loading="lazy" decoding="async" alt="Próximos vencimentos com Matrícula hoje, Internet amanhã, a parcela 2/3 da Cadeira e Academia nos dias seguintes, somando 515 reais, e os botões Ver contas e Fechar."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p></figure>
                     </section>
@@ -145,7 +151,7 @@
                         <div class="task-copy">
                             <h3>Registrar um gasto</h3>
                             <p data-answer>Toque no <strong>+</strong> do envelope, preencha o valor e toque em <strong>Salvar</strong>. As fichas no topo trocam o envelope, ou escolhem <strong>Avulso</strong>, sem sair do formulário.</p>
-                            <p>Forma de pagamento e descrição são opcionais. Para informar outra data ou horário, toque na linha <strong>Data</strong>: aparecem os campos <strong>Data do gasto</strong> e <strong>Hora</strong>. A descrição aceita até 100 caracteres; quando longa, quebra a linha e aparece inteira.</p>
+                            <p>Forma de pagamento e descrição são opcionais. Para informar outra data ou horário, toque na linha <strong>Data</strong>: aparecem os campos <strong>Data do gasto</strong> e <strong>Hora</strong>. A descrição aceita até 100 caracteres; quando longa, quebra a linha e aparece inteira. Ao digitar duas letras, aparecem até três descrições já usadas; toque numa para preencher.</p>
                             <p class="tip">Uma compra de R$ 120,00 no Mercado de R$ 600,00 deixa R$ 480,00 de saldo e usa 20% do orçamento.</p>
                         </div>
                         <figure><a class="capture" hidden href="img/registrar-gasto.png" aria-label="Ampliar o registro de gasto"><img src="img/registrar-gasto.png" width="786" height="1302" loading="lazy" decoding="async" alt="Registro de 120 reais no envelope Mercado, escolhido nas fichas do topo, com pagamento por Débito, a prévia do saldo e as linhas Descrição e Data."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p></figure>
@@ -429,16 +435,22 @@
                     <section class="task illustrated" id="exportar-backup" data-entry data-keywords="exportar backup cópia salvar guardar json arquivo dados locais completo histórico projeção">
                         <div class="task-copy">
                             <h3>Salvar um backup</h3>
-                            <p data-answer>Toque na data do último backup, no rodapé do menu, ou em <strong>Ajustes → Dados locais → Exportar backup</strong>. Mantenha todos os dados selecionados, escolha <strong>Arquivo de backup (.json)</strong> e toque em <strong>Exportar</strong>.</p>
+                            <p data-answer>Toque na data do último backup, no rodapé do menu, ou em <strong>Ajustes → Dados locais → Exportar backup</strong>. Em <strong>Tipo</strong>, deixe <strong>Backup (.json)</strong>, mantenha todos os dados selecionados e toque em <strong>Exportar</strong>.</p>
                             <p>O rodapé do menu mostra há quanto tempo foi o último backup.</p>
-                            <p>O backup completo leva os históricos, as Receitas, os Planos e os ajustes aplicados na Projeção.</p>
+                            <p>O backup completo leva os históricos, as Receitas, os Planos, as contas pagas e os ajustes aplicados na Projeção.</p>
                         </div>
                         <figure><a class="capture" hidden href="img/backup.png" aria-label="Ampliar o atalho para backup"><img src="img/backup.png" width="702" height="753" loading="lazy" decoding="async" alt="Dados locais nos Ajustes, com a proteção contra limpeza automática e os botões Exportar backup e Importar backup."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p></figure>
                     </section>
                     <section class="task" id="exportar-texto" data-entry data-keywords="texto txt exportar relatório cabeçalhos seleção envelopes gastos avulsos consultar arquivo">
                         <h3>Exportar para leitura</h3>
-                        <p data-answer>Em <strong>Exportar backup</strong>, escolha <strong>Relatório em texto (.txt)</strong>. Selecione os envelopes e avulsos desejados e confira as opções de histórico e cabeçalhos.</p>
+                        <p data-answer>Em <strong>Exportar backup</strong>, escolha <strong>Texto (.txt)</strong> em <strong>Tipo</strong>. Selecione os envelopes e avulsos desejados e confira as opções de histórico e cabeçalhos.</p>
                         <p>Para recuperar os dados no aplicativo depois, guarde também um backup JSON.</p>
+                    </section>
+                    <section class="task" id="exportar-planilha" data-entry data-keywords="planilha excel xlsx csv numbers google planilhas abas período meses exportar tabela resumo gastos contas receitas planos filtro">
+                        <h3>Exportar uma planilha</h3>
+                        <p data-answer>Em <strong>Exportar backup</strong>, escolha <strong>Planilha (.xlsx)</strong> em <strong>Tipo</strong> e o <strong>Período</strong>: este mês, 3 meses ou 12 meses. Marque as abas desejadas e toque em <strong>Exportar</strong>.</p>
+                        <p>A planilha abre no Excel, no Numbers e no Google Planilhas, com as abas Resumo por mês, Gastos, Contas, Receitas e Planos. Datas e valores vêm como números, com filtro em cada coluna e totais no fim.</p>
+                        <p>Os meses anteriores vêm do Histórico mensal. A planilha serve para consulta; para guardar ou recuperar os dados, use o backup JSON.</p>
                     </section>
                     <section class="task" id="restaurar-backup" data-entry data-keywords="importar restaurar recuperar backup integral json substituição dados perdidos seletiva cenário ilegível corrompido bloqueado erro">
                         <h3>Importar ou restaurar</h3>

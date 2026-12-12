@@ -1,4 +1,4 @@
-// v2027.9 (app 2027.9): Gráficos sem Receitas, contornos em Ajustes, aviso do Mês em bloco branco, cursor em Valor no toque, destaque mais firme no celular.
+// v2027.11 (app 2027.11): planilha .xlsx com abas, sugestões de descrição, textos revistos, contas pagas em Contas › Tudo e backup v15.
 // v2027.6 (app 2027.6): busca por data e Recentes, aviso do Mês mais discreto, rótulos da data fora dos campos.
 // v2027.5 (app 2027.5): Histórico e Projeção com a largura das outras telas no celular.
 // v2027.4 (app 2027.4): formulário de gasto — data só com os campos ao tocar na linha, descrição longa quebrando a linha; espaço na busca do envelope.
@@ -59,7 +59,7 @@
 // v56: Organização de parcelamentos por banco e despesas, com rascunho e controles compartilhados.
 // v55: Refinamentos visuais do Histórico mensal, seletor de envelope e nomes da Projeção.
 // v54: Mantém retenção de 12 meses e legenda refinada; restaura a abertura e a navegação originais.
-const CACHE_NAME = 'envelopes-cache-v2027-9';
+const CACHE_NAME = 'envelopes-cache-v2027-11';
 // A raiz do escopo é o endereço canônico, sem redirecionamento de index.html.
 const APP_SHELL_URL = new URL('./', self.registration.scope).href;
 const APP_SHELL_REQUEST = new Request(APP_SHELL_URL, { cache: 'reload', redirect: 'error' });
