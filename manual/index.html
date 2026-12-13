@@ -117,10 +117,11 @@
                         </div>
                         <figure><a class="capture" hidden href="img/busca.png" aria-label="Ampliar a busca geral"><img src="img/busca.png" width="786" height="1184" loading="lazy" decoding="async" alt="Busca por compra no mês atual: um resultado no Mercado, a quantidade e a soma no topo e o botão Mais 1 em meses anteriores."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p></figure>
                     </section>
-                    <section class="task" id="marcar-conta-paga" data-entry data-keywords="paga pago pagar marcar conta quitada quitar recebida receber receita atrasada vencida desfazer círculo calendário dia contas tudo">
+                    <section class="task" id="marcar-conta-paga" data-entry data-keywords="paga pago pagar marcar conta quitada quitar recebida receber receita atrasada vencida mês anterior virada desfazer círculo calendário dia contas tudo">
                         <h3>Marcar uma conta como paga</h3>
                         <p data-answer>Em <strong>Contas → Tudo</strong>, toque no círculo à direita da conta. Ele fica roxo e a conta vai para <strong>Pagas e recebidas</strong>; nas receitas, o círculo fica verde e a receita aparece como recebida. Toque de novo para desmarcar, ou use <strong>Desfazer</strong> logo depois.</p>
                         <p>Despesas vencidas e ainda não pagas aparecem em <strong>Atrasadas</strong>, com a data em vermelho. O resumo do topo mostra o que falta pagar nos próximos 7 dias e quanto já foi pago no mês.</p>
+                        <p>Na virada do mês, se você marcou alguma conta no mês anterior, as contas daquele mês que ficaram sem marca continuam em <strong>Atrasadas</strong>, com a data em que venceram, até você marcá-las.</p>
                         <p>Toque num dia do calendário para ir direto às contas daquele dia. A marcação vale para o mês de cada vencimento e entra no backup completo.</p>
                     </section>
                     <section class="task illustrated" id="proximos-vencimentos" data-entry data-keywords="vencimentos próximos vencer vence contas pagar semana sete 7 dias hoje amanhã lembrete agenda">
@@ -446,11 +447,12 @@
                         <p data-answer>Em <strong>Exportar backup</strong>, escolha <strong>Texto (.txt)</strong> em <strong>Tipo</strong>. Selecione os envelopes e avulsos desejados e confira as opções de histórico e cabeçalhos.</p>
                         <p>Para recuperar os dados no aplicativo depois, guarde também um backup JSON.</p>
                     </section>
-                    <section class="task" id="exportar-planilha" data-entry data-keywords="planilha excel xlsx csv numbers google planilhas abas período meses exportar tabela resumo gastos contas receitas planos filtro">
+                    <section class="task" id="exportar-planilha" data-entry data-keywords="planilha excel xlsx csv numbers google planilhas abas período meses exportar tabela resumo gastos contas receitas planos filtro situação não marcada média">
                         <h3>Exportar uma planilha</h3>
                         <p data-answer>Em <strong>Exportar backup</strong>, escolha <strong>Planilha (.xlsx)</strong> em <strong>Tipo</strong> e o <strong>Período</strong>: este mês, 3 meses ou 12 meses. Marque as abas desejadas e toque em <strong>Exportar</strong>.</p>
                         <p>A planilha abre no Excel, no Numbers e no Google Planilhas, com as abas Resumo por mês, Gastos, Contas, Receitas e Planos. Datas e valores vêm como números, com filtro em cada coluna e totais no fim.</p>
-                        <p>Os meses anteriores vêm do Histórico mensal. A planilha serve para consulta; para guardar ou recuperar os dados, use o backup JSON.</p>
+                        <p>Os meses anteriores vêm do Histórico mensal. Na aba <strong>Contas</strong>, a situação de um mês encerrado é <strong>Paga</strong> (ou <strong>Recebida</strong>) quando a conta foi marcada e <strong>Não marcada</strong> quando não foi. A média do <strong>Resumo por mês</strong> considera só os meses encerrados.</p>
+                        <p>A planilha serve para consulta; para guardar ou recuperar os dados, use o backup JSON.</p>
                     </section>
                     <section class="task" id="restaurar-backup" data-entry data-keywords="importar restaurar recuperar backup integral json substituição dados perdidos seletiva cenário ilegível corrompido bloqueado erro">
                         <h3>Importar ou restaurar</h3>
@@ -460,10 +462,11 @@
                         <p>O cenário do arquivo acompanha a restauração integral. Na importação seletiva, o cenário e os planos que já existem no aparelho têm prioridade.</p>
                         <p>Backups anteriores à versão 7.3.0 não contêm Receitas, e os anteriores à 7.2.0 não contêm Planos. Ao restaurá-los, esses dados deste aparelho são mantidos.</p>
                     </section>
-                    <section class="task" id="mudar-de-aparelho" data-entry data-keywords="novo celular trocar aparelho transferir dados migrar computador sincronizar outro dispositivo local armazenamento offline backup">
+                    <section class="task" id="mudar-de-aparelho" data-entry data-keywords="novo celular trocar aparelho transferir dados migrar computador sincronizar outro dispositivo local armazenamento offline backup janela aba duas atualizar alterados">
                         <h3>Levar os dados para outro aparelho</h3>
                         <p data-answer>Exporte um JSON completo no aparelho de origem e importe no destino. Confira os envelopes, os totais, o Histórico mensal e a Projeção após a recuperação.</p>
                         <p>Os dados ficam salvos no navegador ou na instalação em uso. A transferência entre aparelhos é feita pelo backup.</p>
+                        <p>Se o app estiver aberto em duas janelas do mesmo navegador e uma delas salvar algo, a outra mostra <strong>Dados alterados em outra janela</strong>. Toque em <strong>Atualizar</strong> para continuar com os dados em dia; assim nenhuma janela grava por cima da outra.</p>
                         <p>Em <strong>Ajustes → Dados locais</strong>, a linha <strong>Proteção contra limpeza automática</strong> mostra se o navegador aceitou manter os dados mesmo com pouco espaço no aparelho. O backup continua sendo a sua cópia de segurança.</p>
                     </section>
                 </div>
