@@ -1,12 +1,3 @@
-// v2027.16 (app 2027.16): CSS consolidado sem mudança visual, modo escuro completo, aviso de outra janela, planilha e Contas na virada.
-// v2027.15 (app 2027.15): destaque de Contas › Tudo começa na desaceleração da rolagem e dura 1,1s.
-// v2027.14 (app 2027.14): reembolso na margem do conteúdo e textos do Histórico e da Projeção maiores.
-// v2027.6 (app 2027.6): busca por data e Recentes, aviso do Mês mais discreto, rótulos da data fora dos campos.
-// v2027.5 (app 2027.5): Histórico e Projeção com a largura das outras telas no celular.
-// v2027.4 (app 2027.4): formulário de gasto — data só com os campos ao tocar na linha, descrição longa quebrando a linha; espaço na busca do envelope.
-// v2027.3 (app 2027.3): ajustes finos — Escolher mês, busca geral, seleção de vários gastos, Gráficos em cartões, folhas centralizadas no computador.
-// v2027.2 (app 2027.2): interface refinada pelo conceito — blocos no computador, menu limpo, ⋯ nas linhas, folhas em todas as telas.
-// v2027.1 (app 2027.1): nova interface — barra inferior, menu lateral nas telas largas, folhas e Contas › Tudo.
 // v110 (app 7.5.4): fundo do menu fechado oculto e fundo da página de volta ao da v96 (área da hora pelo cabeçalho).
 // v109 (app 7.5.3): concluir plano com registro da compra grava o gasto avulso sem abrir o formulário.
 // v108 (app 7.5.2): parte da v105, sem a abertura animada da v106/v107; cor da área da hora no app instalado, efeito de novo envelope e selo de plano concluído.
@@ -61,7 +52,7 @@
 // v56: Organização de parcelamentos por banco e despesas, com rascunho e controles compartilhados.
 // v55: Refinamentos visuais do Histórico mensal, seletor de envelope e nomes da Projeção.
 // v54: Mantém retenção de 12 meses e legenda refinada; restaura a abertura e a navegação originais.
-const CACHE_NAME = 'envelopes-cache-v2027-16';
+const CACHE_NAME = 'envelopes-cache-v110';
 // A raiz do escopo é o endereço canônico, sem redirecionamento de index.html.
 const APP_SHELL_URL = new URL('./', self.registration.scope).href;
 const APP_SHELL_REQUEST = new Request(APP_SHELL_URL, { cache: 'reload', redirect: 'error' });
