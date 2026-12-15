@@ -1,6 +1,6 @@
-// v2027.38 (app 2027.38): a observação dos planos mostra a contagem perto do limite de 300 caracteres; o aviso de envelope excluído fica 12 segundos e, no toque, ele e o de conta paga podem ser puxados para baixo; ícone de livro aberto nos assuntos do manual na busca.
+// v2027.39 (app 2027.39): na barra inferior, a peça arrastada segue o dedo, sem paradinha nem pulso, e fica um pouco mais firme; no celular, a palavra "excedido" dos envelopes fica em cinza, como no computador.
 // Versões anteriores do cache: Historico_Cache_Service_Worker.md (consulta; fora do cache do app).
-const CACHE_NAME = 'envelopes-cache-v2027-38';
+const CACHE_NAME = 'envelopes-cache-v2027-39';
 // A raiz do escopo é o endereço canônico, sem redirecionamento de index.html.
 const APP_SHELL_URL = new URL('./', self.registration.scope).href;
 const APP_SHELL_REQUEST = new Request(APP_SHELL_URL, { cache: 'reload', redirect: 'error' });
