@@ -1,6 +1,6 @@
-// v2027.32 (app 2027.32): barra inferior de 64 px com Buscar num círculo à parte e peça de vidro maior ao arrastar; nas listas de Contas, tocar edita e segurar abre o menu; trocar o banco de uma compra pergunta se troca nas outras; Início de Receitas e Despesas fixas com o mês atual em cinza; Diners Club e Pão de Açúcar nos bancos.
+// v2027.33 (app 2027.33): Buscar dentro da barra inferior, como quinta opção; a peça de vidro não passa mais da barra, fica de leve mais transparente ao arrastar e dá uma paradinha em cada opção; gesto de rolar e toque durante a rolagem rápida não abrem opções; realce das linhas arredondado e mais claro (gastos e Contas).
 // Versões anteriores do cache: Historico_Cache_Service_Worker.md (consulta; fora do cache do app).
-const CACHE_NAME = 'envelopes-cache-v2027-32';
+const CACHE_NAME = 'envelopes-cache-v2027-33';
 // A raiz do escopo é o endereço canônico, sem redirecionamento de index.html.
 const APP_SHELL_URL = new URL('./', self.registration.scope).href;
 const APP_SHELL_REQUEST = new Request(APP_SHELL_URL, { cache: 'reload', redirect: 'error' });

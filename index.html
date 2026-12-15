@@ -2751,10 +2751,13 @@
             --glass-bg: color-mix(in srgb, var(--card-bg) 80%, transparent);
             --glass-blur: blur(22px) saturate(180%);
             --card-radius: 20px;
-            /* 2027.32: barra de 58 para 64 px; a largura total (barra + lupa) continua a da barra antiga. */
+            /* 2027.32: barra de 58 para 64 px. 2027.33: Buscar entra na barra, que volta a ter a largura toda. */
             --tab-bar-height: 64px;
             --tab-dock-width: min(calc(100% - 2 * var(--gutter)), 400px);
             --glass-rim: rgba(255, 255, 255, 0.7);
+            /* 2027.33: realce de uma linha tocada, segurada ou com o menu aberto (gastos e listas de Contas): um pouco mais
+               claro que --fill-soft (6%), o mesmo nos dois lugares. */
+            --row-press: color-mix(in srgb, var(--text-main) 4.5%, transparent);
             --tab-bar-bottom: max(12px, calc(env(safe-area-inset-bottom) - 4px));
             --tab-bar-space: calc(var(--tab-bar-height) + var(--tab-bar-bottom) + 20px);
             --sidebar-width: 256px;
@@ -3312,9 +3315,8 @@
             z-index: 150;
             display: flex;
             gap: 2px;
-            /* 2027.32: a barra deixa à direita o lugar da lupa (a mesma altura, mais 8 px de vão). */
-            left: calc(50% - (var(--tab-bar-height) + 8px) / 2);
-            width: calc(var(--tab-dock-width) - var(--tab-bar-height) - 8px);
+            left: 50%;
+            width: var(--tab-dock-width);
             height: var(--tab-bar-height);
             padding: 5px;
             border: 1px solid var(--hairline);
@@ -3348,32 +3350,6 @@
         .tab-bar-item[aria-current="page"] { background-color: var(--primary-light-bg); color: var(--primary); }
         .tab-bar-item:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
         #app-container.layout-wide .tab-bar { display: none; }
-        /* 2027.32 · Buscar, num círculo de vidro à direita da barra, como a busca à parte do iOS 26. Abre a mesma busca do
-           menu (openSearch), em qualquer tela; some e volta com a barra. Nas telas largas, a busca fica no menu lateral (⌘K). */
-        .tab-bar-search {
-            position: absolute;
-            left: calc(50% + var(--tab-dock-width) / 2 - var(--tab-bar-height));
-            bottom: var(--tab-bar-bottom);
-            z-index: 150;
-            display: grid;
-            place-items: center;
-            width: var(--tab-bar-height);
-            height: var(--tab-bar-height);
-            padding: 0;
-            border: 1px solid var(--hairline);
-            border-radius: 50%;
-            background-color: var(--card-bg);
-            color: var(--text-main);
-            box-shadow: inset 0 1px 0 var(--glass-rim), 0 10px 30px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.06);
-            cursor: pointer;
-            -webkit-tap-highlight-color: transparent;
-            transition: transform 0.38s var(--ease-out), opacity 0.25s ease;
-        }
-        .tab-bar-search svg { transition: transform 0.35s cubic-bezier(0.34, 1.32, 0.64, 1); }
-        .tab-bar-search:active svg { transform: scale(0.84); transition-duration: 0.1s; }
-        .tab-bar-search:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-        #app-container.tab-bar-hidden .tab-bar-search { transform: translateY(calc(100% + var(--tab-bar-bottom) + 12px)); opacity: 0; pointer-events: none; }
-        #app-container.layout-wide .tab-bar-search { display: none; }
         /* 2027.21 · Barra no toque (celular e tablet, pointer: coarse). Um destaque só, .tab-bar-indicator, desliza até a
            área aberta com uma mola leve; o ícone afunda ao toque; arrastando o dedo pela barra, o destaque acompanha.
            Só transform é animado, com cubic-bezier (no WebKit, linear() levaria a animação para a linha principal).
@@ -3381,13 +3357,19 @@
         .tab-bar-indicator { display: none; }
         @media (pointer: coarse) {
             .tab-bar { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-            .tab-bar-indicator { display: block; position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 5px; width: 0; border-radius: 26px; background-color: var(--primary-light-bg); pointer-events: none; will-change: transform; }
-            .tab-bar-indicator.is-placed { transition: transform 0.5s cubic-bezier(0.34, 1.32, 0.64, 1), scale 0.32s cubic-bezier(0.34, 1.32, 0.64, 1); }
+            .tab-bar-indicator { display: block; position: absolute; z-index: 0; top: 5px; bottom: 5px; left: 5px; width: 0; border-radius: 26px; pointer-events: none; will-change: transform; }
+            .tab-bar-indicator.is-placed { transition: transform 0.5s cubic-bezier(0.34, 1.32, 0.64, 1); }
             /* 2027.32 · Arrastando, o destaque vira uma peça de vidro: cresce até quase a altura da barra, fica um pouco mais
-               transparente e ganha borda clara e sombra (no ::after, que só muda de opacidade). Ao soltar, volta com a mola.
-               Só scale, transform e opacity animam; o deslocamento segue o dedo sem transição, como antes. */
-            .tab-bar-indicator::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--glass-rim), inset 0 1px 1px var(--glass-rim), 0 6px 18px rgba(0, 0, 0, 0.16); opacity: 0; transition: opacity 0.2s; }
-            .tab-bar.is-dragging .tab-bar-indicator { transition: scale 0.32s cubic-bezier(0.34, 1.32, 0.64, 1); scale: 1.16 1.18; background-color: color-mix(in srgb, var(--primary-light-bg) 78%, transparent); }
+               transparente e ganha borda clara e sombra. Ao soltar, volta com a mola; o deslocamento segue o dedo sem transição.
+               2027.33: a peça desenhada fica no ::before (cor) e no ::after (borda e sombra), e é só ela que cresce. Na 2027.32,
+               o scale estava no próprio destaque e multiplicava o deslocamento: em Planos, a peça passava 33 px da barra.
+               A cor arrastada fica a 88%: um pouco mais transparente que parada, de leve (pedido do usuário). */
+            .tab-bar-indicator::before, .tab-bar-indicator::after { content: ''; position: absolute; inset: 0; border-radius: inherit; transition: transform 0.32s cubic-bezier(0.34, 1.32, 0.64, 1); }
+            .tab-bar-indicator::before { background-color: var(--primary-light-bg); }
+            .tab-bar-indicator::after { box-shadow: inset 0 0 0 1px var(--glass-rim), inset 0 1px 1px var(--glass-rim), 0 6px 18px rgba(0, 0, 0, 0.16); opacity: 0; transition: transform 0.32s cubic-bezier(0.34, 1.32, 0.64, 1), opacity 0.2s; }
+            .tab-bar.is-dragging .tab-bar-indicator { transition: none; }
+            .tab-bar.is-dragging .tab-bar-indicator::before, .tab-bar.is-dragging .tab-bar-indicator::after { transform: scale(1.16, 1.18); }
+            .tab-bar.is-dragging .tab-bar-indicator::before { background-color: color-mix(in srgb, var(--primary-light-bg) 88%, transparent); }
             .tab-bar.is-dragging .tab-bar-indicator::after { opacity: 1; }
             .tab-bar-item { position: relative; z-index: 1; -webkit-tap-highlight-color: transparent; }
             .tab-bar-item[aria-current="page"] { background-color: transparent; }
@@ -3396,7 +3378,7 @@
             .tab-bar-item.is-over { color: var(--primary); }
         }
         @media (pointer: coarse) and (prefers-reduced-motion: reduce) {
-            .tab-bar-indicator.is-placed, .tab-bar-item svg, .tab-bar.is-dragging .tab-bar-indicator, .tab-bar-indicator::after { transition: none; }
+            .tab-bar-indicator.is-placed, .tab-bar-item svg, .tab-bar-indicator::before, .tab-bar-indicator::after { transition: none; }
         }
         /* 2027.22 · Seleção de texto no toque. Segurar o dedo não seleciona texto nem abre o menu Copiar do sistema,
            em nenhuma tela do app. Os campos de digitação continuam selecionáveis (colar, corrigir, mover o cursor).
@@ -3562,9 +3544,13 @@
            No toque, fundo leve enquanto o dedo está na linha e enquanto o menu dela está aberto. Com mouse, sem fundo: a
            mãozinha e o ⋯ que aparece ao passar sobre a linha, como nas versões anteriores. */
         .row-tappable { cursor: pointer; }
+        /* 2027.33: o realce fica num bloco de cantos arredondados (12 px), como nos gastos, e não mais no retângulo da linha:
+           assim combina com os cantos do cartão na primeira e na última linha. Fica no ::after, atrás do conteúdo
+           (isolation mantém o z-index -1 dentro da linha); o ::before das compras continua livre para o brilho da 2027.27. */
         @media (pointer: coarse) {
-            .row-tappable { transition: background-color 0.15s; }
-            .row-tappable.is-pressing, .row-tappable:has(> .row-actions > .row-more[aria-expanded="true"]) { background-color: var(--fill-soft); }
+            .row-tappable { position: relative; isolation: isolate; }
+            .row-tappable::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 12px; background-color: var(--row-press); opacity: 0; transition: opacity 0.15s; pointer-events: none; }
+            .row-tappable.is-pressing::after, .row-tappable:has(> .row-actions > .row-more[aria-expanded="true"])::after { opacity: 1; }
         }
         .row-actions { margin-left: 8px !important; }
         .row-menu {
@@ -3740,10 +3726,10 @@
         .history-item.history-row { display: flex; align-items: center; gap: 2px; padding: 0; border-bottom: 1px solid var(--border-color); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
         .history-row-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 4px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; }
         button.history-row-main { cursor: pointer; }
-        button.history-row-main:active { background-color: var(--fill-soft); }
-        @media (hover: hover) and (pointer: fine) { button.history-row-main:hover { background-color: var(--fill-soft); } }
+        button.history-row-main:active { background-color: var(--row-press); }
+        @media (hover: hover) and (pointer: fine) { button.history-row-main:hover { background-color: var(--row-press); } }
         /* 2027.22: a linha fica destacada enquanto o menu do toque longo (ou do botão direito) está aberto. */
-        button.history-row-main[aria-expanded="true"] { background-color: var(--fill-soft); }
+        button.history-row-main[aria-expanded="true"] { background-color: var(--row-press); }
         /* 2027.23: com mouse, o ⋯ volta às linhas de gasto e aparece ao passar o mouse, como na 2027.21; no toque fica
            oculto (segurar abre as opções). O aviso embaixo da lista também muda conforme o aparelho. */
         .history-tap-hint-mouse { display: none; }
@@ -3985,14 +3971,14 @@
 
         /* ---------- Vidro, previsão do mês e preferências ---------- */
         @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-            .tab-bar, .tab-bar-search, .sheet-bar { background-color: var(--glass-bg); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+            .tab-bar, .sheet-bar { background-color: var(--glass-bg); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
         }
         @media (prefers-reduced-transparency: reduce) {
-            .tab-bar, .tab-bar-search, .sheet-bar { background-color: var(--card-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+            .tab-bar, .sheet-bar { background-color: var(--card-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
         }
-        #app-container.no-glass .tab-bar, #app-container.no-glass .tab-bar-search, #app-container.no-glass .sheet-bar, #app-container.no-glass #options-drawer { background-color: var(--card-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+        #app-container.no-glass .tab-bar, #app-container.no-glass .sheet-bar, #app-container.no-glass #options-drawer { background-color: var(--card-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
         #app-container.no-glass .modal-overlay.active-modal { -webkit-backdrop-filter: none; backdrop-filter: none; }
-        /* 2027.32: no escuro, o brilho da borda do vidro (barra, lupa e peça arrastada) fica bem mais fraco. */
+        /* 2027.32: no escuro, o brilho da borda do vidro (barra e peça arrastada) fica bem mais fraco. */
         body[data-color-mode="dark"] { --glass-rim: rgba(255, 255, 255, 0.14); }
         @media (prefers-color-scheme: dark) { body:not([data-color-mode="light"]) { --glass-rim: rgba(255, 255, 255, 0.14); } }
         #app-container.hide-pace .dash-today, #app-container.hide-pace .dash-pace, #app-container.hide-pace .envelope-bar-today, #app-container.hide-pace .envelope-overview-hint { display: none !important; }
@@ -4005,7 +3991,7 @@
             .tab-bar-item { font-size: 0.62rem; }
         }
         @media (prefers-reduced-motion: reduce) {
-            .tab-bar, .tab-bar-search, #app-container, .modal-overlay > .modal-content, .envelope-overview-bar > span, #options-drawer, .row-menu { transition: none !important; animation: none !important; }
+            .tab-bar, #app-container, .modal-overlay > .modal-content, .envelope-overview-bar > span, #options-drawer, .row-menu { transition: none !important; animation: none !important; }
             #envelope-list.is-intro .envelope-meter > span, #envelope-list.is-intro .envelope-bar-fill { animation: none; }
         }
 
@@ -5042,9 +5028,12 @@
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"></rect><path d="M9 4V3h6v1M8 10l1.2 1.2L11.5 9M14 10h3M8 16l1.2 1.2 2.3-2.4M14 16h3"></path></svg>
                 <span>Planos</span>
             </button>
+            <!-- 2027.33: Buscar dentro da barra, como quinta opção. Abre a busca (uma janela, não uma área): o destaque não para nela. -->
+            <button type="button" class="tab-bar-item" data-tab-action="search" onclick="openSearch()" aria-haspopup="dialog">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg>
+                <span>Buscar</span>
+            </button>
         </nav>
-        <!-- 2027.32 · Buscar ao lado da barra inferior (celular e tablet). -->
-        <button type="button" id="tab-bar-search" class="tab-bar-search" onclick="openSearch()" aria-label="Buscar" title="Buscar" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg></button>
 
         <!-- Os campos são um rascunho. Aplicar salva apenas os ajustes da projeção. -->
         <dialog id="projection-scenario" class="modal-content projection-dialog" aria-labelledby="projection-scenario-title">
@@ -5886,7 +5875,7 @@
                     <p>Use o app em uma única aba ou janela por vez, para não perder alterações.</p>
 
                     <div style="border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 4px; font-size: 0.85rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;">
-                        <span><strong>Versão:</strong> 2027.32</span>
+                        <span><strong>Versão:</strong> 2027.33</span>
                         <span>© 2026 Ricardo Soares. Todos os direitos reservados.</span>
                         <span>Uso pessoal gratuito. É proibido reproduzir, adaptar, redistribuir ou vender o código-fonte sem autorização.</span>
                     </div>
@@ -10629,9 +10618,31 @@
         // encostar o dedo. Com mouse (pointer: fine), nada disso roda. Sem vibração.
         // `function` e `var` de propósito: syncNavigationState() pode chamar placeTabIndicator() antes desta parte rodar.
         // =====================================================================
+        // 2027.33 · Três ajustes no toque:
+        // - Paradinha: arrastando, a peça desacelera sobre cada opção e anda um pouco mais rápido entre elas (tabDetent).
+        //   Continua seguindo o dedo, sem tempo nem atraso; só a posição muda.
+        // - Rolar não abre: se o dedo anda mais na vertical que na horizontal (a partir de 8 px), o gesto era para rolar a
+        //   tela; nada abre ao soltar. O arraste lateral continua igual.
+        // - Toque durante a rolagem rápida: se a tela estava rolando depressa (mais de 0,6 px/ms nos últimos 120 ms), o
+        //   toque na barra não abre nada, como nos apps do iPhone. Rolagem lenta ou parada não muda nada.
+        // Buscar (data-tab-action="search") é a quinta opção: tocar ou soltar sobre ela abre a busca; o destaque não para nela.
         var tabBarTouch = window.matchMedia('(pointer: coarse)');
         var tabDrag = null;
         var tabClickBlockedUntil = 0;
+        var tabTapBlocked = false;
+        var tabScroll = { target: null, y: 0, at: -1e9, speed: 0 };
+        var TAB_DETENT = 0.6;
+        var TAB_FAST_SCROLL_SPEED = 0.6;
+        var TAB_FAST_SCROLL_MS = 120;
+        function tabDetent(offset, stops) {
+            for (let i = 0; i < stops.length - 1; i++) {
+                const from = stops[i], to = stops[i + 1];
+                if (offset > to) continue;
+                const t = (offset - from) / (to - from);
+                return from + (t - TAB_DETENT / (2 * Math.PI) * Math.sin(2 * Math.PI * t)) * (to - from);
+            }
+            return offset;
+        }
         function placeTabIndicator() {
             const bar = document.getElementById('tab-bar');
             const indicator = bar && bar.querySelector('.tab-bar-indicator');
@@ -10657,23 +10668,43 @@
                 return found === -1 ? rects.length - 1 : found;
             };
             const clear = () => items.forEach(item => item.classList.remove('is-pressed', 'is-over'));
+            document.addEventListener('scroll', event => {
+                const target = event.target;
+                if (!(target instanceof Element)) return;
+                const y = target.scrollTop;
+                const gap = event.timeStamp - tabScroll.at;
+                tabScroll.speed = target === tabScroll.target && gap > 0 && gap < 100 ? Math.abs(y - tabScroll.y) / gap : 0;
+                tabScroll.target = target;
+                tabScroll.y = y;
+                tabScroll.at = event.timeStamp;
+            }, { capture: true, passive: true });
             bar.addEventListener('pointerdown', event => {
+                tabTapBlocked = false;
                 if (!tabBarTouch.matches || !event.isPrimary || event.button > 0) return;
                 const rects = items.map(item => item.getBoundingClientRect());
-                tabDrag = { id: event.pointerId, x: event.clientX, moved: false, rects, left: rects[0].left, width: rects[0].width,
-                    max: rects[rects.length - 1].left - rects[0].left };
-                items[indexAt(event.clientX)].classList.add('is-pressed');
+                tabDrag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, scroll: false, rects, left: rects[0].left,
+                    width: rects[0].width, max: rects[rects.length - 1].left - rects[0].left, stops: rects.map(rect => rect.left - rects[0].left) };
+                tabTapBlocked = event.timeStamp - tabScroll.at < TAB_FAST_SCROLL_MS && tabScroll.speed > TAB_FAST_SCROLL_SPEED;
+                if (!tabTapBlocked) items[indexAt(event.clientX)].classList.add('is-pressed');
                 try { bar.setPointerCapture(event.pointerId); } catch (ignored) { /* segue sem captura */ }
             });
             bar.addEventListener('pointermove', event => {
-                if (!tabDrag || tabDrag.id !== event.pointerId) return;
-                if (!tabDrag.moved && Math.abs(event.clientX - tabDrag.x) < 8) return;
+                if (!tabDrag || tabDrag.id !== event.pointerId || tabDrag.scroll) return;
+                const dx = Math.abs(event.clientX - tabDrag.x);
+                const dy = Math.abs(event.clientY - tabDrag.y);
+                if (!tabDrag.moved && dy >= 8 && dy > dx) {
+                    tabDrag.scroll = true;
+                    tabTapBlocked = true;
+                    clear();
+                    return;
+                }
+                if (!tabDrag.moved && dx < 8) return;
                 if (!tabDrag.moved) {
                     tabDrag.moved = true;
                     bar.classList.add('is-dragging');
                     indicator.style.width = `${tabDrag.width}px`;
                 }
-                const offset = Math.max(0, Math.min(tabDrag.max, event.clientX - tabDrag.left - tabDrag.width / 2));
+                const offset = tabDetent(Math.max(0, Math.min(tabDrag.max, event.clientX - tabDrag.left - tabDrag.width / 2)), tabDrag.stops);
                 indicator.style.transform = `translateX(${offset}px)`;
                 const over = indexAt(event.clientX);
                 items.forEach((item, index) => {
@@ -10683,22 +10714,31 @@
             });
             const finish = (event, open) => {
                 if (!tabDrag || tabDrag.id !== event.pointerId) return;
+                // No iPhone, o último trecho do movimento pode chegar só ao soltar, sem um pointermove antes: o gesto de rolar
+                // é conferido de novo aqui. Um toque que tremeu menos de 8 px continua abrindo a opção.
+                const dx = Math.abs(event.clientX - tabDrag.x);
+                const dy = Math.abs(event.clientY - tabDrag.y);
+                if (!tabDrag.moved && dy >= 8 && dy > dx) tabTapBlocked = true;
                 const target = tabDrag.moved && open ? indexAt(event.clientX) : -1;
                 const moved = tabDrag.moved;
                 tabDrag = null;
                 bar.classList.remove('is-dragging');
                 clear();
-                if (!moved) return; // Toque: o onclick do botão abre a área, como antes.
+                if (!moved) return; // Toque: o onclick do botão abre a área, como antes (salvo tabTapBlocked).
                 // Depois de um arraste, o clique que o navegador ainda possa gerar não abre outra área.
                 tabClickBlockedUntil = event.timeStamp + 400;
-                if (target >= 0 && items[target].getAttribute('aria-current') !== 'page') navigateTab(items[target].dataset.nav);
+                const item = target >= 0 ? items[target] : null;
+                if (item?.dataset.tabAction === 'search') openSearch();
+                else if (item && item.getAttribute('aria-current') !== 'page') navigateTab(item.dataset.nav);
                 placeTabIndicator();
             };
             bar.addEventListener('pointerup', event => finish(event, true));
             bar.addEventListener('pointercancel', event => finish(event, false));
             bar.addEventListener('lostpointercapture', event => finish(event, false));
             bar.addEventListener('click', event => {
-                if (event.timeStamp >= tabClickBlockedUntil) return;
+                const blocked = event.timeStamp < tabClickBlockedUntil || (tabTapBlocked && event.detail !== 0);
+                tabTapBlocked = false;
+                if (!blocked) return;
                 event.preventDefault();
                 event.stopPropagation();
             }, true);
@@ -10770,7 +10810,6 @@
                 app.classList.toggle('tab-bar-hidden', tabBarAutoHide && delta > 0 && y > 48 && !nearEnd);
             }, { capture: true, passive: true });
             document.getElementById('tab-bar').addEventListener('focusin', () => app.classList.remove('tab-bar-hidden'));
-            document.getElementById('tab-bar-search').addEventListener('focusin', () => app.classList.remove('tab-bar-hidden'));
         })();
 
         // Menu nas telas largas (a partir de 1024 px): fixo à esquerda, recolhível em ícones, ou aberto por clique
