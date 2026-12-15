@@ -804,6 +804,10 @@
         /* v109: sem valor no plano, a opção de registrar a compra fica oculta. */
         .plan-complete-option[hidden], .plan-complete-help[hidden] { display: none; }
         #plan-notes { min-height: 84px; resize: vertical; line-height: 1.45; }
+        /* 2027.38: a contagem da observação fica na linha do título, com a mesma letra e cor. */
+        .plan-notes-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+        .form-group .plan-notes-head label { margin-bottom: 0; }
+        .plan-notes-count { font-size: 0.9rem; font-weight: 500; color: var(--text-muted); white-space: nowrap; }
         /* Elementos de Planos ocultados pelo atributo hidden, inclusive os que têm display próprio. */
         #view-plans [hidden], #modal-plan-detail [hidden], #modal-plan-form [hidden], #modal-plan-entry [hidden] { display: none !important; }
 
@@ -2420,6 +2424,8 @@
             font-size: 0.85rem;
         }
         #envelope-undo:not([hidden]) { display: flex; }
+        /* 2027.38: o aviso pode ser puxado para baixo com o dedo (enableUndoSwipe). */
+        #envelope-undo, #bill-undo { touch-action: none; }
         .modal-overlay.active-modal ~ #envelope-undo { visibility: hidden; }
         #envelope-undo-text {
             flex: 1;
@@ -5633,8 +5639,13 @@
                 <div class="form-group">
                     <button type="button" class="toggle-desc" id="plan-notes-toggle" onclick="showPlanNotesField()" aria-controls="plan-notes-container" aria-expanded="false">+ Adicionar observação</button>
                     <div id="plan-notes-container" hidden>
-                        <label for="plan-notes">Observação (opcional)</label>
+                        <!-- 2027.38: à direita do título, a contagem a partir de 250 caracteres e "Limite atingido" em 300. -->
+                        <div class="plan-notes-head">
+                            <label for="plan-notes">Observação (opcional)</label>
+                            <span class="plan-notes-count" id="plan-notes-count" aria-hidden="true"></span>
+                        </div>
                         <textarea id="plan-notes" rows="3" maxlength="300" placeholder="Ex: Comparar preços antes de comprar"></textarea>
+                        <span class="visually-hidden" id="plan-notes-status" role="status"></span>
                     </div>
                 </div>
 
@@ -5891,7 +5902,7 @@
                     <p>Use o app em uma única aba ou janela por vez, para não perder alterações.</p>
 
                     <div style="border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 4px; font-size: 0.85rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;">
-                        <span><strong>Versão:</strong> 2027.37</span>
+                        <span><strong>Versão:</strong> 2027.38</span>
                         <span>© 2026 Ricardo Soares. Todos os direitos reservados.</span>
                         <span>Uso pessoal gratuito. É proibido reproduzir, adaptar, redistribuir ou vender o código-fonte sem autorização.</span>
                     </div>
@@ -9964,6 +9975,20 @@
 
         const togglePlanIconGrid = () => setPlanIconGridOpen(document.getElementById('plan-icon-grid').style.display !== 'grid');
 
+        // 2027.38 · Observação do plano: o limite (300, PLAN_NOTES_MAX) já existia; agora aparece. A contagem usa a mesma
+        // medida do maxlength e da validação (value.length: emojis valem 2, quebras de linha 1). O leitor de tela só
+        // ouve "Limite atingido".
+        const PLAN_NOTES_COUNT_FROM = 250;
+        const updatePlanNotesCount = () => {
+            const length = document.getElementById('plan-notes').value.length;
+            const full = length >= PLAN_NOTES_MAX;
+            document.getElementById('plan-notes-count').textContent = full ? 'Limite atingido'
+                : length >= PLAN_NOTES_COUNT_FROM ? `${length}/${PLAN_NOTES_MAX}` : '';
+            const status = document.getElementById('plan-notes-status');
+            const message = full ? `Limite de ${PLAN_NOTES_MAX} caracteres atingido` : '';
+            if (status.textContent !== message) status.textContent = message;
+        };
+        document.getElementById('plan-notes').addEventListener('input', updatePlanNotesCount);
         const showPlanNotesField = (focusField = true) => {
             const container = document.getElementById('plan-notes-container');
             const toggle = document.getElementById('plan-notes-toggle');
@@ -9992,6 +10017,7 @@
             document.getElementById('plan-initial').value = '';
             const notes = document.getElementById('plan-notes');
             notes.value = plan ? plan.notes : '';
+            updatePlanNotesCount();
             const hasNotes = !!notes.value;
             document.getElementById('plan-notes-container').hidden = !hasNotes;
             const notesToggle = document.getElementById('plan-notes-toggle');
@@ -10556,11 +10582,11 @@
         // Uma linha de resultado (gasto, conta ou plano). O índice aponta para searchResults, usado ao tocar.
         const searchRowHtml = (item, index) => {
             let icon, name, meta, amount;
-            // 2027.37: ajuste (engrenagem) ou assunto do manual (livro), sem valor.
+            // 2027.37: ajuste (controles) ou assunto do manual (2027.38: livro aberto; antes, duas páginas retas), sem valor.
             if (item.kind === 'setting' || item.kind === 'manual') {
                 icon = item.kind === 'setting'
                     ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>'
-                    : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"></path></svg>';
+                    : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"></path><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"></path></svg>';
                 return `<button type="button" class="search-row" data-search-index="${index}"><span class="search-row-icon">${icon}</span><span class="search-row-copy"><span class="search-row-name">${sanitizeHtml(item.title)}</span><span class="search-row-meta">${sanitizeHtml(item.meta)}</span></span></button>`;
             }
             if (item.kind === 'expense') {
@@ -17790,8 +17816,8 @@
         };
 
         // Exclusões confirmadas dentro do prazo formam um único grupo recuperável.
-        // Cada nova exclusão salva e reinicia os 20 segundos para todo o grupo.
-        const ENVELOPE_UNDO_MS = 20000;
+        // Cada nova exclusão salva e reinicia os 12 segundos para todo o grupo (2027.38: antes 20).
+        const ENVELOPE_UNDO_MS = 12000;
         const envelopeUndoBar = document.getElementById('envelope-undo');
         const envelopeUndoText = document.getElementById('envelope-undo-text');
         const envelopeUndoStatus = document.getElementById('envelope-undo-status');
@@ -17815,6 +17841,40 @@
         };
 
         document.addEventListener('visibilitychange', getActiveEnvelopeUndo);
+
+        // 2027.38 · No toque, puxar o aviso para baixo o fecha antes do tempo (envelope excluído e conta paga). O que foi
+        // feito continua feito; só o Desfazer acaba. O aviso acompanha o dedo; passando de 30 px, desce e some; antes
+        // disso, volta. Começar no Desfazer não arrasta (o toque nele continua igual). Com mouse, nada muda.
+        const enableUndoSwipe = (bar, dismiss) => {
+            let drag = null;
+            const reset = () => { bar.style.transition = ''; bar.style.translate = ''; bar.style.opacity = ''; };
+            bar.addEventListener('pointerdown', event => {
+                if (event.pointerType === 'mouse' || !event.isPrimary || event.target.closest('button')) return;
+                drag = { id: event.pointerId, y: event.clientY, dy: 0 };
+                try { bar.setPointerCapture(event.pointerId); } catch (ignored) { /* segue sem captura */ }
+            });
+            bar.addEventListener('pointermove', event => {
+                if (!drag || drag.id !== event.pointerId) return;
+                drag.dy = Math.max(0, event.clientY - drag.y);
+                bar.style.transition = 'none';
+                bar.style.translate = `0 ${drag.dy}px`;
+                bar.style.opacity = String(Math.max(0.3, 1 - drag.dy / 90));
+            });
+            const end = event => {
+                if (!drag || drag.id !== event.pointerId) return;
+                const done = event.type === 'pointerup' && drag.dy >= 30;
+                drag = null;
+                if (!done) { bar.style.transition = 'translate 0.2s ease, opacity 0.2s ease'; bar.style.translate = ''; bar.style.opacity = ''; return; }
+                bar.style.transition = 'translate 0.16s ease-in, opacity 0.16s ease-in';
+                bar.style.translate = '0 80px';
+                bar.style.opacity = '0';
+                setTimeout(() => { dismiss(); reset(); }, 160);
+            };
+            bar.addEventListener('pointerup', end);
+            bar.addEventListener('pointercancel', end);
+        };
+        enableUndoSwipe(envelopeUndoBar, clearEnvelopeUndo);
+        enableUndoSwipe(document.getElementById('bill-undo'), hideBillUndo);
 
         const deleteEnvelopesWithUndo = (ids) => {
             const selected = new Set(ids);
@@ -17854,7 +17914,7 @@
                 : `${count} envelopes excluídos`;
             envelopeUndoText.textContent = message;
             envelopeUndoBar.hidden = false;
-            envelopeUndoStatus.textContent = `${message}. Desfazer disponível por 20 segundos.`;
+            envelopeUndoStatus.textContent = `${message}. Desfazer disponível por ${ENVELOPE_UNDO_MS / 1000} segundos.`;
             return true;
         };
 
