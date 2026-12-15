@@ -3365,17 +3365,19 @@
                o scale estava no próprio destaque e multiplicava o deslocamento: em Planos, a peça passava 33 px da barra.
                A cor arrastada fica a 97% (94% na 2027.34, 88% na 2027.33): quase igual à parada (pedido do usuário).
                2027.34: ao entrar numa opção nova, a peça dá um pulso curto (tick-a/tick-b, alternados para a animação
-               recomeçar a cada opção), que reforça a paradinha. Sem vibração: o Safari do iPhone não a oferece a sites. */
+               recomeçar a cada opção), que reforça a paradinha. Sem vibração: o Safari do iPhone não a oferece a sites.
+               2027.36: a peça arrastada fica menor (1,08 × 1,10, antes 1,16 × 1,18; pulso 1,10 × 1,13, antes 1,18 × 1,22).
+               Antes ela encostava na borda da barra (e passava dela no pulso); agora sobram ~2 px, e continua maior que parada. */
             .tab-bar-indicator::before, .tab-bar-indicator::after { content: ''; position: absolute; inset: 0; border-radius: inherit; transition: transform 0.32s cubic-bezier(0.34, 1.32, 0.64, 1); }
             .tab-bar-indicator::before { background-color: var(--primary-light-bg); }
             .tab-bar-indicator::after { box-shadow: inset 0 0 0 1px var(--glass-rim), inset 0 1px 1px var(--glass-rim), 0 6px 18px rgba(0, 0, 0, 0.16); opacity: 0; transition: transform 0.32s cubic-bezier(0.34, 1.32, 0.64, 1), opacity 0.2s; }
             .tab-bar.is-dragging .tab-bar-indicator { transition: none; }
-            .tab-bar.is-dragging .tab-bar-indicator::before, .tab-bar.is-dragging .tab-bar-indicator::after { transform: scale(1.16, 1.18); }
+            .tab-bar.is-dragging .tab-bar-indicator::before, .tab-bar.is-dragging .tab-bar-indicator::after { transform: scale(1.08, 1.1); }
             .tab-bar.is-dragging .tab-bar-indicator::before { background-color: color-mix(in srgb, var(--primary-light-bg) 97%, transparent); }
             .tab-bar.is-dragging .tab-bar-indicator.tick-a::before, .tab-bar.is-dragging .tab-bar-indicator.tick-a::after { animation: tab-tick-a 0.18s ease-out; }
             .tab-bar.is-dragging .tab-bar-indicator.tick-b::before, .tab-bar.is-dragging .tab-bar-indicator.tick-b::after { animation: tab-tick-b 0.18s ease-out; }
-            @keyframes tab-tick-a { 50% { transform: scale(1.18, 1.22); } }
-            @keyframes tab-tick-b { 50% { transform: scale(1.18, 1.22); } }
+            @keyframes tab-tick-a { 50% { transform: scale(1.1, 1.13); } }
+            @keyframes tab-tick-b { 50% { transform: scale(1.1, 1.13); } }
             .tab-bar.is-dragging .tab-bar-indicator::after { opacity: 1; }
             .tab-bar-item { position: relative; z-index: 1; -webkit-tap-highlight-color: transparent; }
             .tab-bar-item[aria-current="page"] { background-color: transparent; }
@@ -5883,7 +5885,7 @@
                     <p>Use o app em uma única aba ou janela por vez, para não perder alterações.</p>
 
                     <div style="border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 4px; font-size: 0.85rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;">
-                        <span><strong>Versão:</strong> 2027.35</span>
+                        <span><strong>Versão:</strong> 2027.36</span>
                         <span>© 2026 Ricardo Soares. Todos os direitos reservados.</span>
                         <span>Uso pessoal gratuito. É proibido reproduzir, adaptar, redistribuir ou vender o código-fonte sem autorização.</span>
                     </div>
@@ -10640,16 +10642,27 @@
         var tabTapBlocked = false;
         var tabScroll = { target: null, y: 0, at: -1e9, speed: 0 };
         var TAB_DETENT = 0.7; // 2027.34: 0,6 → 0,8; 2027.35: 0,7, um pouco mais leve (perto da opção, 30% da velocidade do dedo).
+        // 2027.36 · Paradinha pela velocidade do dedo. Devagar (até 0,3 px/ms), igual à 2027.35 (0,7); rápido (de 1 px/ms
+        // para cima), quase livre (0,25), para o arraste rápido não trepidar. A velocidade é uma média de ~80 ms (veja o pointermove), então a
+        // força muda aos poucos e a peça não salta. O pulso de cada opção só acontece abaixo de 0,6 px/ms.
+        var TAB_DETENT_FAST = 0.25;
+        var TAB_DETENT_SLOW_SPEED = 0.3;
+        var TAB_DETENT_FAST_SPEED = 1;
+        var TAB_PULSE_MAX_SPEED = 0.6;
         var TAB_FAST_SCROLL_SPEED = 0.6;
         var TAB_FAST_SCROLL_MS = 120;
-        function tabDetent(offset, stops) {
+        function tabDetent(offset, stops, k) {
             for (let i = 0; i < stops.length - 1; i++) {
                 const from = stops[i], to = stops[i + 1];
                 if (offset > to) continue;
                 const t = (offset - from) / (to - from);
-                return from + (t - TAB_DETENT / (2 * Math.PI) * Math.sin(2 * Math.PI * t)) * (to - from);
+                return from + (t - k / (2 * Math.PI) * Math.sin(2 * Math.PI * t)) * (to - from);
             }
             return offset;
+        }
+        function tabDetentAt(speed) {
+            const fast = Math.max(0, Math.min(1, (speed - TAB_DETENT_SLOW_SPEED) / (TAB_DETENT_FAST_SPEED - TAB_DETENT_SLOW_SPEED)));
+            return TAB_DETENT - (TAB_DETENT - TAB_DETENT_FAST) * fast;
         }
         function placeTabIndicator() {
             const bar = document.getElementById('tab-bar');
@@ -10691,7 +10704,8 @@
                 if (!tabBarTouch.matches || !event.isPrimary || event.button > 0) return;
                 const rects = items.map(item => item.getBoundingClientRect());
                 tabDrag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, scroll: false, rects, left: rects[0].left,
-                    width: rects[0].width, max: rects[rects.length - 1].left - rects[0].left, stops: rects.map(rect => rect.left - rects[0].left), over: -1, tick: false };
+                    width: rects[0].width, max: rects[rects.length - 1].left - rects[0].left, stops: rects.map(rect => rect.left - rects[0].left), over: -1, tick: false,
+                    lastX: event.clientX, lastT: event.timeStamp, speed: null, k: null };
                 tabDrag.over = indexAt(event.clientX);
                 tabTapBlocked = event.timeStamp - tabScroll.at < TAB_FAST_SCROLL_MS && tabScroll.speed > TAB_FAST_SCROLL_SPEED;
                 if (!tabTapBlocked) items[indexAt(event.clientX)].classList.add('is-pressed');
@@ -10707,21 +10721,37 @@
                     clear();
                     return;
                 }
+                // 2027.36: velocidade do dedo na horizontal, desde o primeiro movimento (a primeira medida vale sozinha; depois,
+                // média de ~80 ms; intervalos abaixo de 8 ms contam como 8, contra picos). Decide a paradinha e o pulso.
+                const dt = event.timeStamp - tabDrag.lastT;
+                if (dt > 0) {
+                    const speed = Math.abs(event.clientX - tabDrag.lastX) / Math.max(dt, 8);
+                    tabDrag.speed = tabDrag.speed === null ? speed : tabDrag.speed + (speed - tabDrag.speed) * Math.min(1, dt / 80);
+                    tabDrag.lastX = event.clientX;
+                    tabDrag.lastT = event.timeStamp;
+                }
                 if (!tabDrag.moved && dx < 8) return;
                 if (!tabDrag.moved) {
                     tabDrag.moved = true;
                     bar.classList.add('is-dragging');
                     indicator.style.width = `${tabDrag.width}px`;
                 }
-                const offset = tabDetent(Math.max(0, Math.min(tabDrag.max, event.clientX - tabDrag.left - tabDrag.width / 2)), tabDrag.stops);
+                // A força da paradinha cai depressa quando o dedo acelera (a peça vai para perto do dedo, no sentido do movimento) e
+                // sobe devagar quando ele freia (no máximo 0,05 por evento, menos de 1 px de cada vez): sem salto ao voltar a ir devagar.
+                const k = tabDetentAt(tabDrag.speed);
+                tabDrag.k = tabDrag.k === null ? k : tabDrag.k + Math.max(-0.15, Math.min(0.05, k - tabDrag.k));
+                const offset = tabDetent(Math.max(0, Math.min(tabDrag.max, event.clientX - tabDrag.left - tabDrag.width / 2)), tabDrag.stops, tabDrag.k);
                 indicator.style.transform = `translateX(${offset}px)`;
                 const over = indexAt(event.clientX);
                 if (over !== tabDrag.over) {
                     // 2027.34: pulso curto ao entrar numa opção nova (alternando a classe, a animação recomeça).
+                    // 2027.36: só com o dedo devagar; no arraste rápido, a peça passa sem pulsar.
                     tabDrag.over = over;
-                    tabDrag.tick = !tabDrag.tick;
-                    indicator.classList.toggle('tick-a', tabDrag.tick);
-                    indicator.classList.toggle('tick-b', !tabDrag.tick);
+                    if (tabDrag.speed < TAB_PULSE_MAX_SPEED) {
+                        tabDrag.tick = !tabDrag.tick;
+                        indicator.classList.toggle('tick-a', tabDrag.tick);
+                        indicator.classList.toggle('tick-b', !tabDrag.tick);
+                    }
                 }
                 items.forEach((item, index) => {
                     item.classList.toggle('is-over', index === over);

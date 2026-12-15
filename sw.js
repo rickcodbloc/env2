@@ -1,6 +1,6 @@
-// v2027.35 (app 2027.35): em Contas › Tudo, o risco entre as semanas do calendário mais curto e mais claro; na barra inferior, a peça de vidro quase opaca ao arrastar e a paradinha um pouco mais leve.
+// v2027.36 (app 2027.36): na barra inferior, a peça de vidro arrastada fica um pouco menor, sem encostar na borda, e a paradinha passa a depender da velocidade do dedo: igual devagar, quase livre no arraste rápido, com o pulso só no arraste lento.
 // Versões anteriores do cache: Historico_Cache_Service_Worker.md (consulta; fora do cache do app).
-const CACHE_NAME = 'envelopes-cache-v2027-35';
+const CACHE_NAME = 'envelopes-cache-v2027-36';
 // A raiz do escopo é o endereço canônico, sem redirecionamento de index.html.
 const APP_SHELL_URL = new URL('./', self.registration.scope).href;
 const APP_SHELL_REQUEST = new Request(APP_SHELL_URL, { cache: 'reload', redirect: 'error' });
