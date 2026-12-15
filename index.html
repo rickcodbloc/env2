@@ -3363,13 +3363,19 @@
                transparente e ganha borda clara e sombra. Ao soltar, volta com a mola; o deslocamento segue o dedo sem transição.
                2027.33: a peça desenhada fica no ::before (cor) e no ::after (borda e sombra), e é só ela que cresce. Na 2027.32,
                o scale estava no próprio destaque e multiplicava o deslocamento: em Planos, a peça passava 33 px da barra.
-               A cor arrastada fica a 88%: um pouco mais transparente que parada, de leve (pedido do usuário). */
+               A cor arrastada fica a 94% (88% na 2027.33): só um pouco mais transparente que parada (pedido do usuário).
+               2027.34: ao entrar numa opção nova, a peça dá um pulso curto (tick-a/tick-b, alternados para a animação
+               recomeçar a cada opção), que reforça a paradinha. Sem vibração: o Safari do iPhone não a oferece a sites. */
             .tab-bar-indicator::before, .tab-bar-indicator::after { content: ''; position: absolute; inset: 0; border-radius: inherit; transition: transform 0.32s cubic-bezier(0.34, 1.32, 0.64, 1); }
             .tab-bar-indicator::before { background-color: var(--primary-light-bg); }
             .tab-bar-indicator::after { box-shadow: inset 0 0 0 1px var(--glass-rim), inset 0 1px 1px var(--glass-rim), 0 6px 18px rgba(0, 0, 0, 0.16); opacity: 0; transition: transform 0.32s cubic-bezier(0.34, 1.32, 0.64, 1), opacity 0.2s; }
             .tab-bar.is-dragging .tab-bar-indicator { transition: none; }
             .tab-bar.is-dragging .tab-bar-indicator::before, .tab-bar.is-dragging .tab-bar-indicator::after { transform: scale(1.16, 1.18); }
-            .tab-bar.is-dragging .tab-bar-indicator::before { background-color: color-mix(in srgb, var(--primary-light-bg) 88%, transparent); }
+            .tab-bar.is-dragging .tab-bar-indicator::before { background-color: color-mix(in srgb, var(--primary-light-bg) 94%, transparent); }
+            .tab-bar.is-dragging .tab-bar-indicator.tick-a::before, .tab-bar.is-dragging .tab-bar-indicator.tick-a::after { animation: tab-tick-a 0.18s ease-out; }
+            .tab-bar.is-dragging .tab-bar-indicator.tick-b::before, .tab-bar.is-dragging .tab-bar-indicator.tick-b::after { animation: tab-tick-b 0.18s ease-out; }
+            @keyframes tab-tick-a { 50% { transform: scale(1.18, 1.22); } }
+            @keyframes tab-tick-b { 50% { transform: scale(1.18, 1.22); } }
             .tab-bar.is-dragging .tab-bar-indicator::after { opacity: 1; }
             .tab-bar-item { position: relative; z-index: 1; -webkit-tap-highlight-color: transparent; }
             .tab-bar-item[aria-current="page"] { background-color: transparent; }
@@ -3379,6 +3385,7 @@
         }
         @media (pointer: coarse) and (prefers-reduced-motion: reduce) {
             .tab-bar-indicator.is-placed, .tab-bar-item svg, .tab-bar-indicator::before, .tab-bar-indicator::after { transition: none; }
+            .tab-bar-indicator::before, .tab-bar-indicator::after { animation: none !important; }
         }
         /* 2027.22 · Seleção de texto no toque. Segurar o dedo não seleciona texto nem abre o menu Copiar do sistema,
            em nenhuma tela do app. Os campos de digitação continuam selecionáveis (colar, corrigir, mover o cursor).
@@ -3541,17 +3548,16 @@
         }
         .row-actions > :not(.row-more) { display: none !important; }
         /* 2027.32 · Linhas de Contas que respondem ao toque: tocar edita e segurar abre o menu (moduleRowPress).
-           No toque, fundo leve enquanto o dedo está na linha e enquanto o menu dela está aberto. Com mouse, sem fundo: a
-           mãozinha e o ⋯ que aparece ao passar sobre a linha, como nas versões anteriores. */
+           Fundo leve enquanto o dedo (ou o botão do mouse) está apertado na linha e enquanto o menu dela está aberto.
+           2027.34: com mouse também, como no celular (pedido do usuário). Só ao passar o mouse continua sem fundo: a
+           mãozinha e o ⋯ que aparece sobre a linha, como nas versões anteriores. */
         .row-tappable { cursor: pointer; }
         /* 2027.33: o realce fica num bloco de cantos arredondados (12 px), como nos gastos, e não mais no retângulo da linha:
            assim combina com os cantos do cartão na primeira e na última linha. Fica no ::after, atrás do conteúdo
            (isolation mantém o z-index -1 dentro da linha); o ::before das compras continua livre para o brilho da 2027.27. */
-        @media (pointer: coarse) {
-            .row-tappable { position: relative; isolation: isolate; }
-            .row-tappable::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 12px; background-color: var(--row-press); opacity: 0; transition: opacity 0.15s; pointer-events: none; }
-            .row-tappable.is-pressing::after, .row-tappable:has(> .row-actions > .row-more[aria-expanded="true"])::after { opacity: 1; }
-        }
+        .row-tappable { position: relative; isolation: isolate; }
+        .row-tappable::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 12px; background-color: var(--row-press); opacity: 0; transition: opacity 0.15s; pointer-events: none; }
+        .row-tappable.is-pressing::after, .row-tappable:has(> .row-actions > .row-more[aria-expanded="true"])::after { opacity: 1; }
         .row-actions { margin-left: 8px !important; }
         .row-menu {
             position: absolute;
@@ -5875,7 +5881,7 @@
                     <p>Use o app em uma única aba ou janela por vez, para não perder alterações.</p>
 
                     <div style="border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 4px; font-size: 0.85rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;">
-                        <span><strong>Versão:</strong> 2027.33</span>
+                        <span><strong>Versão:</strong> 2027.34</span>
                         <span>© 2026 Ricardo Soares. Todos os direitos reservados.</span>
                         <span>Uso pessoal gratuito. É proibido reproduzir, adaptar, redistribuir ou vender o código-fonte sem autorização.</span>
                     </div>
@@ -10631,7 +10637,7 @@
         var tabClickBlockedUntil = 0;
         var tabTapBlocked = false;
         var tabScroll = { target: null, y: 0, at: -1e9, speed: 0 };
-        var TAB_DETENT = 0.6;
+        var TAB_DETENT = 0.8; // 2027.34: 0,6 → 0,8, a paradinha mais perceptível (perto da opção, 20% da velocidade do dedo).
         var TAB_FAST_SCROLL_SPEED = 0.6;
         var TAB_FAST_SCROLL_MS = 120;
         function tabDetent(offset, stops) {
@@ -10683,7 +10689,8 @@
                 if (!tabBarTouch.matches || !event.isPrimary || event.button > 0) return;
                 const rects = items.map(item => item.getBoundingClientRect());
                 tabDrag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, scroll: false, rects, left: rects[0].left,
-                    width: rects[0].width, max: rects[rects.length - 1].left - rects[0].left, stops: rects.map(rect => rect.left - rects[0].left) };
+                    width: rects[0].width, max: rects[rects.length - 1].left - rects[0].left, stops: rects.map(rect => rect.left - rects[0].left), over: -1, tick: false };
+                tabDrag.over = indexAt(event.clientX);
                 tabTapBlocked = event.timeStamp - tabScroll.at < TAB_FAST_SCROLL_MS && tabScroll.speed > TAB_FAST_SCROLL_SPEED;
                 if (!tabTapBlocked) items[indexAt(event.clientX)].classList.add('is-pressed');
                 try { bar.setPointerCapture(event.pointerId); } catch (ignored) { /* segue sem captura */ }
@@ -10707,6 +10714,13 @@
                 const offset = tabDetent(Math.max(0, Math.min(tabDrag.max, event.clientX - tabDrag.left - tabDrag.width / 2)), tabDrag.stops);
                 indicator.style.transform = `translateX(${offset}px)`;
                 const over = indexAt(event.clientX);
+                if (over !== tabDrag.over) {
+                    // 2027.34: pulso curto ao entrar numa opção nova (alternando a classe, a animação recomeça).
+                    tabDrag.over = over;
+                    tabDrag.tick = !tabDrag.tick;
+                    indicator.classList.toggle('tick-a', tabDrag.tick);
+                    indicator.classList.toggle('tick-b', !tabDrag.tick);
+                }
                 items.forEach((item, index) => {
                     item.classList.toggle('is-over', index === over);
                     item.classList.toggle('is-pressed', index === over);
@@ -10723,6 +10737,7 @@
                 const moved = tabDrag.moved;
                 tabDrag = null;
                 bar.classList.remove('is-dragging');
+                indicator.classList.remove('tick-a', 'tick-b');
                 clear();
                 if (!moved) return; // Toque: o onclick do botão abre a área, como antes (salvo tabTapBlocked).
                 // Depois de um arraste, o clique que o navegador ainda possa gerar não abre outra área.
