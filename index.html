@@ -16673,8 +16673,10 @@
         // 2027.40 · Celular: se nenhuma cópia couber na área livre (acima do Desfazer e da barra), a lista rola até a
         // primeira antes do efeito, que começa quando a rolagem para. Ao terminar, os cartões de baixo sobem deslizando
         // (0,22 s, medindo antes e depois de retirar as cópias) em vez de pular. O Desfazer aparece na hora; só quando a
-        // lista não consegue subir o cartão acima dele (o último envelope, sem conteúdo embaixo) o aviso fica transparente
-        // durante o efeito (.is-deferred) e aparece ao terminar. O prazo de Desfazer não muda (o temporizador já corre).
+        // lista não vai conseguir subir o cartão acima dele (o último envelope, sem conteúdo embaixo) o aviso fica
+        // transparente (.is-deferred) até o efeito terminar. A decisão é tomada aqui, no mesmo instante em que o aviso
+        // é aberto e antes de a tela ser desenhada, pelo quanto a lista ainda pode rolar: assim o aviso aparece uma vez só
+        // (antes, ele aparecia, sumia depois da rolagem e voltava no fim). O prazo de Desfazer não muda.
         // No computador, nada muda: o efeito começa depois dos 200 ms e a grade se reorganiza ao fim.
         const playLeavingEnvelopes = (leaving) => {
             try {
@@ -16722,13 +16724,19 @@
                 };
                 const undoBar = document.getElementById('envelope-undo');
                 const showUndo = () => undoBar.classList.remove('is-deferred');
+                const target = ghosts.some(isCardInFreeArea) ? null : ghosts[0];
+                if (target && !undoBar.hidden) {
+                    const scroller = getCurrentScroller();
+                    const need = target.getBoundingClientRect().bottom - getFreeListArea(scroller).bottom;
+                    const room = scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop;
+                    if (need > room + 1) {
+                        undoBar.classList.add('is-deferred');
+                        setTimeout(showUndo, 1800); // garantia: rolagem (até 0,9 s) + espera + efeito, com folga
+                    }
+                }
                 const startExit = () => {
                     // Desfazer antes do efeito redesenha a lista e já levou as cópias: não há o que animar.
-                    if (!ghosts.some(ghost => ghost.isConnected)) return;
-                    if (!undoBar.hidden && !ghosts.some(isCardInFreeArea)) {
-                        undoBar.classList.add('is-deferred');
-                        setTimeout(showUndo, 700); // garantia: o aviso volta mesmo se o efeito for interrompido
-                    }
+                    if (!ghosts.some(ghost => ghost.isConnected)) { showUndo(); return; }
                     let pending = ghosts.length;
                     ghosts.forEach(ghost => {
                         const exit = ghost.animate(exitFrames, { duration: 380, easing: 'ease-in', fill: 'forwards' });
@@ -16737,10 +16745,9 @@
                     });
                 };
                 const startedAt = Date.now();
-                const target = ghosts.some(isCardInFreeArea) ? null : ghosts[0];
                 (target ? bringCardIntoFreeArea(target) : Promise.resolve())
                     .then(() => setTimeout(startExit, Math.max(0, 200 - (Date.now() - startedAt))))
-                    .catch(() => ghosts.forEach(ghost => ghost.remove()));
+                    .catch(() => { ghosts.forEach(ghost => ghost.remove()); showUndo(); });
             } catch (ignored) {
                 document.querySelectorAll('#envelope-list > .is-leaving').forEach(ghost => ghost.remove());
             }
