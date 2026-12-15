@@ -169,8 +169,8 @@
                 background-color: var(--theme-swatch-dark);
             }
 
-                /* 2027.26: o bloco de Gastos avulsos (computador) usa a mesma borda dos envelopes. */
-                body:not([data-color-mode="light"]) .envelope-card, body:not([data-color-mode="light"]) .home-standalone-row {
+                /* 2027.26: o bloco de Gastos avulsos (computador) usa a mesma borda dos envelopes. 2027.40: ele é um .envelope-card. */
+                body:not([data-color-mode="light"]) .envelope-card {
                 border: 1px solid rgba(255, 255, 255, 0.11) !important;
             }
         }
@@ -241,7 +241,7 @@
         body[data-color-mode="dark"] .settings-color-swatch {
             background-color: var(--theme-swatch-dark);
         }
-        body[data-color-mode="dark"] .envelope-card, body[data-color-mode="dark"] .home-standalone-row {
+        body[data-color-mode="dark"] .envelope-card {
             border: 1px solid rgba(255, 255, 255, 0.11) !important;
         }
 
@@ -3165,7 +3165,10 @@
         .envelope-meter { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background-color: color-mix(in srgb, var(--primary) 9%, transparent); pointer-events: none; }
         .envelope-meter > span { display: block; height: 100%; width: var(--used, 0%); border-radius: 0 2px 2px 0; background-color: var(--primary-progress, var(--primary)); transform-origin: left center; }
         .envelope-card.is-warn .envelope-meter > span, .envelope-card.is-warn .envelope-bar-fill { background-color: var(--warn); }
-        .envelope-card.is-over .envelope-meter > span, .envelope-card.is-over .envelope-bar-fill { background-color: var(--danger); border-radius: 0; }
+        .envelope-card.is-over .envelope-meter > span, .envelope-card.is-over .envelope-bar-fill { background-color: var(--danger); }
+        /* 2027.40: o canto reto vale só para a faixa do celular, que encosta na borda do cartão. Antes a regra valia também
+           para a barra do computador, e a barra cheia do envelope excedido ficava com as pontas quadradas. */
+        .envelope-card.is-over .envelope-meter > span { border-radius: 0; }
         #envelope-list.is-intro .envelope-meter > span, #envelope-list.is-intro .envelope-bar-fill { animation: envelope-meter-in 0.9s var(--ease-out) both; }
         @keyframes envelope-meter-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
         @media (hover: hover) and (pointer: fine) {
@@ -3219,7 +3222,22 @@
             #home-view > .home-shortcuts { display: none; }
             #home-view > .home-main { grid-area: main; }
             #home-view > .home-aside { grid-area: aside; display: flex; flex-direction: column; gap: 20px; }
-            .home-standalone { display: block; margin-top: 14px; }
+            /* 2027.40: Gastos avulsos vira o último cartão da grade dos envelopes, com a mesma forma (antes era uma linha
+               comprida abaixo da grade). A seção passa a ser a grade, e a lista de envelopes "se dissolve" nela
+               (display: contents): os cartões e o de Gastos avulsos ficam lado a lado, e este fica sempre por último, porque
+               não é um envelope nem entra em Reordenar. O primeiro uso (.home-empty) ocupa a linha toda, como antes. O JS
+               só procura cartões dentro da lista (list.children) e mede os cartões, nunca a lista: nada muda para ele.
+               Celular e tablet não mudam: lá Gastos avulsos continua no bloco de atalhos. */
+            #home-view > .home-main { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; align-content: start; }
+            .home-main > .home-section-head { grid-column: 1 / -1; margin-bottom: -2px; }
+            .home-main > #envelope-list { display: contents; }
+            .home-main > #envelope-list > :not(.envelope-card) { grid-column: 1 / -1; }
+            .home-standalone { display: block; }
+            /* Sem orçamento: o valor fica na cor do texto, a barra não aparece (o espaço fica, para o rodapé alinhar com os
+               vizinhos) e a contagem de gastos fica sem o negrito da porcentagem dos envelopes. */
+            .home-standalone .envelope-remaining { color: var(--text-main); }
+            .home-standalone .envelope-bar { visibility: hidden; }
+            .home-standalone .envelope-percent { font-weight: 500; }
             .home-section-head { margin: 0 2px 12px; }
             .dash-main-value { font-size: 2.9rem; }
             .dash-footer-modern { justify-content: flex-start; }
@@ -3303,18 +3321,6 @@
             .home-plan-bar > span { display: block; height: 100%; border-radius: inherit; background-color: var(--primary-progress, var(--primary)); }
             .home-plan-hint { display: block; font-size: 0.78rem; color: var(--text-muted); }
 
-            /* 2027.26: o bloco de Gastos avulsos ganha o cartão dos envelopes (fundo, borda fina e sombra), no lugar do contorno
-               tracejado; a passagem do mouse continua a mesma dos envelopes (fundo suave no botão). */
-            .home-standalone-row { display: flex; align-items: center; gap: 2px; padding-right: 6px; border: 1px solid var(--border-color); border-radius: 18px; background-color: var(--card-bg); box-shadow: var(--card-shadow); }
-            .home-standalone-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 12px 8px 12px 14px; border: 0; border-radius: 16px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-            /* 2027.26: com o mouse sobre o bloco, o fundo suave cobre o cartão inteiro, como nos envelopes (antes parava antes do +). */
-            .home-standalone-row:has(> .home-standalone-open:hover) { background-image: linear-gradient(var(--fill-soft), var(--fill-soft)); }
-            .home-standalone-open .envelope-icon-wrap { width: 36px; height: 36px; flex: none; border-radius: 11px; display: grid; place-items: center; background-color: var(--icon-tint); color: var(--primary); }
-            .home-standalone-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-            .home-standalone-copy strong { font-size: 0.95rem; font-weight: 600; color: var(--text-main); }
-            .home-standalone-copy span { font-size: 0.8rem; color: var(--text-muted); }
-            .home-standalone-value { font-size: 1rem; font-weight: 600; color: var(--text-main); white-space: nowrap; }
-            .home-standalone-row .envelope-add { position: static; }
         }
 
         /* ---------- Barra inferior (celular e tablet) ---------- */
@@ -3338,10 +3344,12 @@
         #app-container.tab-bar-hidden .tab-bar { transform: translate(-50%, calc(100% + var(--tab-bar-bottom) + 12px)); opacity: 0; pointer-events: none; }
         /* 2027.40: só o sumir muda; a volta continua com a transição de .tab-bar, idêntica. Antes, ao sumir, a curva de
            saída rápida fazia 70% da descida nos primeiros ~75 ms, enquanto a barra já ficava transparente: parecia só
-           dissolver. Agora ela desce desde o primeiro quadro (curva ease) e só esmaece na segunda metade (0,14 s após
-           0,10 s): dá para ver que desceu, e o total cai de 0,38 para 0,24 s. Os avisos de Desfazer, que acompanham a
-           barra, sumem com o mesmo tempo e a mesma curva, sem encostar nela. "Reduzir movimento" continua sem animação. */
-        #app-container.tab-bar-hidden .tab-bar { transition: transform 0.24s ease, opacity 0.14s ease-in 0.1s; }
+           dissolver. Agora o sumir leva o mesmo tempo da volta (0,38 s, dentro da faixa usual de 250 a 400 ms para um
+           deslocamento médio), começa a descer no primeiro quadro (curva ease, sem parada inicial) e só esmaece na segunda
+           metade (0,2 s após 0,18 s). O espelho exato da curva da volta foi testado e recusado: a barra ficava ~200 ms quase
+           parada e saía de uma vez. Os avisos de Desfazer, que acompanham a barra, sumem com o mesmo tempo e a mesma curva,
+           sem encostar nela. "Reduzir movimento" continua sem animação. */
+        #app-container.tab-bar-hidden .tab-bar { transition: transform 0.38s ease, opacity 0.2s ease-in 0.18s; }
         .tab-bar-item {
             flex: 1;
             min-width: 0;
@@ -3425,7 +3433,7 @@
             transform: translateX(-50%);
             transition: bottom 0.38s var(--ease-out);
         }
-        #app-container.tab-bar-hidden:not(.layout-wide) #envelope-undo { bottom: var(--tab-bar-bottom); transition: bottom 0.24s ease; }
+        #app-container.tab-bar-hidden:not(.layout-wide) #envelope-undo { bottom: var(--tab-bar-bottom); transition: bottom 0.38s ease; }
 
         /* ---------- Menu ---------- */
         /* Limpo, sem blocos: áreas com ícone no tom do texto; os itens de Contas recuados, com o fio da hierarquia. */
@@ -4548,7 +4556,7 @@
             transform: translateX(-50%);
             transition: bottom 0.38s var(--ease-out);
         }
-        #app-container.tab-bar-hidden:not(.layout-wide) #bill-undo { bottom: var(--tab-bar-bottom); transition: bottom 0.24s ease; }
+        #app-container.tab-bar-hidden:not(.layout-wide) #bill-undo { bottom: var(--tab-bar-bottom); transition: bottom 0.38s ease; }
 
         /* 5.7 · Faixas de Desfazer (2027.12): escuras, com texto branco e "Desfazer" só como texto na cor do tema,
            clareada para contrastar. Valem para a exclusão de envelopes e para as contas pagas. No tema escuro, a
@@ -15594,12 +15602,17 @@
                 </section>` : ''}`;
 
             const count = getStandaloneExpensesForPeriod().length;
+            // 2027.40: um cartão de envelope (mesmas classes), por último na grade; "Gasto no mês" no lugar de "Restante".
             standalone.innerHTML = `
-                <div class="home-standalone-row">
-                    <button type="button" class="home-standalone-open" onclick="openStandaloneHistory()" aria-label="Consultar gastos avulsos">
+                <div class="envelope-card">
+                    <button type="button" class="envelope-open" onclick="openStandaloneHistory()" aria-label="Gastos avulsos: ${money(getStandaloneSpent())} gastos no mês, sem orçamento. Consultar">
                         <span class="envelope-icon-wrap" aria-hidden="true">${standaloneExpenseIcon}</span>
-                        <span class="home-standalone-copy"><strong>Gastos avulsos</strong><span>Sem orçamento${count ? ` · ${count} ${count === 1 ? 'gasto' : 'gastos'} neste mês` : ''}</span></span>
-                        <strong class="home-standalone-value">${money(getStandaloneSpent())}</strong>
+                        <span class="envelope-name">Gastos avulsos</span>
+                        <span class="envelope-label">Gasto no mês</span>
+                        <strong class="envelope-remaining">${money(getStandaloneSpent())}</strong>
+                        <span class="envelope-bar" aria-hidden="true"></span>
+                        <span class="envelope-caption">Sem orçamento</span>
+                        <span class="envelope-percent">${count ? `${count} ${count === 1 ? 'gasto' : 'gastos'}` : ''}</span>
                     </button>
                     <button type="button" class="envelope-add" onclick="openStandaloneExpenseModal()" aria-label="Registrar gasto avulso" title="Registrar gasto avulso">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
@@ -16582,6 +16595,51 @@
                 sweep.onfinish = () => shine.remove();
                 sweep.oncancel = () => shine.remove();
             } catch (ignored) { shine.remove(); }
+        };
+
+        // 2027.40 · Saída do envelope excluído: o espelho da entrada (revealNewEnvelope), sem o brilho. O cartão vai do
+        // nítido ao desfocado e some (0,38 s, depois dos mesmos 0,2 s em que o modal sai). A exclusão não espera o efeito:
+        // ela é gravada e a lista redesenhada como antes; o que some é uma cópia só visual do cartão, posta no lugar dele
+        // (sem id, sem cliques, fora da leitura de tela) e retirada ao terminar. Um novo desenho da lista (por exemplo,
+        // Desfazer) apaga a cópia junto. Sem efeito com movimento reduzido, fora do Início ou ao excluir o último envelope
+        // (a tela de primeiro uso entra no lugar). Qualquer falha aqui só deixa de mostrar o efeito.
+        const captureLeavingEnvelopes = (ids) => {
+            try {
+                if (currentView !== 'home' || uiMotionPreference.matches) return [];
+                const wanted = new Set([...ids].map(String));
+                return Array.from(document.getElementById('envelope-list').children)
+                    .map((card, index) => ({ card, index }))
+                    .filter(({ card }) => wanted.has(card.dataset.envelopeId))
+                    .map(({ card, index }) => ({ ghost: card.cloneNode(true), index }));
+            } catch (ignored) { return []; }
+        };
+        const playLeavingEnvelopes = (leaving) => {
+            try {
+                if (!leaving.length || !envelopes.length || currentView !== 'home') return;
+                const list = document.getElementById('envelope-list');
+                leaving.forEach(({ ghost, index }) => {
+                    ghost.removeAttribute('data-envelope-id');
+                    ghost.querySelectorAll('[id], [onclick], .envelope-shine').forEach(element => {
+                        if (element.classList.contains('envelope-shine')) { element.remove(); return; }
+                        element.removeAttribute('id');
+                        element.removeAttribute('onclick');
+                    });
+                    ghost.setAttribute('aria-hidden', 'true');
+                    ghost.inert = true;
+                    ghost.style.pointerEvents = 'none';
+                    ghost.classList.add('is-leaving');
+                    list.insertBefore(ghost, list.children[index] || null);
+                    if (typeof ghost.animate !== 'function') { ghost.remove(); return; }
+                    const exit = ghost.animate([
+                        { opacity: 1, filter: 'blur(0px)', transform: 'none' },
+                        { opacity: 0, filter: 'blur(6px)', transform: 'scale(0.97)' }
+                    ], { duration: 380, delay: 200, easing: 'ease-in', fill: 'forwards' });
+                    exit.onfinish = () => ghost.remove();
+                    exit.oncancel = () => ghost.remove();
+                });
+            } catch (ignored) {
+                document.querySelectorAll('#envelope-list > .is-leaving').forEach(ghost => ghost.remove());
+            }
         };
 
         // Validação única do formulário, reutilizada por envelopes e avulsos.
@@ -18043,6 +18101,8 @@
             });
             if (!deleted.length) return false;
 
+            // 2027.40: cópia visual dos cartões antes do novo desenho, para o efeito de saída (não toca nos dados).
+            const leaving = captureLeavingEnvelopes(selected);
             envelopes = envelopes.filter(envelope => !selected.has(envelope.id));
             if (!updateApp()) return false;
 
@@ -18070,6 +18130,7 @@
             envelopeUndoText.textContent = message;
             envelopeUndoBar.hidden = false;
             envelopeUndoStatus.textContent = `${message}. Desfazer disponível por ${ENVELOPE_UNDO_MS / 1000} segundos.`;
+            playLeavingEnvelopes(leaving);
             return true;
         };
 
