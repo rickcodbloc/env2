@@ -3363,7 +3363,7 @@
                transparente e ganha borda clara e sombra. Ao soltar, volta com a mola; o deslocamento segue o dedo sem transição.
                2027.33: a peça desenhada fica no ::before (cor) e no ::after (borda e sombra), e é só ela que cresce. Na 2027.32,
                o scale estava no próprio destaque e multiplicava o deslocamento: em Planos, a peça passava 33 px da barra.
-               A cor arrastada fica a 94% (88% na 2027.33): só um pouco mais transparente que parada (pedido do usuário).
+               A cor arrastada fica a 97% (94% na 2027.34, 88% na 2027.33): quase igual à parada (pedido do usuário).
                2027.34: ao entrar numa opção nova, a peça dá um pulso curto (tick-a/tick-b, alternados para a animação
                recomeçar a cada opção), que reforça a paradinha. Sem vibração: o Safari do iPhone não a oferece a sites. */
             .tab-bar-indicator::before, .tab-bar-indicator::after { content: ''; position: absolute; inset: 0; border-radius: inherit; transition: transform 0.32s cubic-bezier(0.34, 1.32, 0.64, 1); }
@@ -3371,7 +3371,7 @@
             .tab-bar-indicator::after { box-shadow: inset 0 0 0 1px var(--glass-rim), inset 0 1px 1px var(--glass-rim), 0 6px 18px rgba(0, 0, 0, 0.16); opacity: 0; transition: transform 0.32s cubic-bezier(0.34, 1.32, 0.64, 1), opacity 0.2s; }
             .tab-bar.is-dragging .tab-bar-indicator { transition: none; }
             .tab-bar.is-dragging .tab-bar-indicator::before, .tab-bar.is-dragging .tab-bar-indicator::after { transform: scale(1.16, 1.18); }
-            .tab-bar.is-dragging .tab-bar-indicator::before { background-color: color-mix(in srgb, var(--primary-light-bg) 94%, transparent); }
+            .tab-bar.is-dragging .tab-bar-indicator::before { background-color: color-mix(in srgb, var(--primary-light-bg) 97%, transparent); }
             .tab-bar.is-dragging .tab-bar-indicator.tick-a::before, .tab-bar.is-dragging .tab-bar-indicator.tick-a::after { animation: tab-tick-a 0.18s ease-out; }
             .tab-bar.is-dragging .tab-bar-indicator.tick-b::before, .tab-bar.is-dragging .tab-bar-indicator.tick-b::after { animation: tab-tick-b 0.18s ease-out; }
             @keyframes tab-tick-a { 50% { transform: scale(1.18, 1.22); } }
@@ -4444,10 +4444,12 @@
         @keyframes bills-jump { 0% { opacity: 0; } 23% { opacity: 1; } 60% { opacity: 1; } 100% { opacity: 0; } }
         @media (prefers-reduced-motion: reduce) { .bills-row.is-jump::before { animation-duration: 0.01s; } }
         /* 2027.27: risco discreto entre domingo e segunda (semana ISO, de segunda a domingo), como um corte com
-           profundidade: metade escura e metade clara, 2px, com a mesma distância das bordas de cima e de baixo. */
-        .bills-week { --week-groove-shade: rgba(0, 0, 0, 0.13); --week-groove-light: rgba(255, 255, 255, 0.9); }
-        @media (prefers-color-scheme: dark) { body:not([data-color-mode="light"]) .bills-week { --week-groove-shade: rgba(0, 0, 0, 0.55); --week-groove-light: rgba(255, 255, 255, 0.09); } }
-        body[data-color-mode="dark"] .bills-week { --week-groove-shade: rgba(0, 0, 0, 0.55); --week-groove-light: rgba(255, 255, 255, 0.09); }
+           profundidade: metade escura e metade clara, 2px, com a mesma distância das bordas de cima e de baixo.
+           2027.35: um pouco mais curto (8px de cada ponta, antes 2px) e mais claro (sombra 0,10 no claro e 0,45 no escuro,
+           antes 0,13 e 0,55), a pedido do usuário. */
+        .bills-week { --week-groove-shade: rgba(0, 0, 0, 0.1); --week-groove-light: rgba(255, 255, 255, 0.9); }
+        @media (prefers-color-scheme: dark) { body:not([data-color-mode="light"]) .bills-week { --week-groove-shade: rgba(0, 0, 0, 0.45); --week-groove-light: rgba(255, 255, 255, 0.09); } }
+        body[data-color-mode="dark"] .bills-week { --week-groove-shade: rgba(0, 0, 0, 0.45); --week-groove-light: rgba(255, 255, 255, 0.09); }
         .bills-week li { position: relative; }
         /* 2027.27: contas de parcelamento. A área do nome ao valor é um botão transparente sobre a linha que abre
            Parcelamentos; o círculo de pago fica acima dele e continua só marcando. No computador, o nome ganha a cor
@@ -4462,7 +4464,7 @@
         /* 2027.30: 5% (antes 8%), mais claro que a faixa do banco (12%), para o brilho não se confundir com ela. */
         #credit-installments-list .history-item.is-jump::before { content: ""; position: absolute; inset: 2px 0; z-index: -1; border-radius: 10px; background-color: color-mix(in srgb, var(--primary) 5%, transparent); animation: bills-jump 1.1s ease-out forwards; pointer-events: none; }
         @media (prefers-reduced-motion: reduce) { #credit-installments-list .history-item.is-jump::before { animation-duration: 0.01s; } }
-        .bills-week li.is-week-start::before { content: ""; position: absolute; top: 2px; bottom: 2px; left: -1px; width: 2px; border-radius: 1px; background: linear-gradient(90deg, var(--week-groove-shade) 50%, var(--week-groove-light) 50%); pointer-events: none; }
+        .bills-week li.is-week-start::before { content: ""; position: absolute; top: 8px; bottom: 8px; left: -1px; width: 2px; border-radius: 1px; background: linear-gradient(90deg, var(--week-groove-shade) 50%, var(--week-groove-light) 50%); pointer-events: none; }
         /* Faixa Desfazer das contas pagas: o mesmo desenho da faixa de desfazer dos envelopes. */
         #bill-undo {
             --undo-side: max(12px, env(safe-area-inset-left), env(safe-area-inset-right));
@@ -5881,7 +5883,7 @@
                     <p>Use o app em uma única aba ou janela por vez, para não perder alterações.</p>
 
                     <div style="border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 4px; font-size: 0.85rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;">
-                        <span><strong>Versão:</strong> 2027.34</span>
+                        <span><strong>Versão:</strong> 2027.35</span>
                         <span>© 2026 Ricardo Soares. Todos os direitos reservados.</span>
                         <span>Uso pessoal gratuito. É proibido reproduzir, adaptar, redistribuir ou vender o código-fonte sem autorização.</span>
                     </div>
@@ -10637,7 +10639,7 @@
         var tabClickBlockedUntil = 0;
         var tabTapBlocked = false;
         var tabScroll = { target: null, y: 0, at: -1e9, speed: 0 };
-        var TAB_DETENT = 0.8; // 2027.34: 0,6 → 0,8, a paradinha mais perceptível (perto da opção, 20% da velocidade do dedo).
+        var TAB_DETENT = 0.7; // 2027.34: 0,6 → 0,8; 2027.35: 0,7, um pouco mais leve (perto da opção, 30% da velocidade do dedo).
         var TAB_FAST_SCROLL_SPEED = 0.6;
         var TAB_FAST_SCROLL_MS = 120;
         function tabDetent(offset, stops) {

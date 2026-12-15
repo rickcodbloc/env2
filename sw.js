@@ -1,6 +1,6 @@
-// v2027.34 (app 2027.34): no computador, clicar e segurar uma linha de Receitas, Despesas fixas, Parcelamentos ou Outros compromissos mostra o fundo leve, como no celular; a peça de vidro da barra fica menos transparente ao arrastar, com uma paradinha mais perceptível e um pulso curto ao passar por cada opção.
+// v2027.35 (app 2027.35): em Contas › Tudo, o risco entre as semanas do calendário mais curto e mais claro; na barra inferior, a peça de vidro quase opaca ao arrastar e a paradinha um pouco mais leve.
 // Versões anteriores do cache: Historico_Cache_Service_Worker.md (consulta; fora do cache do app).
-const CACHE_NAME = 'envelopes-cache-v2027-34';
+const CACHE_NAME = 'envelopes-cache-v2027-35';
 // A raiz do escopo é o endereço canônico, sem redirecionamento de index.html.
 const APP_SHELL_URL = new URL('./', self.registration.scope).href;
 const APP_SHELL_REQUEST = new Request(APP_SHELL_URL, { cache: 'reload', redirect: 'error' });
