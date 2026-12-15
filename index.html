@@ -2424,6 +2424,9 @@
             font-size: 0.85rem;
         }
         #envelope-undo:not([hidden]) { display: flex; }
+        /* 2027.40: celular, último envelope excluído atrás do aviso (a lista não tem como subir mais): o aviso espera o
+           efeito de saída (~0,4 s) e aparece em seguida. O prazo de Desfazer não muda; ver playLeavingEnvelopes. */
+        #envelope-undo.is-deferred { opacity: 0; pointer-events: none; }
         /* 2027.38: o aviso pode ser puxado para baixo com o dedo (enableUndoSwipe). */
         #envelope-undo, #bill-undo { touch-action: none; }
         .modal-overlay.active-modal ~ #envelope-undo { visibility: hidden; }
@@ -16566,6 +16569,43 @@
             }, 350);
         };
 
+        // 2027.40 · Celular: a área livre da lista fica entre o topo da área rolável e o que flutua embaixo (a barra
+        // inferior, quando visível, e o aviso de Desfazer, quando aberto). bringCardIntoFreeArea rola só o necessário
+        // para o cartão caber nela (nada, se já couber) e resolve quando a rolagem para (120 ms sem rolar; no máximo
+        // 900 ms). Antes, scrollIntoView('nearest') parava o cartão rente à borda de baixo, atrás da barra.
+        const getFreeListArea = (scroller) => {
+            const box = scroller.getBoundingClientRect();
+            let bottom = box.bottom;
+            const bar = document.getElementById('tab-bar');
+            if (bar && !document.getElementById('app-container').classList.contains('tab-bar-hidden') && getComputedStyle(bar).display !== 'none') {
+                bottom = Math.min(bottom, bar.getBoundingClientRect().top);
+            }
+            const undo = document.getElementById('envelope-undo');
+            if (undo && !undo.hidden) bottom = Math.min(bottom, undo.getBoundingClientRect().top);
+            return { top: box.top + 8, bottom: bottom - 12 };
+        };
+        const isCardInFreeArea = (card) => {
+            const scroller = getCurrentScroller();
+            if (!scroller) return true;
+            const area = getFreeListArea(scroller), r = card.getBoundingClientRect();
+            return r.top >= area.top && r.bottom <= area.bottom;
+        };
+        const bringCardIntoFreeArea = (card) => new Promise(resolve => {
+            const scroller = getCurrentScroller();
+            if (!scroller || !card.isConnected) { resolve(); return; }
+            const area = getFreeListArea(scroller), r = card.getBoundingClientRect();
+            let delta = r.bottom > area.bottom ? r.bottom - area.bottom : 0;
+            if (r.top - delta < area.top) delta = r.top - area.top;
+            if (Math.abs(delta) < 1) { resolve(); return; }
+            let idle = null;
+            const finish = () => { clearTimeout(idle); clearTimeout(cap); scroller.removeEventListener('scroll', onScroll); resolve(); };
+            const onScroll = () => { clearTimeout(idle); idle = setTimeout(finish, 120); };
+            const cap = setTimeout(finish, 900);
+            scroller.addEventListener('scroll', onScroll, { passive: true });
+            idle = setTimeout(finish, 160);
+            scroller.scrollBy({ top: delta, behavior: uiMotionPreference.matches ? 'auto' : 'smooth' });
+        });
+
         // v108: o envelope recém-criado aparece no lugar dele. A lista rola até o cartão quando ele
         // está fora da tela; o cartão passa do desfocado ao nítido enquanto o modal sai e um brilho na
         // cor do tema o atravessa uma vez. Só na criação. Com movimento reduzido, só a rolagem acontece.
@@ -16575,13 +16615,30 @@
             const card = Array.from(list.children).find(element => element.dataset.envelopeId === String(envelopeId));
             if (!card) return;
             const reduceMotion = uiMotionPreference.matches;
-            card.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
-            if (reduceMotion || typeof card.animate !== 'function') return;
+            const wide = document.getElementById('app-container').classList.contains('layout-wide');
+            if (wide) card.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+            if (reduceMotion || typeof card.animate !== 'function') {
+                if (!wide) bringCardIntoFreeArea(card);
+                return;
+            }
+            if (wide) { playNewEnvelopeReveal(card, 200); return; }
+            // 2027.40 · Celular: o cartão fica invisível enquanto a lista rola até ele, acima da barra; o efeito começa
+            // quando a rolagem para (no mínimo os 200 ms em que o modal sai). Um novo desenho da lista troca o cartão,
+            // e o novo já nasce visível; qualquer falha devolve a opacidade.
+            card.style.opacity = '0';
+            const startedAt = Date.now();
+            bringCardIntoFreeArea(card).then(() => setTimeout(() => {
+                try { if (card.isConnected) playNewEnvelopeReveal(card, 0); }
+                finally { card.style.opacity = ''; }
+            }, Math.max(0, 200 - (Date.now() - startedAt))));
+        };
+        // O desfocado que fica nítido e o brilho que atravessa uma vez (v108). delay: espera antes de começar.
+        const playNewEnvelopeReveal = (card, delay) => {
             // O primeiro quadro vale desde já (fill backwards): o cartão não pisca antes de surgir.
             playLocalFeedback(card, [
                 { opacity: 0, filter: 'blur(6px)', transform: 'scale(0.97)' },
                 { opacity: 1, filter: 'blur(0px)', transform: 'none' }
-            ], { duration: 380, delay: 200, easing: 'ease-out', fill: 'backwards' });
+            ], { duration: 380, delay, easing: 'ease-out', fill: 'backwards' });
             const shine = document.createElement('span');
             shine.className = 'envelope-shine';
             shine.setAttribute('aria-hidden', 'true');
@@ -16591,7 +16648,7 @@
                 const sweep = shine.firstChild.animate([
                     { transform: 'translateX(0)' },
                     { transform: 'translateX(330%)' }
-                ], { duration: 700, delay: 480, easing: 'ease-in-out' });
+                ], { duration: 700, delay: delay + 280, easing: 'ease-in-out' });
                 sweep.onfinish = () => shine.remove();
                 sweep.oncancel = () => shine.remove();
             } catch (ignored) { shine.remove(); }
@@ -16613,10 +16670,18 @@
                     .map(({ card, index }) => ({ ghost: card.cloneNode(true), index }));
             } catch (ignored) { return []; }
         };
+        // 2027.40 · Celular: se nenhuma cópia couber na área livre (acima do Desfazer e da barra), a lista rola até a
+        // primeira antes do efeito, que começa quando a rolagem para. Ao terminar, os cartões de baixo sobem deslizando
+        // (0,22 s, medindo antes e depois de retirar as cópias) em vez de pular. O Desfazer aparece na hora; só quando a
+        // lista não consegue subir o cartão acima dele (o último envelope, sem conteúdo embaixo) o aviso fica transparente
+        // durante o efeito (.is-deferred) e aparece ao terminar. O prazo de Desfazer não muda (o temporizador já corre).
+        // No computador, nada muda: o efeito começa depois dos 200 ms e a grade se reorganiza ao fim.
         const playLeavingEnvelopes = (leaving) => {
             try {
                 if (!leaving.length || !envelopes.length || currentView !== 'home') return;
                 const list = document.getElementById('envelope-list');
+                const wide = document.getElementById('app-container').classList.contains('layout-wide');
+                const ghosts = [];
                 leaving.forEach(({ ghost, index }) => {
                     ghost.removeAttribute('data-envelope-id');
                     ghost.querySelectorAll('[id], [onclick], .envelope-shine').forEach(element => {
@@ -16630,13 +16695,52 @@
                     ghost.classList.add('is-leaving');
                     list.insertBefore(ghost, list.children[index] || null);
                     if (typeof ghost.animate !== 'function') { ghost.remove(); return; }
-                    const exit = ghost.animate([
-                        { opacity: 1, filter: 'blur(0px)', transform: 'none' },
-                        { opacity: 0, filter: 'blur(6px)', transform: 'scale(0.97)' }
-                    ], { duration: 380, delay: 200, easing: 'ease-in', fill: 'forwards' });
-                    exit.onfinish = () => ghost.remove();
-                    exit.oncancel = () => ghost.remove();
+                    ghosts.push(ghost);
                 });
+                if (!ghosts.length) return;
+                const exitFrames = [
+                    { opacity: 1, filter: 'blur(0px)', transform: 'none' },
+                    { opacity: 0, filter: 'blur(6px)', transform: 'scale(0.97)' }
+                ];
+                if (wide) {
+                    ghosts.forEach(ghost => {
+                        const exit = ghost.animate(exitFrames, { duration: 380, delay: 200, easing: 'ease-in', fill: 'forwards' });
+                        exit.onfinish = () => ghost.remove();
+                        exit.oncancel = () => ghost.remove();
+                    });
+                    return;
+                }
+                const closeGap = () => {
+                    const rest = Array.from(list.children).filter(element => !element.classList.contains('is-leaving'));
+                    const before = rest.map(element => element.getBoundingClientRect().top);
+                    ghosts.forEach(ghost => ghost.remove());
+                    rest.forEach((element, i) => {
+                        if (!element.isConnected || typeof element.animate !== 'function') return;
+                        const dy = before[i] - element.getBoundingClientRect().top;
+                        if (Math.abs(dy) > 0.5) element.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 220, easing: 'ease-out' });
+                    });
+                };
+                const undoBar = document.getElementById('envelope-undo');
+                const showUndo = () => undoBar.classList.remove('is-deferred');
+                const startExit = () => {
+                    // Desfazer antes do efeito redesenha a lista e já levou as cópias: não há o que animar.
+                    if (!ghosts.some(ghost => ghost.isConnected)) return;
+                    if (!undoBar.hidden && !ghosts.some(isCardInFreeArea)) {
+                        undoBar.classList.add('is-deferred');
+                        setTimeout(showUndo, 700); // garantia: o aviso volta mesmo se o efeito for interrompido
+                    }
+                    let pending = ghosts.length;
+                    ghosts.forEach(ghost => {
+                        const exit = ghost.animate(exitFrames, { duration: 380, easing: 'ease-in', fill: 'forwards' });
+                        exit.onfinish = () => { if (--pending === 0) { showUndo(); closeGap(); } };
+                        exit.oncancel = () => { ghost.remove(); showUndo(); };
+                    });
+                };
+                const startedAt = Date.now();
+                const target = ghosts.some(isCardInFreeArea) ? null : ghosts[0];
+                (target ? bringCardIntoFreeArea(target) : Promise.resolve())
+                    .then(() => setTimeout(startExit, Math.max(0, 200 - (Date.now() - startedAt))))
+                    .catch(() => ghosts.forEach(ghost => ghost.remove()));
             } catch (ignored) {
                 document.querySelectorAll('#envelope-list > .is-leaving').forEach(ghost => ghost.remove());
             }
