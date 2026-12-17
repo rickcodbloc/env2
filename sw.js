@@ -1,6 +1,6 @@
-// v2027.40 (app 2027.40): Avisos no menu, só quando há pendência; lembrete de backup a cada 15 dias; linha do backup alinhada no menu; no computador, a linha do resumo à esquerda e Gastos avulsos como último cartão da grade dos envelopes; ícones maiores em Como você pagou; a barra inferior some no mesmo tempo em que volta, descendo de forma visível; o envelope excluído desfoca e some, como o novo aparece, e no celular a lista rola até o envelope criado ou excluído para mostrar o efeito; no computador, a barra do envelope excedido fica com as pontas arredondadas.
+// v2027.41 (app 2027.41): aviso curto de backup concluído ("Backup salvo" ao compartilhar, "Backup baixado" no download; nada ao cancelar), com X e gesto de puxar, e o menu fecha depois do backup; listas de Contas com estilos comuns em classes e o nome em Outros compromissos do tamanho das outras; no Histórico, a forma de pagamento ao lado da data; em Contas, "Vencida" e "em dia"; vencimento nos resultados de Contas da Busca; blocos do Mês com 18 px; seta de voltar mais fina; linha de baixo dos gastos um pouco maior.
 // Versões anteriores do cache: Historico_Cache_Service_Worker.md (consulta; fora do cache do app).
-const CACHE_NAME = 'envelopes-cache-v2027-40';
+const CACHE_NAME = 'envelopes-cache-v2027-41';
 // A raiz do escopo é o endereço canônico, sem redirecionamento de index.html.
 const APP_SHELL_URL = new URL('./', self.registration.scope).href;
 const APP_SHELL_REQUEST = new Request(APP_SHELL_URL, { cache: 'reload', redirect: 'error' });
