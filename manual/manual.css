@@ -150,14 +150,18 @@ h3:focus { outline: none; }
 .illustrated { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); gap: 1.8rem; align-items: start; }
 .task-copy { min-width: 0; }
 figure { min-width: 0; }
-.capture { display: block; border: 1px solid var(--line); border-radius: .8rem; padding: .3rem; overflow: hidden; cursor: zoom-in; background: var(--surface-muted); max-width: 21rem; }
+/* 2027.42: sem o bloco em volta (borda, fundo e respiro); a própria imagem tem um contorno fino e uma sombra leve.
+   A caixa acompanha a imagem: nas altas, limitadas pela altura, o contorno não sobra dos lados. */
+.capture { display: block; width: fit-content; border-radius: .8rem; cursor: zoom-in; max-width: 21rem; }
 .capture img {
-    width: 100%;
+    width: auto;
+    max-width: 100%;
     height: auto;
     max-height: 42rem;
     max-height: min(42rem, 85dvh);
     object-fit: contain;
-    border-radius: .5rem;
+    border-radius: .8rem;
+    box-shadow: 0 0 0 1px var(--line), 0 6px 20px rgba(0, 0, 0, 0.07);
 }
 .figure-wide { margin-top: 1rem; }
 .figure-wide .capture { max-width: 100%; }

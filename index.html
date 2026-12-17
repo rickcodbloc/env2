@@ -724,7 +724,7 @@
             width: 100%;
             padding: 13px 14px;
             border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
-            border-radius: 14px;
+            border-radius: 18px; /* 2027.42: era 14 px; mesmo valor dos outros cartões. */
             background-color: var(--card-bg);
             color: var(--text-main);
             text-align: left;
@@ -3764,17 +3764,17 @@
         @media (hover: hover) and (pointer: fine) { .envelope-action-icon:hover { background-color: var(--fill-medium); } }
 
         .history-tools { display: flex; align-items: center; gap: 8px; margin: 20px 0 4px; }
-        .history-scope { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 12px; background-color: var(--fill-soft); }
+        .history-scope { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 999px; background-color: var(--fill-soft); }
         .history-scope[hidden] { display: none; }
-        .history-scope > button { min-height: 36px; border: 0; border-radius: 9px; background: none; color: var(--text-muted); font: inherit; font-size: 0.88rem; font-weight: 500; cursor: pointer; }
+        .history-scope > button { min-height: 36px; border: 0; border-radius: 999px; background: none; color: var(--text-muted); font: inherit; font-size: 0.88rem; font-weight: 500; cursor: pointer; }
         .history-scope > button[aria-pressed="true"] { background-color: var(--card-bg); color: var(--text-main); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
         .history-tools-title { flex: 1; font-size: 0.95rem; font-weight: 600; color: var(--text-main); }
         .history-scope:not([hidden]) + .history-tools-title { display: none; }
-        /* 2027.7: a lupa tem o tamanho e os cantos dos botões da folha do envelope (calendário, lápis, lixeira).
+        /* 2027.7: a lupa tem o tamanho dos botões da folha do envelope (calendário, lápis, lixeira); desde a 2027.42, é redonda, ao lado do seletor de período em cápsula.
            Aberta, troca o cinza por um único fundo no tom do tema: a camada ::before da v110 (cantos de 8px), que
            sobrava por cima e formava um anel claro com cantos para fora do botão, deixa de ser desenhada. */
-        .history-tool-btn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 14px; background-color: var(--fill-soft); color: var(--text-main); cursor: pointer; }
-        .history-tool-btn[aria-expanded="true"] { border-radius: 14px; background-color: var(--primary-light-bg); color: var(--primary); }
+        .history-tool-btn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background-color: var(--fill-soft); color: var(--text-main); cursor: pointer; }
+        .history-tool-btn[aria-expanded="true"] { border-radius: 50%; background-color: var(--primary-light-bg); color: var(--primary); }
         .history-tool-btn[aria-expanded="true"]::before { content: none; }
         #history-period-container, #standalone-history-period-container { margin: 8px 0 0 !important; }
         #history-period-container:not([style*="none"]) { display: flex !important; align-items: center; gap: 8px; }
@@ -3891,12 +3891,12 @@
         #modal-expense .modal-buttons .btn-confirm { min-height: 52px; border-radius: 16px; font-size: 1.02rem; }
 
         /* ---------- Seletores (Resumo | Gráficos, Geral | Envelopes, Histórico | Projeção, Planos) ---------- */
-        /* Segmentado: trilho cinza e a opção escolhida num cartão branco que desliza (mesmo arraste da v70). */
-        .view-selector { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-inline: auto; width: min(100%, 22rem); padding: 3px; border-radius: 12px; background-color: var(--fill-soft); }
-        .view-selector > button { appearance: none; min-width: 0; border: 0; background: transparent; line-height: 1.25; overflow-wrap: anywhere; cursor: pointer; position: relative; z-index: 1; min-height: 36px; padding: 6px 8px; border-radius: 9px; color: var(--text-muted); font-size: 0.88rem; font-weight: 600; }
+        /* Segmentado: trilho cinza e a opção escolhida num cartão branco que desliza (mesmo arraste da v70). 2027.42: em cápsula, como a barra inferior e os botões de Contas. */
+        .view-selector { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-inline: auto; width: min(100%, 22rem); padding: 3px; border-radius: 999px; background-color: var(--fill-soft); }
+        .view-selector > button { appearance: none; min-width: 0; border: 0; background: transparent; line-height: 1.25; overflow-wrap: anywhere; cursor: pointer; position: relative; z-index: 1; min-height: 36px; padding: 6px 8px; border-radius: 999px; color: var(--text-muted); font-size: 0.88rem; font-weight: 600; }
         .view-selector > button:is([aria-selected="true"], [aria-pressed="true"]) { color: var(--text-main); }
         .view-selector-indicator { position: absolute; justify-items: center; pointer-events: none; transform: translateX(var(--view-selector-preview, var(--view-selector-offset, 0%))); z-index: 0; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); display: block; }
-        .view-selector-indicator::before { content: ""; display: block; width: 100%; height: 100%; border: 0; border-radius: 9px; background-color: var(--card-bg); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+        .view-selector-indicator::before { content: ""; display: block; width: 100%; height: 100%; border: 0; border-radius: 999px; background-color: var(--card-bg); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
         .month-view-selector { margin: 0 auto 14px; }
 
         /* ---------- Mês ---------- */
@@ -6027,7 +6027,7 @@
                     <p>Use o app em uma única aba ou janela por vez, para não perder alterações.</p>
 
                     <div style="border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 4px; font-size: 0.85rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;">
-                        <span><strong>Versão:</strong> 2027.41</span>
+                        <span><strong>Versão:</strong> 2027.42</span>
                         <span>© 2026 Ricardo Soares. Todos os direitos reservados.</span>
                         <span>Uso pessoal gratuito. É proibido reproduzir, adaptar, redistribuir ou vender o código-fonte sem autorização.</span>
                     </div>

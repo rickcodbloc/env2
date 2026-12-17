@@ -1,6 +1,6 @@
-// v2027.41 (app 2027.41): aviso curto de backup concluído ("Backup salvo" ao compartilhar, "Backup baixado" no download; nada ao cancelar), com X e gesto de puxar, e o menu fecha depois do backup; listas de Contas com estilos comuns em classes e o nome em Outros compromissos do tamanho das outras; no Histórico, a forma de pagamento ao lado da data; em Contas, "Vencida" e "em dia"; vencimento nos resultados de Contas da Busca; blocos do Mês com 18 px; seta de voltar mais fina; linha de baixo dos gastos um pouco maior.
+// v2027.42 (app 2027.42): seletores em cápsula (Mês, Gráficos, Histórico e projeção, Planos e o período do envelope e de Gastos avulsos), lupa redonda e cartões de Planos com cantos de 18 px; só aparência (CSS); no manual, as imagens sem o bloco em volta, com contorno fino.
 // Versões anteriores do cache: Historico_Cache_Service_Worker.md (consulta; fora do cache do app).
-const CACHE_NAME = 'envelopes-cache-v2027-41';
+const CACHE_NAME = 'envelopes-cache-v2027-42';
 // A raiz do escopo é o endereço canônico, sem redirecionamento de index.html.
 const APP_SHELL_URL = new URL('./', self.registration.scope).href;
 const APP_SHELL_REQUEST = new Request(APP_SHELL_URL, { cache: 'reload', redirect: 'error' });
