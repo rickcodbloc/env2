@@ -1143,9 +1143,10 @@
         }
 
         .history-search-panel { margin-bottom: 12px; flex-shrink: 0; }
-        .history-search-field { display: flex; align-items: center; border: 1px solid var(--input-border); border-radius: 8px; background: var(--card-bg); }
-        .history-search-field:focus-within { border-color: var(--primary); }
-        .history-search-input { flex: 1; min-width: 0; min-height: 44px; width: 100%; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--text-main); font: inherit; font-size: 16px; outline: none; }
+        /* 2027.43: no padrão da Busca (.search-field): fundo suave, sem borda, cantos de 13 px e anel de 2 px no foco. */
+        .history-search-field { display: flex; align-items: center; min-height: 46px; border-radius: 13px; background-color: var(--fill-soft); }
+        .history-search-field:focus-within { box-shadow: inset 0 0 0 2px var(--primary); }
+        .history-search-input { flex: 1; min-width: 0; min-height: 44px; width: 100%; padding: 10px 12px; border: 0; border-radius: 13px; background: transparent; color: var(--text-main); font: inherit; font-size: 16px; outline: none; }
         .history-search-status { margin: 5px 0 0; color: var(--text-muted); font-size: 0.8rem; }
         .history-search-clear[hidden] { display: none; }
 
@@ -1225,7 +1226,7 @@
 
         /* Fixas: frequência e referência usam um único bloco recolhível. */
         .fixed-recurrence-options { margin-top: 2px; }
-        .fixed-recurrence-options > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; list-style: none; cursor: pointer; font-size: 0.85rem; color: var(--primary); }
+        .fixed-recurrence-options > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; list-style: none; cursor: pointer; font-size: 0.9rem; color: var(--primary); }
         .fixed-recurrence-options > summary > span:first-child { flex: 1; }
         #fixed-recurrence-label { color: var(--text-muted); font-weight: 500; }
         .fixed-recurrence-fields { padding-top: 8px; }
@@ -2747,10 +2748,16 @@
         }
         /* v109: confirma o gasto avulso gravado junto com a conclusão. */
         .plan-seal-note {
-            margin-top: -4px;
             color: color-mix(in srgb, var(--success) 70%, var(--text-muted));
             font-size: 0.75rem;
         }
+        /* 2027.43: "Concluído" e a nota ficam juntos (2 px entre eles, como antes com a margem de -4 px).
+           Cartão baixo (plano só com o nome): o selo entra em linha, com o círculo de 36 px ao lado do texto,
+           para não sair do cartão. showPlanCompletedSeal mede e escolhe. */
+        .plan-seal-text { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+        .plan-card > .plan-seal.is-compact { flex-direction: row; gap: 10px; }
+        .plan-seal.is-compact .plan-seal-circle, .plan-seal.is-compact .plan-seal-circle svg { width: 36px; height: 36px; }
+        .plan-seal.is-compact .plan-seal-text { align-items: flex-start; }
 
         /* =====================================================================
            INTERFACE 2027.2 — camada visual (parte da 2027.1, refinada pelo conceito aprovado).
@@ -4672,6 +4679,41 @@
         .module-list .bill-list-status.is-done { color: var(--text-muted); }
         .module-list .bill-list-note { margin: 12px 8px 0; font-size: 0.82rem; line-height: 1.4; color: var(--text-muted); }
         .module-list .bill-list-empty { text-align: center; color: var(--text-muted); padding: 24px; }
+        /* =====================================================================
+           INTERFACE 2027.43 — refinos de toque e padronização. Só aparência; nenhum dado ou cálculo.
+           ===================================================================== */
+        /* Seletores: a mesma seta em todos os navegadores (antes, a seta e o fundo de cada sistema).
+           A lista que abre continua a do sistema. !important vence o fundo e o respiro escritos no próprio elemento
+           (seletores de período do envelope e de Gastos avulsos). Cinza #8E8E93 lê bem no claro e no escuro. */
+        select {
+            -webkit-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+            background-repeat: no-repeat !important;
+            background-position: right 12px center !important;
+            background-size: 16px 16px !important;
+            padding-right: 36px !important;
+        }
+        .projection-fixed-filter select, .projection-reimbursement-editor select { background-position: right 8px center !important; padding-right: 28px !important; }
+        /* Seletor de período do envelope e de Gastos avulsos: cinza e sem borda, como a busca logo abaixo, a lixeira ao lado e a lupa acima. */
+        #history-period-select, #standalone-history-period { border-color: transparent !important; background-color: var(--fill-soft) !important; border-radius: 13px !important; }
+
+        /* Botões "+ Informar parcelamento", "+ Definir início", "+ Definir primeira parcela", "+ Adicionar observação":
+           área de toque de 44 px; o texto fica onde estava (margem de -4 px) e passa de 0,85 para 0,9rem.
+           align-self: nos formulários em coluna, a área fica só do tamanho do texto, não da linha inteira. */
+        .toggle-desc { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; margin-top: -4px; font-size: 0.9rem; }
+        .toggle-desc[hidden] { display: none; }
+
+        /* Lista de bancos do Parcelamento: 44 px por opção, como as outras listas de toque. */
+        .bank-suggestion { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-bottom: 1px solid var(--border-color); color: var(--text-main); font-size: 0.95rem; cursor: pointer; }
+        .bank-suggestion:last-child { border-bottom: 0; }
+        .bank-suggestion:active { background-color: var(--primary-light-bg); }
+        @media (hover: hover) and (pointer: fine) { .bank-suggestion:hover { background-color: var(--primary-light-bg); } }
+
+        /* Fixas e Receitas › Programação: Reajuste e Encerramento separados por uma linha fina. */
+        .schedule-group-title { margin: 0 0 8px; color: var(--text-muted); font-size: 0.78rem; font-weight: 600; }
+        .fixed-schedule-adjustment + .schedule-group-title { padding-top: 14px; border-top: 1px solid var(--border-color); }
+        .schedule-group-hint { display: block; margin-top: 4px; font-size: 0.74rem; color: var(--text-muted); }
     </style>
 </head>
 <body data-theme="purple">
@@ -5286,6 +5328,8 @@
                 <details id="fixed-schedule-options" class="report-details fixed-recurrence-options">
                     <summary><span>Programação</span><span id="fixed-schedule-label" class="history-date" hidden></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="report-chevron" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary>
                     <div class="fixed-recurrence-fields">
+                        <!-- 2027.43: dois grupos independentes; o encerramento não depende do novo valor. -->
+                        <p class="schedule-group-title">Reajuste</p>
                         <div class="fixed-schedule-adjustment">
                             <div class="form-group">
                                 <label for="fixed-item-next-amount">Novo valor (R$)</label>
@@ -5296,9 +5340,11 @@
                                 <input type="text" id="fixed-item-next-month" inputmode="numeric" maxlength="7" placeholder="MM/AAAA" oninput="limitMonthYearInput(this)" autocomplete="off">
                             </div>
                         </div>
+                        <p class="schedule-group-title">Encerramento</p>
                         <div class="form-group">
                             <label for="fixed-item-last-month">Última cobrança</label>
-                            <input type="text" id="fixed-item-last-month" inputmode="numeric" maxlength="7" placeholder="MM/AAAA" oninput="limitMonthYearInput(this)" autocomplete="off">
+                            <input type="text" id="fixed-item-last-month" inputmode="numeric" maxlength="7" placeholder="MM/AAAA" oninput="limitMonthYearInput(this)" autocomplete="off" aria-describedby="fixed-last-month-hint">
+                            <span id="fixed-last-month-hint" class="schedule-group-hint">Último mês em que a despesa é cobrada. Opcional.</span>
                         </div>
                     </div>
                 </details>
@@ -5360,6 +5406,8 @@
                 <details id="income-schedule-options" class="report-details fixed-recurrence-options">
                     <summary><span>Programação</span><span id="income-schedule-label" class="history-date" hidden></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="report-chevron" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary>
                     <div class="fixed-recurrence-fields">
+                        <!-- 2027.43: dois grupos independentes; o encerramento não depende do novo valor. -->
+                        <p class="schedule-group-title">Reajuste</p>
                         <div class="fixed-schedule-adjustment">
                             <div class="form-group">
                                 <label for="income-item-next-amount">Novo valor (R$)</label>
@@ -5370,9 +5418,11 @@
                                 <input type="text" id="income-item-next-month" inputmode="numeric" maxlength="7" placeholder="MM/AAAA" oninput="limitMonthYearInput(this)" autocomplete="off">
                             </div>
                         </div>
+                        <p class="schedule-group-title">Encerramento</p>
                         <div class="form-group">
                             <label for="income-item-last-month">Último recebimento</label>
-                            <input type="text" id="income-item-last-month" inputmode="numeric" maxlength="7" placeholder="MM/AAAA" oninput="limitMonthYearInput(this)" autocomplete="off">
+                            <input type="text" id="income-item-last-month" inputmode="numeric" maxlength="7" placeholder="MM/AAAA" oninput="limitMonthYearInput(this)" autocomplete="off" aria-describedby="income-last-month-hint">
+                            <span id="income-last-month-hint" class="schedule-group-hint">Último mês em que a receita entra. Opcional.</span>
                         </div>
                     </div>
                 </details>
@@ -5541,7 +5591,7 @@
                 <div class="form-group" style="position: relative;">
                     <label for="credit-item-card-input">Banco / Cartão</label>
                     <input type="text" id="credit-item-card-input" placeholder="Ex: Nubank" maxlength="25" autocomplete="off">
-                    <div id="custom-bank-dropdown" style="display: none; position: absolute; top: 100%; left: 0; right: 0; background: var(--card-bg); border: 1px solid var(--input-border); border-radius: 8px; max-height: 160px; overflow-y: auto; z-index: 100; box-shadow: var(--card-shadow); margin-top: 4px;"></div>
+                    <div id="custom-bank-dropdown" style="display: none; position: absolute; top: 100%; left: 0; right: 0; background: var(--card-bg); border: 1px solid var(--input-border); border-radius: 12px; max-height: 160px; overflow-y: auto; z-index: 100; box-shadow: var(--card-shadow); margin-top: 4px;"></div>
                 </div>
                 <!-- Primeiro vencimento: acionador de abertura única; campo e estilos originais preservados. -->
                 <button type="button" class="toggle-desc" id="credit-first-month-toggle" aria-expanded="false" aria-controls="credit-first-month-container" onclick="setFirstDueMonthFieldVisible('credit', true, true)" style="background:none; border:0; padding:0; text-align:left;">+ Definir primeira parcela</button>
@@ -5636,7 +5686,7 @@
                 </div>
             </div>
             <!-- Primeiro vencimento: acionador de abertura única; campo e estilos originais preservados. -->
-            <button type="button" class="toggle-desc" id="other-first-month-toggle" aria-expanded="false" aria-controls="other-first-month-container" onclick="setFirstDueMonthFieldVisible('other', true, true)" style="background:none; border:0; padding:0; text-align:left; margin-top:16px;">+ Definir início</button>
+            <button type="button" class="toggle-desc" id="other-first-month-toggle" aria-expanded="false" aria-controls="other-first-month-container" onclick="setFirstDueMonthFieldVisible('other', true, true)" style="background:none; border:0; padding:0; text-align:left;">+ Definir início</button>
             <div class="form-group" id="other-first-month-container" style="display:none; margin-top:12px;">
                 <label for="other-item-first-month">Início previsto (opcional)</label>
                 <input type="text" id="other-item-first-month" inputmode="numeric" maxlength="7" placeholder="MM/AAAA" oninput="limitMonthYearInput(this)" autocomplete="off">
@@ -6027,7 +6077,7 @@
                     <p>Use o app em uma única aba ou janela por vez, para não perder alterações.</p>
 
                     <div style="border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 4px; font-size: 0.85rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;">
-                        <span><strong>Versão:</strong> 2027.42</span>
+                        <span><strong>Versão:</strong> 2027.43</span>
                         <span>© 2026 Ricardo Soares. Todos os direitos reservados.</span>
                         <span>Uso pessoal gratuito. É proibido reproduzir, adaptar, redistribuir ou vender o código-fonte sem autorização.</span>
                     </div>
@@ -9202,10 +9252,8 @@
                     cardDropdown.innerHTML = '';
                     matches.forEach(bank => {
                         const item = document.createElement('div');
-                        item.style.cssText = 'padding: 10px 12px; font-size: 0.9rem; color: var(--text-main); cursor: pointer; transition: background 0.15s; border-bottom: 1px solid var(--border-color);';
+                        item.className = 'bank-suggestion'; // 2027.43: 44 px de toque e 0,95rem (estilo em .bank-suggestion)
                         item.textContent = bank;
-                        item.onmouseover = () => item.style.background = 'var(--primary-light-bg)';
-                        item.onmouseout = () => item.style.background = 'transparent';
                         item.onclick = () => {
                             cardInput.value = bank;
                             cardDropdown.style.display = 'none';
@@ -10479,9 +10527,12 @@
             seal.className = 'plan-seal';
             seal.setAttribute('aria-hidden', 'true');
             // 2027.27: anel e visto em traço, desenhados na animação.
-            seal.innerHTML = '<span class="plan-seal-circle"><svg width="52" height="52" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle class="plan-seal-ring" cx="26" cy="26" r="22"/><path class="plan-seal-check" d="M17 27l6 6 12-13"/></svg></span><span class="plan-seal-label">Concluído</span>'
-                + (purchaseRegistered ? '<span class="plan-seal-note">Registrado em Gastos avulsos</span>' : '');
+            seal.innerHTML = '<span class="plan-seal-circle"><svg width="52" height="52" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle class="plan-seal-ring" cx="26" cy="26" r="22"/><path class="plan-seal-check" d="M17 27l6 6 12-13"/></svg></span><span class="plan-seal-text"><span class="plan-seal-label">Concluído</span>'
+                + (purchaseRegistered ? '<span class="plan-seal-note">Registrado em Gastos avulsos</span>' : '') + '</span>';
             card.appendChild(seal);
+            // 2027.43: o selo empilhado (círculo de 52 px, 6 px e o texto) precisa de 4 px de folga em cima e embaixo.
+            // Sem essa altura (plano só com o nome, ou só com o guardado e a nota), usa o selo em linha.
+            if (58 + seal.querySelector('.plan-seal-text').offsetHeight + 8 > card.clientHeight) seal.classList.add('is-compact');
             const remove = () => seal.remove();
             if (uiMotionPreference.matches || typeof seal.animate !== 'function') { setTimeout(remove, 1800); return; }
             // 2027.27: pequena sequência antes do selo. A barra do cartão anda do zero até o progresso real do
@@ -13183,7 +13234,7 @@
             if (!trigger || !container) return;
             // 2027.30: o mês atual aparece em cinza no campo vazio, porque em branco vale o mês atual.
             document.getElementById(`${section}-item-first-month`).placeholder = displayFirstDueMonth(getMonthKey());
-            trigger.style.display = visible ? 'none' : 'inline-block';
+            trigger.style.display = visible ? 'none' : '';
             trigger.setAttribute('aria-expanded', String(visible));
             container.style.display = visible ? 'block' : 'none';
             if (visible && focusField) document.getElementById(`${section}-item-first-month`).focus();
@@ -13810,7 +13861,7 @@
             const fields = document.getElementById('other-installment-fields');
             // Abertura única, como os demais campos opcionais; ambos vazios salvam como 1/1.
             trigger.hidden = visible;
-            trigger.style.display = visible ? 'none' : 'inline-block';
+            trigger.style.display = visible ? 'none' : '';
             trigger.setAttribute('aria-expanded', String(visible));
             fields.hidden = !visible;
             fields.style.display = visible ? 'flex' : 'none';

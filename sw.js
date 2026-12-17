@@ -1,6 +1,6 @@
-// v2027.42 (app 2027.42): seletores em cápsula (Mês, Gráficos, Histórico e projeção, Planos e o período do envelope e de Gastos avulsos), lupa redonda e cartões de Planos com cantos de 18 px; só aparência (CSS); no manual, as imagens sem o bloco em volta, com contorno fino.
+// v2027.43 (app 2027.43): selo de plano concluído em linha nos cartões baixos (plano só com o nome); seta própria nos seletores; busca do envelope e de Gastos avulsos no padrão da Busca, com o seletor de período no mesmo cinza; botões "+ …" com 44 px de toque; lista de bancos com 44 px; Programação em Reajuste e Encerramento; só aparência.
 // Versões anteriores do cache: Historico_Cache_Service_Worker.md (consulta; fora do cache do app).
-const CACHE_NAME = 'envelopes-cache-v2027-42';
+const CACHE_NAME = 'envelopes-cache-v2027-43';
 // A raiz do escopo é o endereço canônico, sem redirecionamento de index.html.
 const APP_SHELL_URL = new URL('./', self.registration.scope).href;
 const APP_SHELL_REQUEST = new Request(APP_SHELL_URL, { cache: 'reload', redirect: 'error' });
