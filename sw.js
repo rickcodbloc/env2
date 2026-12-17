@@ -1,6 +1,6 @@
-// v2027.43 (app 2027.43): selo de plano concluído em linha nos cartões baixos (plano só com o nome); seta própria nos seletores; busca do envelope e de Gastos avulsos no padrão da Busca, com o seletor de período no mesmo cinza; botões "+ …" com 44 px de toque; lista de bancos com 44 px; Programação em Reajuste e Encerramento; só aparência.
+// v2027.44 (app 2027.44): em Outros compromissos, vencimento em branco vale até o fim do mês (grava 31); manual com o guia de envelope, compromisso ou plano e as Novidades recentes à vista; seletores de período sem estilo escrito no HTML; nota curta no fim de Contas › Tudo; linha de 1,5 px nos campos em uso; quadro de reembolso quase cinza; dados e backup sem mudança (v15).
 // Versões anteriores do cache: Historico_Cache_Service_Worker.md (consulta; fora do cache do app).
-const CACHE_NAME = 'envelopes-cache-v2027-43';
+const CACHE_NAME = 'envelopes-cache-v2027-44';
 // A raiz do escopo é o endereço canônico, sem redirecionamento de index.html.
 const APP_SHELL_URL = new URL('./', self.registration.scope).href;
 const APP_SHELL_REQUEST = new Request(APP_SHELL_URL, { cache: 'reload', redirect: 'error' });

@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="pt-BR" data-manual-page>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#F0F1F5">
+    <meta name="description" content="Como usar o Meus Envelopes. Abra um assunto e encontre orientações para registrar gastos, consultar o mês e cuidar dos seus dados.">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Como usar · Meus Envelopes</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Envelopes">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+    <link rel="icon" href="../apple-touch-icon.png">
+    <style>
+        .manual-embedded .site-header { display: none; }
+    </style>
+    <script>
+        if (window.frameElement?.id === 'app-manual-frame') {
+            document.documentElement.classList.add('manual-embedded');
+        } else if (window === window.top &&
+            typeof window.HTMLDialogElement?.prototype.showModal === 'function' &&
+            (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches)) {
+            // Recupera a tela principal quando uma instalação antiga retoma o manual.
+            location.replace(location.protocol === 'file:' ? '../index.html' : '../');
+        }
+    </script>
+    <script>
+        // Tema e aparência do app (v100): lê as mesmas preferências gravadas pelo aplicativo neste
+        // endereço antes de desenhar a página. manual.js repete a leitura se elas mudarem em outra aba.
+        window.applyManualAppearance = () => {
+            const root = document.documentElement;
+            let theme = null;
+            let mode = null;
+            try {
+                theme = localStorage.getItem('myAppTheme');
+                mode = localStorage.getItem('myColorMode');
+            } catch (error) { /* Sem acesso ao armazenamento: tema Roxo e aparência automática. */ }
+            root.dataset.theme = ['purple', 'blue', 'pink', 'neutral'].includes(theme) ? theme : 'purple';
+            root.dataset.mode = ['light', 'dark'].includes(mode) ? mode : 'auto';
+            const dark = root.dataset.mode === 'dark'
+                || (root.dataset.mode === 'auto' && window.matchMedia?.('(prefers-color-scheme: dark)').matches);
+            document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#000000' : '#F0F1F5');
+        };
+        window.applyManualAppearance();
+    </script>
+    <link rel="stylesheet" href="./manual.css">
+    <script defer src="./manual.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+    <header class="site-header">
+        <div class="shell header-row">
+            <div class="brand"><img src="../apple-touch-icon.png" width="30" height="30" alt=""><span>Meus Envelopes</span></div>
+            <a class="back-link" href="../"><span aria-hidden="true">←</span> Voltar ao app</a>
+        </div>
+    </header>
+
+    <main class="shell" id="conteudo">
+        <div class="page-heading">
+            <div>
+                <h1>Como usar</h1>
+                <p>Abra um assunto para ver como fazer.</p>
+            </div>
+            <button class="icon-button" id="search-toggle" type="button" aria-label="Buscar no manual" title="Buscar no manual" aria-expanded="false" aria-controls="search-panel" hidden><span class="search-icon" aria-hidden="true"></span></button>
+        </div>
+
+        <form id="search-panel" role="search" hidden>
+            <label class="sr-only" for="search-query">Buscar no manual</label>
+            <div class="search-field">
+                <input id="search-query" type="search" placeholder="Digite o que procura" autocomplete="off" maxlength="120" aria-controls="search-results" enterkeyhint="search">
+                <button class="icon-button clear-search" id="clear-search" type="button" aria-label="Limpar busca" title="Limpar busca" hidden><span class="close-icon" aria-hidden="true"></span></button>
+            </div>
+            <p id="search-status" role="status" aria-live="polite" aria-atomic="true"></p>
+            <ul id="search-results" class="search-results" hidden></ul>
+        </form>
+
+        <!-- Uma única camada de expansão. Cada orientação também é um destino da busca. -->
+        <div class="topics" id="topics">
+            <details name="manual-topics" class="topic" id="primeiros-passos">
+                <summary><h2 class="topic-copy"><span class="topic-title">Primeiros passos</span><span class="topic-description">Escolha onde registrar e conheça a tela inicial.</span></h2><span class="chevron" aria-hidden="true"></span></summary>
+                <div class="topic-body">
+                    <section class="task" id="envelope-ou-avulso" data-entry data-keywords="começar inicio primeiro onde lançar registrar módulo categoria mercado internet financiamento taxa salário receita dúvida envelope compromisso plano verba festas reembolso devolver prazo">
+                        <h3>Escolher onde registrar</h3>
+                        <p data-answer>Escolha o módulo pelo que quer acompanhar.</p>
+                        <dl class="choices">
+                            <div><dt>Envelopes</dt><dd>Gastos com um orçamento definido, como Mercado ou Lazer.</dd></div>
+                            <div><dt>Gastos avulsos</dt><dd>Despesas que você quer registrar sem usar um envelope.</dd></div>
+                            <div><dt>Receitas</dt><dd>Salário e outras entradas previstas, para ver quanto sobra no mês.</dd></div>
+                            <div><dt>Despesas fixas</dt><dd>Contas recorrentes, como internet, aluguel e assinaturas.</dd></div>
+                            <div><dt>Parcelamentos</dt><dd>Compras parceladas no cartão, organizadas por banco ou cartão.</dd></div>
+                            <div><dt>Outros compromissos</dt><dd>Financiamentos, empréstimos, consórcios e pagamentos únicos.</dd></div>
+                            <div><dt>Planos</dt><dd>Compras e objetivos futuros, com o valor que você já guardou. Não entram nos cálculos do mês.</dd></div>
+                        </dl>
+                        <p><strong>Na dúvida entre envelope, compromisso e plano:</strong> um valor que você vai gastar aos poucos, com um limite, como a verba das festas, vai num <strong>envelope</strong>. Um pagamento com prazo, como devolver um valor a alguém até o fim do mês, vai em <strong>Outros compromissos</strong>. Algo que você ainda vai juntar dinheiro para comprar vai em <strong>Planos</strong>.</p>
+                        <p class="tip">A barra inferior leva a <strong>Início</strong>, <strong>Mês</strong>, <strong>Contas</strong> e <strong>Planos</strong>, além de <strong>Buscar</strong>, que abre a busca em qualquer tela. O botão de menu, no topo da tela inicial, também abre <strong>Buscar</strong>, as áreas, os <strong>Avisos</strong> (quando há algo pendente), os <strong>Ajustes</strong>, as <strong>Informações do app</strong> e a data do último backup. Ao fechar Ajustes, Informações ou o backup abertos pelo menu, o menu continua aberto. No computador, o menu fica à esquerda. No celular e no tablet, também dá para deslizar o dedo pela barra inferior e soltar na área desejada.</p>
+                    </section>
+                    <section class="task" id="usar-no-computador" data-entry data-keywords="computador notebook desktop mac windows navegador celular tela colunas">
+                        <h3>Usar no celular ou computador</h3>
+                        <p data-answer>As telas acompanham o tamanho da tela. No computador, o menu fica à esquerda e os envelopes aparecem lado a lado; o botão no alto do menu o recolhe em ícones. Em <strong>Ajustes → Navegação e telas</strong>, <strong>Abrir ao clicar</strong> mostra o menu só quando você o chama. O <strong>+</strong> do topo (no computador, <strong>Novo envelope</strong>) cria um envelope, e o <strong>+</strong> de cada envelope registra um gasto.</p>
+                        <figure class="figure-wide">
+                            <a class="capture" hidden href="img/wide.png" aria-label="Ampliar a tela do aplicativo no computador"><img src="img/wide.png" width="2260" height="1400" loading="lazy" decoding="async" alt="Tela inicial no computador, com os ícones do próprio app nos envelopes: menu à esquerda com Buscar no topo, Mês e Histórico e projeção, Contas e o último backup no rodapé; o mês em destaque, o resumo Disponível nos envelopes, Receitas do mês, Compromissos, os envelopes em blocos e os próximos 7 dias."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p>
+                            <figcaption>Toque ou clique na imagem para ampliar.</figcaption>
+                        </figure>
+                    </section>
+                    <section class="task" id="ocultar-valores" data-entry data-keywords="ocultar esconder valores privacidade olho mostrar discreto público saldo dinheiro">
+                        <h3>Ocultar os valores</h3>
+                        <p data-answer>Na tela inicial, toque no <strong>olho</strong> ao lado de <strong>Disponível</strong>. Os valores passam a aparecer como <strong>R$ ••••</strong> em todas as telas, até você tocar no olho de novo. Com os valores ocultos, o olho aparece fechado.</p>
+                        <p>A escolha fica salva neste aparelho. Os campos de edição, os cálculos, os backups e o relatório em texto usam os valores reais.</p>
+                    </section>
+                    <section class="task illustrated" id="buscar" data-entry data-keywords="buscar busca procurar pesquisar lupa encontrar gasto todos meses atalho ctrl cmd k uber mercado valor soma data dia recentes últimos ultimos ajuda ajustes manual">
+                        <div class="task-copy">
+                            <h3>Buscar em todo o app</h3>
+                            <p data-answer>No celular e no tablet, toque em <strong>Buscar</strong>, na barra inferior. Também dá para abrir o menu e tocar em <strong>Buscar</strong>. No computador, use também <strong>⌘K</strong> (Mac) ou <strong>Ctrl+K</strong>. Digite uma descrição, o nome de um envelope, a forma de pagamento ou um valor. A data completa do gasto também funciona: 12/12/2026, 12/12/26 ou 12122026.</p>
+                            <p>Antes de digitar, a busca mostra em <strong>Recentes</strong> os seis gastos mais recentes, dentro dos filtros marcados. Por padrão, a busca procura nos envelopes e nos gastos avulsos do mês atual. <strong>Todos os meses</strong> inclui os meses guardados; <strong>Contas</strong> e <strong>Planos</strong> ampliam para esses cadastros. No topo aparecem a quantidade e a soma dos gastos encontrados.</p>
+                            <p><strong>Ajuda</strong> procura nos ajustes e neste manual, sozinha: ao marcá-la, as outras opções e o período ficam desmarcados. Tocar num resultado abre o ajuste em <strong>Ajustes</strong> ou o assunto aqui no manual. Na próxima vez, a busca volta ao padrão.</p>
+                            <p class="tip">Tocar num resultado abre o próprio gasto, o envelope no mês arquivado, a conta ou o plano. Ao voltar à busca, a pesquisa anterior continua, com o texto já selecionado: digite para começar outra. Ela recomeça quando o app é reaberto.</p>
+                        </div>
+                        <figure><a class="capture" hidden href="img/busca.png" aria-label="Ampliar a busca geral"><img src="img/busca.png" width="786" height="1184" loading="lazy" decoding="async" alt="Busca por compra no mês atual: um resultado no Mercado, a quantidade e a soma no topo e o botão Mais 1 em meses anteriores."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p></figure>
+                    </section>
+                    <section class="task" id="marcar-conta-paga" data-entry data-keywords="paga pago pagar marcar conta quitada quitar recebida receber receita atrasada vencida mês anterior virada desfazer círculo calendário dia contas tudo semana parcelamento banco cartão fatura agrupado">
+                        <h3>Marcar uma conta como paga</h3>
+                        <p data-answer>Em <strong>Contas → Tudo</strong>, toque no círculo à direita da conta. Ele fica roxo e a conta vai para <strong>Pagas e recebidas</strong>; nas receitas, o círculo fica verde e a receita aparece como recebida. Toque de novo para desmarcar, ou use <strong>Desfazer</strong> logo depois. Marcada até o dia do vencimento, a conta mostra <strong>em dia</strong>; depois dele, o dia em que foi marcada. No celular, puxe o aviso para baixo para fechá-lo antes.</p>
+                        <p>Despesas vencidas e ainda não pagas aparecem em <strong>Atrasadas</strong>, com a data em vermelho. O resumo do topo mostra o que falta pagar nos próximos 7 dias e quanto já foi pago no mês.</p>
+                        <p>Na virada do mês, se você marcou alguma conta no mês anterior, as contas daquele mês que ficaram sem marca continuam em <strong>Atrasadas</strong>, com a data em que venceram, até você marcá-las.</p>
+                        <p>Toque num dia do calendário para ir direto às contas daquele dia. Um risco discreto separa domingo de segunda, onde começa a semana nova. A marcação vale para o mês de cada vencimento e entra no backup completo.</p>
+                        <p class="tip">Os parcelamentos de um mesmo banco ou cartão com o mesmo vencimento aparecem numa linha só, com o nome do banco e <strong>Parcelamentos · N compras</strong>, como a fatura. Marcar essa linha marca todas as compras dela. Toque no nome ou no valor para abrir <strong>Parcelamentos</strong> direto no bloco do banco. Compras sem banco informado (grupo Outros) continuam uma por linha.</p>
+                    </section>
+                    <section class="task illustrated" id="proximos-vencimentos" data-entry data-keywords="vencimentos próximos vencer vence contas pagar semana sete 7 dias hoje amanhã lembrete agenda">
+                        <div class="task-copy">
+                            <h3>Ver os próximos vencimentos</h3>
+                            <p data-answer>Quando houver contas com vencimento nos próximos 7 dias, a tela inicial mostra <strong>Vencimentos</strong>. Toque para ver a lista por dia. <strong>Ver contas</strong> abre <strong>Contas → Tudo</strong>, com o mês inteiro em ordem de data.</p>
+                            <p>Entram despesas fixas, parcelas e outros compromissos com dia de vencimento informado.</p>
+                            <p class="tip">A lista mostra só as contas que ainda não foram marcadas como pagas em <strong>Contas → Tudo</strong>.</p>
+                        </div>
+                        <figure><a class="capture" hidden href="img/vencimentos.png" aria-label="Ampliar os próximos vencimentos"><img src="img/vencimentos.png" width="786" height="1066" loading="lazy" decoding="async" alt="Próximos vencimentos com Matrícula hoje, Internet amanhã, a fatura do Cartão principal com Parcelamentos · 1 compra e Academia nos dias seguintes, somando 515 reais, e os botões Ver contas e Fechar."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p></figure>
+                    </section>
+                </div>
+            </details>
+
+            <details name="manual-topics" class="topic" id="gastos">
+                <summary><h2 class="topic-copy"><span class="topic-title">Envelopes</span><span class="topic-description">Defina um orçamento e acompanhe o saldo.</span></h2><span class="chevron" aria-hidden="true"></span></summary>
+                <div class="topic-body">
+                    <section class="task illustrated" id="primeiro-envelope" data-entry data-keywords="criar novo cadastrar adicionar envelope nome orçamento limite valor ícone emoji">
+                        <div class="task-copy">
+                            <h3>Criar um envelope</h3>
+                            <p data-answer>Na tela inicial, toque no <strong>+</strong> do topo (no computador, <strong>Novo envelope</strong>). Informe o nome e o <strong>Orçamento do mês</strong> e toque em <strong>Criar</strong>.</p>
+                            <p>Escolha um emoji ou abra <strong>Escolher ícones do sistema</strong> para identificar o envelope. São 15 ícones, como mercado, transporte, saúde, casa, lazer, viagem, pets e roupas.</p>
+                            <p class="tip">Um envelope Mercado de R$ 600,00 reserva esse valor para as compras da categoria.</p>
+                        </div>
+                        <figure><a class="capture" hidden href="img/novo-envelope.png" aria-label="Ampliar o cadastro de envelope"><img src="img/novo-envelope.png" width="786" height="934" loading="lazy" decoding="async" alt="Cadastro do envelope Mercado com orçamento de 600 reais, ícone de emoji e a opção Escolher ícones do sistema."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p></figure>
+                    </section>
+                    <section class="task illustrated" id="primeiro-gasto" data-entry data-keywords="registrar lançar compra gasto valor pagamento débito credito pix dinheiro descrição data hora saldo restante progresso">
+                        <div class="task-copy">
+                            <h3>Registrar um gasto</h3>
+                            <p data-answer>Toque no <strong>+</strong> do envelope, preencha o valor e toque em <strong>Salvar</strong>. As fichas no topo trocam o envelope, ou escolhem <strong>Avulso</strong>, sem sair do formulário.</p>
+                            <p>Forma de pagamento e descrição são opcionais. Para informar outra data ou horário, toque na linha <strong>Data</strong>: aparecem os campos <strong>Data do gasto</strong> e <strong>Hora</strong>. A descrição aceita até 100 caracteres; quando longa, quebra a linha e aparece inteira. Ao digitar duas letras, aparecem até três descrições já usadas; toque numa para preencher.</p>
+                            <p class="tip">Uma compra de R$ 120,00 no Mercado de R$ 600,00 deixa R$ 480,00 de saldo e usa 20% do orçamento.</p>
+                        </div>
+                        <figure><a class="capture" hidden href="img/registrar-gasto.png" aria-label="Ampliar o registro de gasto"><img src="img/registrar-gasto.png" width="786" height="1302" loading="lazy" decoding="async" alt="Registro de 120 reais no envelope Mercado, escolhido nas fichas do topo, com pagamento por Débito, a prévia do saldo e as linhas Descrição e Data."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p></figure>
+                    </section>
+                    <section class="task" id="historico-de-gastos" data-entry data-keywords="buscar consultar encontrar pesquisar lupa histórico envelope períodos descrição pagamento valor corrigir lápis lixeira editar excluir arquivado data dia topo voltar início lista longa rolar segurar pressionar opções menu">
+                        <h3>Consultar e corrigir lançamentos</h3>
+                        <p data-answer>Toque no <strong>envelope</strong> para abri-lo: no topo ficam o restante, o uso do orçamento e as ações; abaixo, os gastos. Use a lupa para buscar por descrição, pagamento, valor ou data completa (como 12/12/2026). <strong>Todos</strong> mostra os meses arquivados e permite escolher um mês.</p>
+                        <p>Tocar num gasto abre a edição. Tocar e segurar abre as opções do gasto: <strong>Editar</strong>, <strong>Selecionar vários</strong> e <strong>Excluir</strong>, com confirmação. Nos gastos arquivados aparecem <strong>Editar</strong> e <strong>Excluir</strong>. No computador, as mesmas opções ficam no <strong>⋯</strong>, que aparece ao passar o mouse sobre o gasto, e também no clique com o botão direito.</p>
+                        <p class="tip">Numa lista longa, toque no nome do envelope (ou de Gastos avulsos), no topo, para voltar ao início.</p>
+                    </section>
+                    <section class="task illustrated" id="selecionar-gastos" data-entry data-keywords="selecionar vários varios gastos lote mover transferir excluir apagar marcar todos segurar pressionar">
+                        <div class="task-copy">
+                            <h3>Selecionar vários gastos</h3>
+                            <p data-answer>No envelope aberto (ou nos gastos avulsos), toque e segure um gasto do mês (no computador, use o <strong>⋯</strong>) e escolha <strong>Selecionar vários</strong>. Toque nos outros gastos para marcar ou desmarcar; <strong>Todos</strong> marca a lista inteira.</p>
+                            <p>No topo aparecem a quantidade e a soma. Embaixo, <strong>Mover para…</strong> leva os gastos para outro envelope (ou para os avulsos) e <strong>Excluir</strong> apaga todos após uma confirmação.</p>
+                            <p class="tip">A seleção vale para os gastos do mês atual. <strong>Cancelar</strong> ou Esc sai da seleção sem mudar nada.</p>
+                        </div>
+                        <figure><a class="capture" hidden href="img/selecionar-gastos.png" aria-label="Ampliar a seleção de vários gastos"><img src="img/selecionar-gastos.png" width="786" height="1572" loading="lazy" decoding="async" alt="Envelope Mercado em seleção: dois gastos marcados, a quantidade e a soma no topo, Cancelar e Nenhum, e os botões Mover para… e Excluir embaixo."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p></figure>
+                    </section>
+                    <section class="task" id="organizar-envelopes" data-entry data-keywords="editar envelope orçamento nome reordenar organizar ordem reiniciar mês calendário excluir apagar desfazer lote">
+                        <h3>Editar e organizar envelopes</h3>
+                        <ul class="actions">
+                            <li data-answer><strong>Lápis no envelope aberto.</strong> Altera nome, ícone e orçamento.</li>
+                            <li><strong>Calendário no envelope aberto.</strong> Inicia o mês do envelope com o orçamento informado e a escolha de manter o histórico.</li>
+                            <li><strong>Lixeira no envelope aberto.</strong> Exclui o envelope. Após confirmar, você tem 12 segundos para usar <strong>Desfazer</strong>. No celular, puxe o aviso para baixo para fechá-lo antes.</li>
+                            <li><strong>Editar</strong>, ao lado de Envelopes. Reúne reordenar, reiniciar e excluir vários envelopes.</li>
+                        </ul>
+                    </section>
+                </div>
+            </details>
+
+            <details name="manual-topics" class="topic" id="avulsos">
+                <summary><h2 class="topic-copy"><span class="topic-title">Gastos avulsos</span><span class="topic-description">Registre despesas fora dos envelopes.</span></h2><span class="chevron" aria-hidden="true"></span></summary>
+                <div class="topic-body">
+                    <section class="task illustrated" id="registrar-avulso" data-entry data-keywords="avulso taxa despesa sem envelope registrar criar adicionar histórico consultar pesquisar buscar limpar mês">
+                        <div class="task-copy">
+                            <h3>Registrar e consultar</h3>
+                            <p data-answer>Na tela inicial, toque no <strong>+</strong> ao lado de <strong>Gastos avulsos</strong>. Informe o valor e salve. Para consultar, toque no nome <strong>Gastos avulsos</strong>.</p>
+                            <p>Na lista, use a lupa para buscar e os ícones da linha para editar ou excluir. <strong>Limpar mês</strong> apaga os gastos avulsos do mês atual após a confirmação.</p>
+                        </div>
+                        <figure><a class="capture" hidden href="img/gastos-avulsos.png" aria-label="Ampliar o histórico de avulsos"><img src="img/gastos-avulsos.png" width="786" height="886" loading="lazy" decoding="async" alt="Gastos avulsos com uma taxa de emissão de 25 reais, o ícone do pagamento, a hora e a forma de pagamento, e Limpar mês."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p></figure>
+                    </section>
+                    <section class="task" id="transferir-gasto" data-entry data-keywords="transferir mover mudar destino avulso envelope gasto categoria corrigir lugar trocar">
+                        <h3>Mover um gasto para um envelope</h3>
+                        <p data-answer>Toque num gasto do mês atual. Nas fichas do topo, escolha o envelope e toque em <strong>Salvar</strong>.</p>
+                        <p>O gasto passa para o destino escolhido e os saldos são atualizados. As fichas também permitem mover entre envelopes ou para <strong>Avulso</strong>.</p>
+                    </section>
+                </div>
+            </details>
+
+            <details name="manual-topics" class="topic" id="receitas">
+                <summary><h2 class="topic-copy"><span class="topic-title">Receitas</span><span class="topic-description">Salário e entradas previstas no mês.</span></h2><span class="chevron" aria-hidden="true"></span></summary>
+                <div class="topic-body">
+                    <section class="task illustrated" id="cadastrar-receita" data-entry data-keywords="receita receitas salário renda entrada ganho recebimento freela aluguel recebido cadastrar adicionar valor dia">
+                        <div class="task-copy">
+                            <h3>Cadastrar uma receita</h3>
+                            <p data-answer>Abra <strong>Contas → Receitas</strong>, toque no <strong>+</strong> e informe nome, valor e, se quiser, o dia do recebimento. Toque em <strong>Adicionar</strong>.</p>
+                            <p>As receitas não alteram os envelopes. Elas mostram o que entra no mês, para comparar com o que sai.</p>
+                        </div>
+                        <figure><a class="capture" hidden href="img/nova-receita.png" aria-label="Ampliar o cadastro de receita"><img src="img/nova-receita.png" width="786" height="892" loading="lazy" decoding="async" alt="Cadastro de Salário por 3.200 reais, com recebimento no dia 5 e opções de Recorrência e Programação."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p></figure>
+                    </section>
+                    <section class="task" id="recorrencia-receita" data-entry data-keywords="recorrência uma vez único freela décimo terceiro 13º bônus a cada meses reajuste aumento novo valor último recebimento encerrar programação">
+                        <h3>Recorrência, reajuste e fim</h3>
+                        <p data-answer>Em <strong>Recorrência</strong>, escolha <strong>Mensal</strong>, <strong>A cada</strong> alguns meses ou <strong>Uma vez</strong>, para um valor que entra em um único mês, como um freela ou o 13º.</p>
+                        <p>Em <strong>Programação</strong>, informe o novo valor e <strong>A partir de</strong> para um reajuste, ou o <strong>Último recebimento</strong> para encerrar a receita, como nas despesas fixas.</p>
+                        <p class="tip">Se o salário de R$ 3.200,00 passa para R$ 3.400,00 em março, programe R$ 3.400,00 a partir de 03/2027.</p>
+                    </section>
+                    <section class="task" id="sobra-do-mes" data-entry data-keywords="sobra falta saldo mês receitas relatório projeção histórico quanto sobra sobrar faltar previsão">
+                        <h3>Ver quanto sobra</h3>
+                        <p data-answer>Em <strong>Mês</strong>, o resumo mostra <strong>Receitas</strong> e <strong>Sobra até agora</strong>: as receitas do mês menos o <strong>Total do mês</strong>. Quando o total passa das receitas, aparece <strong>Falta até agora</strong>.</p>
+                        <p>Na <strong>Projeção</strong>, cada mês mostra <strong>Sobra de</strong> ou <strong>Faltam</strong> e a lista de receitas previstas. O <strong>Histórico mensal</strong> guarda as receitas de cada mês encerrado.</p>
+                        <p class="tip">O app não confirma recebimentos. Os valores cadastrados são previsões.</p>
+                    </section>
+                </div>
+            </details>
+
+            <details name="manual-topics" class="topic" id="fixas">
+                <summary><h2 class="topic-copy"><span class="topic-title">Despesas fixas</span><span class="topic-description">Contas recorrentes e reajustes.</span></h2><span class="chevron" aria-hidden="true"></span></summary>
+                <div class="topic-body">
+                    <section class="task illustrated" id="despesa-fixa" data-entry data-keywords="fixa fixa recorrente aluguel internet academia assinatura cadastrar adicionar valor vencimento conta mensal">
+                        <div class="task-copy">
+                            <h3>Cadastrar uma conta recorrente</h3>
+                            <p data-answer>Abra <strong>Contas → Despesas fixas</strong>, toque no <strong>+</strong> e informe nome, valor e, se quiser, vencimento. Toque em <strong>Adicionar</strong>.</p>
+                            <p>Os valores devidos no mês entram no total de fixas e no resumo do <strong>Mês</strong>.</p>
+                        </div>
+                        <figure><a class="capture" hidden href="img/nova-fixa.png" aria-label="Ampliar o cadastro de despesa fixa"><img src="img/nova-fixa.png" width="786" height="892" loading="lazy" decoding="async" alt="Cadastro de Internet por 100 reais, com vencimento dia 10 e opções de Recorrência e Programação."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p></figure>
+                    </section>
+                    <section class="task" id="recorrencia" data-entry data-keywords="recorrência periodicidade bimestral trimestral anual frequência início despesa primeira cobrança a cada meses">
+                        <h3>Definir a recorrência</h3>
+                        <p data-answer>No cadastro ou na edição, abra <strong>Recorrência</strong>. Escolha de quantos em quantos meses a conta vence e informe o mês de início quando solicitado.</p>
+                        <p>Uma conta mensal pode começar no mês atual ou em um mês futuro. Uma conta a cada três meses usa o mês inicial como referência para as próximas cobranças.</p>
+                    </section>
+                    <section class="task" id="programar-fixa" data-entry data-keywords="reajuste programar programação novo valor futura aumento janeiro próxima valor a partir última cobrança encerrar cancelar acabar fixa">
+                        <h3>Programar um reajuste ou encerramento</h3>
+                        <p data-answer>No cadastro ou na edição da fixa, abra <strong>Programação</strong>. Informe o novo valor e o mês em <strong>A partir de</strong> para agendar o reajuste.</p>
+                        <p>Se a despesa tiver uma data para terminar, preencha <strong>Última cobrança</strong>. Esse é o último mês em que a conta pode ser cobrada, conforme sua recorrência.</p>
+                        <p class="tip">Se a internet custa R$ 100,00 em janeiro e sobe para R$ 120,00 em fevereiro, programe R$ 120,00 a partir de 02/2027.</p>
+                    </section>
+                    <section class="task" id="editar-fixa" data-entry data-keywords="editar fixa excluir apagar reordenar ordenar automática vencimento agendada conta">
+                        <h3>Corrigir ou organizar a lista</h3>
+                        <p data-answer>Toque na despesa para editá-la. Tocar e segurar, ou o <strong>⋯</strong> da linha, oferece <strong>Editar</strong> e <strong>Excluir</strong>. <strong>Ordenar</strong>, acima da lista, abre a reordenação, com a opção automática por vencimento.</p>
+                        <p>As contas que começam em meses futuros ficam em <strong>Despesas agendadas</strong> até o mês de início.</p>
+                    </section>
+                </div>
+            </details>
+
+            <details name="manual-topics" class="topic" id="parcelamentos">
+                <summary><h2 class="topic-copy"><span class="topic-title">Parcelamentos</span><span class="topic-description">Compras no cartão e parcelas em andamento.</span></h2><span class="chevron" aria-hidden="true"></span></summary>
+                <div class="topic-body">
+                    <section class="task illustrated" id="compra-parcelada" data-entry data-keywords="cartão compra parcelada cadastrar parcela atual quantidade total banco valor compra cadeira crédito bandeira visa mastercard elo american express amex diners pão de açúcar aproximado">
+                        <div class="task-copy">
+                            <h3>Cadastrar uma compra parcelada</h3>
+                            <p data-answer>Abra <strong>Contas → Parcelamentos</strong> e toque no <strong>+</strong>. Informe nome, valor de <strong>uma parcela</strong>, parcela atual, total de parcelas, vencimento e banco ou cartão. Toque em <strong>Adicionar</strong>.</p>
+                            <p class="tip">Uma cadeira em 3× de R$ 140,00 usa 140,00 no valor, 1 na parcela atual e 3 no total. Na lista, a compra mostra <strong>Total ≈ R$&nbsp;420,00</strong>: o total vem das parcelas e pode diferir alguns centavos do valor da compra.</p>
+                            <p class="tip">Ao digitar o banco ou cartão, o app sugere bancos e bandeiras, como Visa e Mastercard; <strong>bb</strong> e <strong>amex</strong> também funcionam. As compras se agrupam por esse nome: use sempre o mesmo para o mesmo cartão.</p>
+                        </div>
+                        <figure><a class="capture" hidden href="img/novo-cartao.png" aria-label="Ampliar o cadastro de compra parcelada"><img src="img/novo-cartao.png" width="786" height="1120" loading="lazy" decoding="async" alt="Compra Cadeira, com parcela de 140 reais, parcela atual 1, total de 3 e Cartão principal."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p></figure>
+                    </section>
+                    <section class="task" id="parcela-em-andamento" data-entry data-keywords="terceira 3/6 depois atrasado já começou parcelas primeira fatura cadastro andamento atual seis">
+                        <h3>Informar uma compra que já começou</h3>
+                        <p data-answer>Em <strong>Parcela atual</strong>, informe a parcela que será cobrada neste mês. Se você já está na terceira de seis, use <strong>3</strong> na atual e <strong>6</strong> no total.</p>
+                        <p>O valor continua sendo o de uma parcela. A referência avança conforme os meses passam.</p>
+                    </section>
+                    <section class="task" id="primeiro-vencimento" data-entry data-keywords="primeira parcela prevista primeiro vencimento próximo mês agendar compra futura parcela cobrança começar">
+                        <h3>Começar a pagar em outro mês</h3>
+                        <p data-answer>Abra <strong>Definir primeira parcela</strong> e informe mês e ano da primeira cobrança. A compra fica em agendados até esse mês.</p>
+                    </section>
+                    <section class="task" id="organizar-parcelas" data-entry data-keywords="editar excluir reordenar bancos cartão lista organizar parcelas concluídas finalizadas trocar mudar renomear nome do banco grupo todas">
+                        <h3>Editar e acompanhar</h3>
+                        <p data-answer>Toque na compra para corrigi-la. Tocar e segurar, ou o <strong>⋯</strong> da linha, oferece também <strong>Excluir</strong>. <strong>Ordenar</strong>, acima da lista, organiza os cartões e as compras dentro de cada grupo.</p>
+                        <p>Ao trocar o banco de uma compra, o app pergunta se a troca vale também para as outras compras do banco antigo. <strong>Em todas</strong> muda o nome do grupo inteiro; <strong>Só nesta</strong> muda apenas a compra aberta.</p>
+                        <p>A lista separa compras ativas, agendadas e concluídas. O total do mês considera as parcelas devidas nesse mês.</p>
+                    </section>
+                </div>
+            </details>
+
+            <details name="manual-topics" class="topic" id="outros">
+                <summary><h2 class="topic-copy"><span class="topic-title">Outros compromissos</span><span class="topic-description">Pagamentos únicos e financiamentos.</span></h2><span class="chevron" aria-hidden="true"></span></summary>
+                <div class="topic-body">
+                    <section class="task illustrated" id="pagamento-unico-ou-financiamento" data-entry data-keywords="outros compromisso pagamento único uma vez matrícula taxa boleto ipva financiamento empréstimo consórcio acordo início previsto definir início sem dia vencimento em branco fim do mês reembolso">
+                        <div class="task-copy">
+                            <h3>Registrar um pagamento único</h3>
+                            <p data-answer>Abra <strong>Contas → Outros</strong>, toque no <strong>+</strong> e informe nome, valor e vencimento.</p>
+                            <p>Para uma cobrança única, deixe <strong>Informar parcelamento</strong> fechado. Para pagar em outro mês, abra <strong>Definir início</strong> e informe o mês em <strong>Início previsto</strong>. Finalize em <strong>Adicionar</strong>.</p>
+                            <p>Sem dia certo para pagar, deixe o <strong>Vencimento</strong> em branco: vale até o fim do mês (dia 31, ou o último dia nos meses menores).</p>
+                        </div>
+                        <figure><a class="capture" hidden href="img/novo-compromisso.png" aria-label="Ampliar o cadastro de compromisso"><img src="img/novo-compromisso.png" width="786" height="902" loading="lazy" decoding="async" alt="Cadastro de Matrícula por 150 reais, com vencimento dia 8 e as opções Informar parcelamento e Definir início."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p></figure>
+                    </section>
+                    <section class="task" id="compromisso-parcelado" data-entry data-keywords="parcelar financiamento empréstimo consórcio informar parcelamento parcelas quantidade total">
+                        <h3>Informar parcelas de um compromisso</h3>
+                        <p data-answer>Abra <strong>Informar parcelamento</strong> e preencha parcela atual e total. O valor do compromisso deve ser o de <strong>uma parcela</strong>.</p>
+                    </section>
+                    <section class="task" id="agendados-e-concluidos" data-entry data-keywords="ativo agendado concluído único selos situação editar reordenar apagar excluir compromisso vencimento">
+                        <h3>Entender a situação e fazer ajustes</h3>
+                        <p data-answer><strong>Ativos</strong> compõem o total do mês. Abra as listas de <strong>agendados</strong> e <strong>concluídos</strong> para consultar os demais.</p>
+                        <p>Uma cobrança de uma parcela recebe o selo <strong>Único</strong>. Depois do mês de cobrança, aparece como <strong>Concluído</strong>.</p>
+                        <p>Toque no compromisso para editá-lo. Tocar e segurar, ou o <strong>⋯</strong> da linha, oferece também <strong>Excluir</strong>. <strong>Ordenar</strong>, acima da lista, abre a reordenação.</p>
+                    </section>
+                </div>
+            </details>
+
+            <details name="manual-topics" class="topic" id="planos">
+                <summary><h2 class="topic-copy"><span class="topic-title">Planos</span><span class="topic-description">Compras e objetivos para os quais você está guardando dinheiro.</span></h2><span class="chevron" aria-hidden="true"></span></summary>
+                <div class="topic-body">
+                    <section class="task" id="criar-plano" data-entry data-keywords="planos plano objetivo meta desejo compra futura comprar viagem notebook celular casa mala óculos tênis games eletrodomésticos guardar juntar economizar reserva cofrinho criar cadastrar ícone">
+                        <h3>Criar um plano</h3>
+                        <p data-answer>Abra <strong>Planos</strong> e toque no <strong>+</strong>. Informe o nome e, se quiser, o valor, o mês desejado em <strong>Para quando</strong> e quanto já guardou. Toque em <strong>Criar</strong>.</p>
+                        <p>Para trocar o ícone padrão, toque em <strong>Escolher ícone</strong>. Uma anotação de até 300 caracteres pode ser incluída em <strong>+ Adicionar observação</strong>; perto do fim, a contagem aparece ao lado do título.</p>
+                        <p class="tip">Planos não entram nos envelopes, no resumo do Mês, na Projeção nem no Histórico mensal.</p>
+                    </section>
+                    <section class="task" id="guardar-valor" data-entry data-keywords="guardar valor retirar retirada depositar juntar economizar movimentação progresso porcentagem quanto falta por mês sugestão corrigir">
+                        <h3>Guardar ou retirar um valor</h3>
+                        <p data-answer>Toque no plano e use <strong>+ Guardar valor</strong>. Escolha <strong>Guardar</strong> ou <strong>Retirar</strong>, informe o valor e a data e toque em <strong>Salvar</strong>.</p>
+                        <p>O cartão mostra quanto já foi guardado, a porcentagem do valor do plano e quanto guardar por mês para chegar ao mês desejado. Para corrigir um lançamento, use a lixeira em <strong>Movimentações</strong>.</p>
+                        <p>O aplicativo não movimenta dinheiro: os valores informados servem para acompanhar a sua reserva.</p>
+                    </section>
+                    <section class="task illustrated" id="concluir-plano" data-entry data-keywords="concluir plano comprei realizei terminar reabrir editar excluir apagar lápis lixeira registrar compra gasto avulso concluídos">
+                        <div class="task-copy">
+                            <h3>Concluir, editar ou excluir</h3>
+                            <p data-answer>No plano, toque em <strong>Concluir</strong>, no rodapé. Se quiser, marque <strong>Registrar a compra em Gastos avulsos</strong>: o valor do plano entra como gasto avulso de hoje, com o nome do plano, e pode ser editado depois em Gastos avulsos.</p>
+                            <p>Planos concluídos ficam em <strong>Concluídos</strong>. Abra o plano e toque em <strong>Reabrir</strong> para voltar a acompanhá-lo.</p>
+                            <p>No topo do plano, o <strong>⋯</strong> oferece <strong>Editar</strong> (nome, ícone, valor, mês e observação) e <strong>Excluir</strong>, que apaga o plano e as movimentações dele.</p>
+                        </div>
+                        <figure><a class="capture" hidden href="img/plano.png" aria-label="Ampliar o detalhe do plano"><img src="img/plano.png" width="786" height="841" loading="lazy" decoding="async" alt="Plano Notebook novo com 1.200 reais guardados de 4.500 reais, o botão de mais opções no topo e os botões Concluir e Fechar."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p></figure>
+                    </section>
+                </div>
+            </details>
+
+            <details name="manual-topics" class="topic" id="consolidado">
+                <summary><h2 class="topic-copy"><span class="topic-title">Mês</span><span class="topic-description">Entenda o total do mês e os gráficos.</span></h2><span class="chevron" aria-hidden="true"></span></summary>
+                <div class="topic-body">
+                    <section class="task illustrated" id="ler-total-do-mes" data-entry data-keywords="relatório financeiro consolidado total mês soma gasto registrado compromissos devido saldo orçamento receitas sobra">
+                        <div class="task-copy">
+                            <h3>Entender o resumo do mês</h3>
+                            <p data-answer>Abra <strong>Mês</strong>. O <strong>Total do mês</strong>, com a composição em tons da cor do tema, soma os gastos registrados nos envelopes e avulsos aos compromissos devidos no mês.</p>
+                            <p>O bloco <strong>Orçamento dos envelopes</strong> mostra quanto foi reservado, usado e quanto resta nesses envelopes.</p>
+                            <p class="tip">Com receitas cadastradas, o resumo mostra num bloco só <strong>Receitas</strong> e <strong>Sobra até agora</strong> (ou <strong>Falta até agora</strong>). Para ver outro mês, toque no mês no topo.</p>
+                        </div>
+                        <figure><a class="capture" hidden href="img/consolidado.png" aria-label="Ampliar o resumo financeiro"><img src="img/consolidado.png" width="786" height="1400" loading="lazy" decoding="async" alt="Mês de dezembro com total de 743,90 reais em tons do tema, Receitas e Sobra até agora num bloco só, com uma divisória, e o orçamento dos envelopes."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p></figure>
+                    </section>
+                    <section class="task illustrated" id="analise-visual" data-entry data-keywords="gráfico gráficos análise visual pizza distribuição legenda porcentagem geral envelopes receitas ritmo tendência tendencia últimos meses media média pagamento crédito pix maiores gastos setas bolinhas">
+                        <div class="task-copy">
+                            <h3>Ver os gráficos</h3>
+                            <p data-answer>Em <strong>Mês</strong>, toque em <strong>Gráficos</strong>. A rosca <strong>Para onde foi</strong> mostra o total por categoria; use as setas (ou arraste para os lados, no celular) para ver <strong>Por envelope</strong>.</p>
+                            <p>Abaixo: <strong>Ritmo dos envelopes</strong> compara o gasto acumulado com o ritmo ideal e mostra a tendência até o fim do mês; <strong>Últimos meses</strong> traz o total de cada mês e a média; <strong>Como você pagou</strong> divide os gastos por forma de pagamento; <strong>Maiores gastos do mês</strong> abre o envelope ao tocar.</p>
+                            <p class="tip">Os avulsos entram nas despesas variáveis e nas formas de pagamento. As receitas ficam no Resumo do Mês (Receitas e Sobra até agora), fora dos gráficos.</p>
+                        </div>
+                        <figure><a class="capture" hidden href="img/graficos.png" aria-label="Ampliar os gráficos do mês"><img src="img/graficos.png" width="786" height="2240" loading="lazy" decoding="async" alt="Gráficos do mês: a rosca Para onde foi, por categoria, com setas e bolinhas para trocar a página, e o cartão Ritmo dos envelopes."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p></figure>
+                    </section>
+                </div>
+            </details>
+
+            <details name="manual-topics" class="topic" id="historico">
+                <summary><h2 class="topic-copy"><span class="topic-title">Histórico e virada do mês</span><span class="topic-description">Consulte e corrija meses anteriores.</span></h2><span class="chevron" aria-hidden="true"></span></summary>
+                <div class="topic-body">
+                    <section class="task illustrated" id="virar-mes" data-entry data-keywords="virar virada novo ciclo fechar fechamento iniciar mês reiniciar orçamento revisar envelopes regularizar pendente histórico S manter todos">
+                        <div class="task-copy">
+                            <h3>Revisar a virada do mês</h3>
+                            <p data-answer>Na mudança de mês, o app guarda o fechamento anterior. Se aparecer <strong>Novo ciclo detectado</strong>, toque em <strong>Revisar</strong>.</p>
+                            <p>Marque os envelopes para reiniciar. <strong>Histórico: S</strong> mantém o histórico individual. Toque na etiqueta para alternar e finalize em <strong>Confirmar</strong>. Para manter todos como estão, desmarque todos e use <strong>Manter todos</strong>.</p>
+                            <p>Se houver vários ciclos pendentes, siga <strong>Regularizar → Revisar envelopes</strong>.</p>
+                            <p>Se fechar o aviso da tela inicial, o ciclo pendente continua em <strong>Avisos</strong>, no menu, até ser revisado.</p>
+                        </div>
+                        <figure><a class="capture" hidden href="img/virada.png" aria-label="Ampliar a revisão da virada do mês"><img src="img/virada.png" width="786" height="809" loading="lazy" decoding="async" alt="Revisar virada do mês, com seleção de envelopes e etiquetas Histórico: S."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p></figure>
+                    </section>
+                    <section class="task illustrated" id="consultar-historico-mensal" data-entry data-keywords="histórico mensal passado fechamento fotografia anterior meses encerrados doze 12 consulta">
+                        <div class="task-copy">
+                            <h3>Consultar o resumo de um mês</h3>
+                        <p data-answer>Toque no mês no topo (no Início ou em Mês) para abrir <strong>Escolher mês</strong>, ou abra direto pelo menu, em <strong>Mês → Histórico e projeção</strong>. Escolha um mês encerrado para abrir o <strong>Histórico</strong> já nele, com os detalhes. A lista mostra o mês atual e os <strong>3 últimos meses encerrados</strong>, cada um com o total; <strong>Ver todos os meses</strong> abre o Histórico, que guarda até <strong>12 meses encerrados</strong>.</p>
+                        <p>Meses com receitas cadastradas também mostram <strong>Receitas</strong> e a <strong>Sobra</strong> ou <strong>Falta</strong> do mês.</p>
+                            <p class="tip">A seta de voltar retorna para a tela de onde você veio (Início ou Mês).</p>
+                        </div>
+                        <figure><a class="capture" hidden href="img/escolher-mes.png" aria-label="Ampliar Escolher mês"><img src="img/escolher-mes.png" width="786" height="1358" loading="lazy" decoding="async" alt="Escolher mês com a previsão dos próximos meses, dezembro em andamento e os meses encerrados, cada um com o total."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p></figure>
+                    </section>
+                    <section class="task illustrated" id="corrigir-arquivado" data-entry data-keywords="corrigir editar excluir arquivado histórico passado gasto lápis lixeira data descrição fotografia fechamento valor">
+                        <div class="task-copy">
+                            <h3>Corrigir um gasto arquivado</h3>
+                            <p data-answer>Abra o histórico do envelope ou dos avulsos e escolha o período. Tocar no gasto abre a edição; tocar e segurar oferece também <strong>Excluir</strong>, com confirmação.</p>
+                            <p>As correções atualizam os totais do mês e seu fechamento, quando disponível.</p>
+                            <p class="tip">No envelope, com um mês arquivado escolhido em <strong>Todos</strong>, a lixeira ao lado do seletor exclui o período inteiro daquele envelope.</p>
+                        </div>
+                        <figure><a class="capture" hidden href="img/historico-de-envelope.png" aria-label="Ampliar os lançamentos atuais e arquivados"><img src="img/historico-de-envelope.png" width="786" height="1688" loading="lazy" decoding="async" alt="Envelope Mercado aberto, com o restante, as ações no topo e os gastos de todos os períodos agrupados por dia, cada um com o ícone do pagamento, a hora e a forma de pagamento."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p></figure>
+                    </section>
+                    <section class="task" id="gasto-retroativo" data-entry data-keywords="esqueci esquecido retroativo lançar passado data antiga outro mês histórico orçamento fechamento">
+                        <h3>Registrar um gasto esquecido</h3>
+                        <p data-answer>No formulário de gasto, toque na linha <strong>Data</strong> e informe a data correta em <strong>Data do gasto</strong>. Um gasto de mês anterior vai para o histórico correspondente, dentro do período aceito pelo app.</p>
+                        <p>Se esse mês tiver um fechamento salvo, ele também será atualizado.</p>
+                    </section>
+                </div>
+            </details>
+
+            <details name="manual-topics" class="topic" id="projecao">
+                <summary><h2 class="topic-copy"><span class="topic-title">Projeção e cenários</span><span class="topic-description">Previsões e reembolsos por mês.</span></h2><span class="chevron" aria-hidden="true"></span></summary>
+                <div class="topic-body">
+                    <section class="task" id="abrir-projecao" data-entry data-keywords="projeção futuro previsão despesas previstas próximos meses doze horizonte seis expandir detalhes">
+                        <h3>Ver os próximos meses</h3>
+                        <p data-answer>Toque no mês no topo e escolha um dos 3 meses em <strong>Próximos meses</strong>: a <strong>Projeção</strong> abre já nele. A Projeção mostra seis meses à frente. <strong>Ver mais 6 meses</strong> amplia para os próximos 12.</p>
+                        <p>Toque em um mês para ver a composição. A previsão usa o orçamento dos envelopes, as fixas, as parcelas e os outros compromissos devidos.</p>
+                        <p>Com receitas cadastradas, cada mês mostra <strong>Sobra de</strong> ou <strong>Faltam</strong>, já considerando os reembolsos do cenário.</p>
+                    </section>
+                    <section class="task illustrated" id="ajustar-cenario" data-entry data-keywords="ajustar cenário simular limite mensal orçamento filtros envelope incluir despesa fixa última cobrança aplicar cancelar">
+                        <div class="task-copy">
+                            <h3>Ajustar o cenário</h3>
+                            <p data-answer>Toque em <strong>Ajustar cenário</strong> para escolher os envelopes incluídos, limitar cobranças de fixas ou informar um limite mensal de gastos.</p>
+                            <p>Use <strong>Aplicar</strong> para guardar os ajustes. <strong>Cancelar</strong> fecha a edição sem aplicar o que foi alterado.</p>
+                            <p class="tip">O cenário altera a simulação. Os cadastros de envelopes e compromissos são editados nos próprios módulos.</p>
+                        </div>
+                        <figure><a class="capture" hidden href="img/ajustar-cenario.png" aria-label="Ampliar os ajustes da Projeção"><img src="img/ajustar-cenario.png" width="786" height="2083" loading="lazy" decoding="async" alt="Ajustar cenário com limite mensal de 1.600 reais, o reembolso de 100 reais em edição destacado na largura toda da janela, os envelopes incluídos e as despesas fixas, separados por linhas."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p></figure>
+                    </section>
+                    <section class="task" id="incluir-reembolso" data-entry data-keywords="reembolso receber devolução rateio ressarcimento atual mês valor descrição frequência até recorrente outro reembolso editar remover">
+                        <h3>Incluir ou alterar um reembolso</h3>
+                        <p data-answer>Em <strong>Ajustar cenário</strong>, abra <strong>Limite mensal e reembolso</strong>. Preencha valor, mês e frequência. Você pode escolher o <strong>mês atual</strong> e incluir uma descrição.</p>
+                        <p>Use <strong>Até</strong> para encerrar uma previsão recorrente e <strong>+ Outro reembolso</strong> para acrescentar outro recebimento. Toque em um reembolso da lista para editar ou remover e finalize em <strong>Aplicar</strong>.</p>
+                        <p class="tip">O reembolso reduz o custo previsto nos meses escolhidos. Por exemplo, R$ 1.820,00 em despesas menos R$ 100,00 de reembolso resulta em R$ 1.720,00.</p>
+                    </section>
+                    <section class="task" id="restaurar-cenario" data-entry data-keywords="restaurar cenário padrão desfazer simulação voltar original limpar ajustes projeção recuperar">
+                        <h3>Restaurar o cenário padrão</h3>
+                        <p data-answer>Abra <strong>Ajustar cenário</strong> e toque em <strong>Restaurar cenário</strong>, quando disponível. O app remove os ajustes salvos e volta à projeção baseada nos cadastros atuais.</p>
+                    </section>
+                </div>
+            </details>
+
+            <details name="manual-topics" class="topic" id="backup">
+                <summary><h2 class="topic-copy"><span class="topic-title">Backup e dados</span><span class="topic-description">Salve e recupere seus dados.</span></h2><span class="chevron" aria-hidden="true"></span></summary>
+                <div class="topic-body">
+                    <section class="task illustrated" id="exportar-backup" data-entry data-keywords="exportar backup cópia salvar guardar json arquivo dados locais completo histórico projeção lembrete avisos 15 dias salvo baixado confirmação">
+                        <div class="task-copy">
+                            <h3>Salvar um backup</h3>
+                            <p data-answer>Toque na data do último backup, no rodapé do menu, ou em <strong>Ajustes → Dados locais → Exportar backup</strong>. Em <strong>Tipo</strong>, deixe <strong>Backup (.json)</strong>, mantenha todos os dados selecionados e toque em <strong>Exportar</strong>.</p>
+                            <p>Quando o arquivo é guardado ou compartilhado, um aviso curto confirma: <strong>Backup salvo</strong> (ou <strong>Backup baixado</strong>, no computador). Se você cancelar, nada aparece e nenhum backup é registrado.</p>
+                            <p>O rodapé do menu mostra há quanto tempo foi o último backup. Depois de 15 dias sem backup, o app lembra em <strong>Avisos</strong>, no menu, e em <strong>Ajustes</strong>; <strong>Agora não</strong> adia o lembrete por mais 15 dias.</p>
+                            <p>Guarde o arquivo numa pasta na nuvem, como o iCloud Drive ou o Google Drive. Assim, o backup continua disponível mesmo se o aparelho for perdido.</p>
+                            <p>O backup completo leva os históricos, as Receitas, os Planos, as contas pagas e os ajustes aplicados na Projeção. As contas pagas não têm opção própria: as marcas vão junto com as contas selecionadas.</p>
+                        </div>
+                        <figure><a class="capture" hidden href="img/backup.png" aria-label="Ampliar o atalho para backup"><img src="img/backup.png" width="702" height="720" loading="lazy" decoding="async" alt="Dados locais nos Ajustes, com a proteção contra limpeza automática e os botões Exportar backup e Importar backup."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p></figure>
+                    </section>
+                    <section class="task" id="exportar-texto" data-entry data-keywords="texto txt exportar relatório cabeçalhos seleção envelopes gastos avulsos consultar arquivo">
+                        <h3>Exportar para leitura</h3>
+                        <p data-answer>Em <strong>Exportar backup</strong>, escolha <strong>Texto (.txt)</strong> em <strong>Tipo</strong>. Selecione os envelopes e avulsos desejados e confira as opções de histórico e cabeçalhos.</p>
+                        <p>Para recuperar os dados no aplicativo depois, guarde também um backup JSON.</p>
+                    </section>
+                    <section class="task" id="exportar-planilha" data-entry data-keywords="planilha excel xlsx csv numbers google planilhas abas período meses exportar tabela resumo gastos contas receitas planos filtro situação não marcada média">
+                        <h3>Exportar uma planilha</h3>
+                        <p data-answer>Em <strong>Exportar backup</strong>, escolha <strong>Planilha (.xlsx)</strong> em <strong>Tipo</strong> e o <strong>Período</strong>: este mês, 3 meses ou 12 meses. Marque as abas desejadas e toque em <strong>Exportar</strong>.</p>
+                        <p>A planilha abre no Excel, no Numbers e no Google Planilhas, com as abas Resumo por mês, Gastos, Contas, Receitas e Planos. Datas e valores vêm como números, com filtro em cada coluna e totais no fim.</p>
+                        <p>Os meses anteriores vêm do Histórico mensal. Na aba <strong>Contas</strong>, a situação de um mês encerrado é <strong>Paga</strong> (ou <strong>Recebida</strong>) quando a conta foi marcada e <strong>Não marcada</strong> quando não foi. A média do <strong>Resumo por mês</strong> considera só os meses encerrados.</p>
+                        <p>A planilha serve para consulta; para guardar ou recuperar os dados, use o backup JSON.</p>
+                    </section>
+                    <section class="task" id="restaurar-backup" data-entry data-keywords="importar restaurar recuperar backup integral json substituição dados perdidos seletiva cenário ilegível corrompido bloqueado erro">
+                        <h3>Importar ou restaurar</h3>
+                        <p data-answer>Abra <strong>Ajustes → Dados locais → Importar backup</strong> e escolha o JSON. Sem envelopes, a tela inicial também mostra <strong>Importar backup</strong>. Selecione os dados a recuperar e confirme em <strong>Importar</strong>.</p>
+                        <p>Para substituir os dados atuais pelos do arquivo, use <strong>Restaurar backup integral</strong>, quando disponível, e confirme o aviso. Exporte uma cópia antes se quiser guardar os dados atuais.</p>
+                        <p>Se o app avisar que parte dos dados locais não pôde ser lida, toque em <strong>Restaurar</strong> na faixa da tela inicial e use <strong>Restaurar backup integral</strong> com o backup mais recente. Até lá, as gravações ficam bloqueadas para proteger o conteúdo original.</p>
+                        <p>O cenário do arquivo acompanha a restauração integral. Na importação seletiva, o cenário e os planos que já existem no aparelho têm prioridade, e as contas pagas entram junto com as contas selecionadas.</p>
+                        <p>Backups anteriores à versão 7.3.0 não contêm Receitas, e os anteriores à 7.2.0 não contêm Planos. Ao restaurá-los, esses dados deste aparelho são mantidos.</p>
+                    </section>
+                    <section class="task" id="mudar-de-aparelho" data-entry data-keywords="novo celular trocar aparelho transferir dados migrar computador sincronizar outro dispositivo local armazenamento offline backup janela aba duas atualizar alterados">
+                        <h3>Levar os dados para outro aparelho</h3>
+                        <p data-answer>Exporte um JSON completo no aparelho de origem e importe no destino. Confira os envelopes, os totais, o Histórico mensal e a Projeção após a recuperação.</p>
+                        <p>Os dados ficam salvos no navegador ou na instalação em uso. A transferência entre aparelhos é feita pelo backup.</p>
+                        <p>Se o app estiver aberto em duas janelas do mesmo navegador e uma delas salvar algo, a outra mostra <strong>Dados alterados em outra janela</strong>. Toque em <strong>Atualizar</strong> para continuar com os dados em dia; assim nenhuma janela grava por cima da outra.</p>
+                        <p>Em <strong>Ajustes → Dados locais</strong>, a linha <strong>Proteção contra limpeza automática</strong> mostra se o navegador aceitou manter os dados mesmo com pouco espaço no aparelho. O backup continua sendo a sua cópia de segurança.</p>
+                    </section>
+                    <section class="task" id="usar-pelo-navegador" data-entry data-keywords="navegador safari chrome aba 7 dias sete apagados apagou perdidos sumiram instalar app tela de início janela anônima privada ícone remover reinstalar provisório temporário computador aviso">
+                        <h3>Usar pelo navegador</h3>
+                        <p data-answer>No dia a dia, use o app instalado na tela de início. Pelo navegador, use só de forma provisória: importe o backup mais recente, faça o que precisa e exporte um backup novo antes de sair.</p>
+                        <p>No iPhone, no iPad e no Safari do Mac, o navegador apaga os dados de um site depois de 7 dias sem uso; o app instalado fica fora dessa regra. Nos outros navegadores, os dados somem ao limpar o histórico ou os dados dos sites. Enquanto houver alterações sem backup, a tela inicial mostra um aviso com <strong>Fazer backup</strong> e <strong>Como instalar</strong>.</p>
+                        <p>No iPhone, apagar o ícone do app da tela de início apaga também os dados dele. Faça um backup antes de remover ou reinstalar.</p>
+                        <p>Numa janela anônima ou privada, tudo é apagado quando a janela é fechada.</p>
+                    </section>
+                </div>
+            </details>
+
+            <details name="manual-topics" class="topic" id="configuracoes">
+                <summary><h2 class="topic-copy"><span class="topic-title">Ajustes e instalação</span><span class="topic-description">Cores, zoom e acesso pelo celular.</span></h2><span class="chevron" aria-hidden="true"></span></summary>
+                <div class="topic-body">
+                    <section class="task" id="abrir-ou-instalar" data-entry data-keywords="abrir instalar instalação iphone safari android chrome pwa atalho ícone início compartilhar navegador offline internet">
+                        <h3>Instalar no celular</h3>
+                        <p data-answer>Na tela inicial sem envelopes, <strong>Como instalar no celular</strong> mostra as orientações de instalação.</p>
+                        <ul class="actions">
+                            <li><strong>iPhone.</strong> No Safari, abra Compartilhar e escolha Adicionar à Tela de Início.</li>
+                            <li><strong>Android.</strong> No menu do Chrome, procure a opção de instalar ou adicionar à tela inicial.</li>
+                        </ul>
+                        <p>O passo a passo com as telas está em <strong>Sobre o app</strong>: <a href="#instalar-iphone">Instalar no iPhone</a> e <a href="#instalar-android">Instalar no Android</a>.</p>
+                        <p>O app também funciona pelo navegador do computador. O uso offline fica disponível após o carregamento inicial. O texto e a busca do manual também funcionam offline depois que o app está preparado. As imagens ficam disponíveis offline depois de carregadas.</p>
+                    </section>
+                    <section class="task illustrated" id="aparencia" data-entry data-keywords="configurações tema cor roxo azul rosa neutro claro escuro modo automático aparência noite">
+                        <div class="task-copy">
+                            <h3>Mudar a aparência</h3>
+                            <p data-answer>Abra <strong>Ajustes</strong>, no menu. Em <strong>Aparência</strong>, toque em uma das cores: <strong>Roxo</strong>, <strong>Azul</strong>, <strong>Rosa</strong> ou <strong>Neutro</strong>. O nome do tema escolhido aparece ao lado de <strong>Tema</strong>.</p>
+                            <p>Em <strong>Modo</strong>, escolha Automático, Claro ou Escuro. O automático acompanha a aparência do aparelho.</p>
+                        </div>
+                        <figure><a class="capture" hidden href="img/temas.png" aria-label="Ampliar as opções de aparência"><img src="img/temas.png" width="786" height="1903" loading="lazy" decoding="async" alt="Ajustes em modo escuro, com as quatro cores de tema e o Neutro selecionado, os modos Automático, Claro e Escuro e a seção Navegação e telas."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p></figure>
+                    </section>
+                    <section class="task" id="acessibilidade" data-entry data-keywords="zoom ampliar pinça tamanho tela acessibilidade barras rolagem configurações preferência">
+                        <h3>Ajustar zoom e rolagem</h3>
+                        <p data-answer>Nos Ajustes, use <strong>Permitir zoom na tela</strong> para liberar o gesto de pinça. <strong>Exibir barras de rolagem</strong> controla a indicação visual de rolagem.</p>
+                        <p>As preferências de aparência e acessibilidade são próprias de cada instalação.</p>
+                    </section>
+                    <section class="task" id="redefinir-app" data-entry data-keywords="apagar tudo zerar limpar reset redefinir aplicativo dados excluir instalação">
+                        <h3>Redefinir o aplicativo</h3>
+                        <p data-answer>Em <strong>Ajustes</strong>, <strong>Redefinir aplicativo</strong> pede confirmação para apagar os dados desta instalação, incluindo os históricos, as Receitas, os Planos e o cenário da Projeção.</p>
+                        <p class="tip">Se quiser guardar os registros, exporte um backup JSON completo antes de confirmar.</p>
+                    </section>
+                </div>
+            </details>
+            <details name="manual-topics" class="topic" id="sobre-o-app">
+                <summary><h2 class="topic-copy"><span class="topic-title">Sobre o app</span><span class="topic-description">O que é, instalação, privacidade, termos e novidades.</span></h2><span class="chevron" aria-hidden="true"></span></summary>
+                <div class="topic-body">
+                    <section class="task" id="o-que-e" data-entry data-keywords="sobre o que é app aplicativo meus envelopes orçamento finanças pessoais para que serve funciona offline gratuito cadastro">
+                        <h3>O que é o Meus Envelopes</h3>
+                        <p data-answer>Um app para organizar o orçamento do mês em envelopes: você define quanto pode gastar em cada área e registra os gastos à medida que acontecem.</p>
+                        <p>Ele também reúne as receitas, as despesas fixas, os parcelamentos e outros compromissos. Em <strong>Contas</strong>, mostra o que falta pagar. O <strong>Histórico</strong> guarda os meses encerrados, a <strong>Projeção</strong> mostra os próximos e os <strong>Planos</strong> acompanham o que você está juntando para uma compra ou um objetivo.</p>
+                        <p>Funciona no celular e no computador, com ou sem internet, sem cadastro e sem publicidade. Os dados ficam só no seu aparelho.</p>
+                    </section>
+                    <section class="task" id="instalar-iphone" data-entry data-keywords="instalar iphone ipad safari compartilhar adicionar tela início ícone app web atalho ios">
+                        <h3>Instalar no iPhone</h3>
+                        <p data-answer>No Safari, abra o endereço do app, toque em <strong>Compartilhar</strong> e escolha <strong>Adicionar à Tela de Início</strong>. Deixe <strong>Abrir como app web</strong> ligado e toque em <strong>Adicionar</strong>.</p>
+                        <ol class="actions">
+                            <li>Toque em <strong>⋯</strong> (os três pontos), na barra do Safari, e depois em <strong>Compartilhar</strong>. Em alguns iPhones, o botão Compartilhar já aparece na barra.</li>
+                            <li>Toque em <strong>Ver Mais</strong> e escolha <strong>Adicionar à Tela de Início</strong>.</li>
+                            <li>Deixe <strong>Abrir como app web</strong> ligado e toque em <strong>Adicionar</strong>.</li>
+                        </ol>
+                        <p>O ícone <strong>Envelopes</strong> aparece na Tela de Início. Abra o app por ele: assim ele ocupa a tela inteira e funciona sem internet.</p>
+                        <p class="tip">No iPhone, o app instalado guarda os dados separados do Safari. Se você já usava o app pelo Safari, salve um backup lá e importe no app instalado (<a href="#mudar-de-aparelho">Levar os dados para outro aparelho</a>).</p>
+                        <figure class="figure-wide">
+                            <a class="capture" hidden href="img/instalar-iphone.png" aria-label="Ampliar os passos da instalação no iPhone"><img src="img/instalar-iphone.png" width="1780" height="1304" loading="lazy" decoding="async" alt="Instalação no iPhone em três passos: 1, o menu ⋯ do Safari com Compartilhar; 2, a folha de compartilhar aberta em Ver Mais, com Adicionar à Tela de Início; 3, a tela Adicionar à Tela de Início com o nome Envelopes, o endereço do app, Abrir como app web ligado e o botão Adicionar."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p>
+                            <figcaption>Toque ou clique na imagem para ampliar.</figcaption>
+                        </figure>
+                    </section>
+                    <section class="task" id="instalar-android" data-entry data-keywords="instalar android chrome samsung celular adicionar tela inicial instalar aplicativo ícone menu três pontos">
+                        <h3>Instalar no Android</h3>
+                        <p data-answer>No Chrome, abra o endereço do app, toque no menu <strong>⋮</strong> (os três pontos) e escolha <strong>Adicionar à tela inicial</strong>. Na janela <strong>Instalar aplicativo</strong>, toque em <strong>Instalar</strong>.</p>
+                        <ol class="actions">
+                            <li>Toque em <strong>⋮</strong> (os três pontos), no canto superior direito do Chrome, e escolha <strong>Adicionar à tela inicial</strong>. Em alguns aparelhos, a opção se chama <strong>Instalar app</strong>.</li>
+                            <li>Na janela <strong>Instalar aplicativo</strong>, toque em <strong>Instalar</strong>. Se o celular pedir para confirmar o ícone, toque em <strong>Adicionar à tela inicial</strong>.</li>
+                        </ol>
+                        <p>O ícone <strong>Envelopes</strong> aparece na tela inicial ou na lista de apps. Abra o app por ele para usar em tela cheia e sem internet.</p>
+                        <figure class="figure-wide">
+                            <a class="capture" hidden href="img/instalar-android.png" aria-label="Ampliar os passos da instalação no Android"><img src="img/instalar-android.png" width="1196" height="1334" loading="lazy" decoding="async" alt="Instalação no Android em dois passos: 1, o menu ⋮ do Chrome com Adicionar à tela inicial; 2, a janela Instalar aplicativo, com Meus Envelopes, o endereço do app e o botão Instalar."></a><p class="capture-unavailable"><span class="capture-icon" aria-hidden="true"></span><span>Imagem indisponível. Conecte-se à internet e reabra o assunto para carregá-la.</span></p>
+                            <figcaption>Toque ou clique na imagem para ampliar.</figcaption>
+                        </figure>
+                    </section>
+                    <section class="task" id="instalar-computador" data-entry data-keywords="instalar computador notebook mac windows chrome edge safari dock atalho janela própria navegador">
+                        <h3>Instalar no computador</h3>
+                        <p data-answer>No Chrome ou no Edge, use o ícone de instalar na barra de endereço ou a opção de instalar no menu. No Safari do Mac (macOS 14 ou mais recente), use <strong>Arquivo → Adicionar ao Dock</strong>.</p>
+                        <p>O app abre numa janela própria, como os outros programas. Se preferir, ele também funciona direto no navegador, sem instalar.</p>
+                    </section>
+                    <section class="task" id="atualizar-app" data-entry data-keywords="atualizar atualização versão nova novidade reabrir fechar app instalado cache informações ícone tela de início reinstalar">
+                        <h3>Receber uma versão nova</h3>
+                        <p data-answer>Abra o app com internet. A versão nova é baixada em segundo plano e entra na abertura seguinte: feche o app por completo e abra de novo.</p>
+                        <p>Para fechar por completo no celular, abra a troca de apps e deslize o Envelopes para cima. Depois, confira o número da versão em <strong>Informações do app</strong>, no menu. Os seus dados continuam.</p>
+                        <p class="tip">Antes de uma atualização, vale salvar um backup.</p>
+                        <p>No iPhone, o ícone da Tela de Início não muda com uma atualização. Para ver um ícone novo, salve um backup completo, remova o app da Tela de Início, instale de novo e restaure o backup: remover o app apaga os dados dele no aparelho. No Android, o ícone costuma se atualizar sozinho.</p>
+                    </section>
+                    <section class="task" id="privacidade" data-entry data-keywords="privacidade dados pessoais segurança lgpd servidor coleta rastreamento publicidade anúncios armazenamento local aparelho backup">
+                        <h3>Privacidade</h3>
+                        <p data-answer>Os seus dados financeiros ficam só no seu aparelho, guardados pelo navegador ou pelo app instalado. O Meus Envelopes não tem cadastro, não envia os seus dados a nenhum servidor e não usa publicidade nem rastreamento.</p>
+                        <ul class="actions">
+                            <li><strong>Site.</strong> O site que entrega o app pode registrar dados técnicos de acesso, como em qualquer página da internet (por exemplo, o endereço IP). Os seus dados financeiros não passam por ele.</li>
+                            <li><strong>Backups.</strong> São arquivos que você salva onde quiser. Eles têm os seus dados em texto, sem senha: guarde-os com cuidado.</li>
+                            <li><strong>Aparelho.</strong> Limpar os dados do navegador, apagar o app instalado ou usar <strong>Redefinir aplicativo</strong> apaga os dados daquele aparelho. Quem usa o seu aparelho também pode abrir o app; <strong>Ocultar valores</strong> ajuda a usá-lo em público.</li>
+                        </ul>
+                    </section>
+                    <section class="task" id="termos-de-uso" data-entry data-keywords="termos uso condições licença direitos autorais reservados gratuito pessoal garantia responsabilidade copiar vender">
+                        <h3>Termos de uso</h3>
+                        <p data-answer>O Meus Envelopes é gratuito para uso pessoal. Os direitos são reservados ao autor: não é permitido reproduzir, adaptar, redistribuir ou vender o app ou o seu código sem autorização.</p>
+                        <ul class="actions">
+                            <li>O app é oferecido como está, sem garantia de funcionamento contínuo ou livre de erros.</li>
+                            <li>É uma ferramenta de organização pessoal. Os cálculos e as projeções não são aconselhamento financeiro.</li>
+                            <li>Os dados ficam no seu aparelho, e os backups são de sua responsabilidade. O autor não responde por perdas de dados nem por decisões tomadas com base no app.</li>
+                            <li>O app e estes termos podem mudar em versões novas. Usar o app significa aceitar os termos da versão em uso.</li>
+                        </ul>
+                        <p>© 2026 Ricardo Soares. Todos os direitos reservados.</p>
+                    </section>
+                    <section class="task" id="novidades" data-entry data-keywords="novidades versões histórico mudanças atualizações o que mudou lançamento changelog 2027 nova interface">
+                        <h3>Novidades das versões</h3>
+                        <p data-answer>Um resumo do que cada versão principal trouxe. A versão em uso aparece em <strong>Informações do app</strong>, no menu.</p>
+                        <ul class="actions">
+                            <li><strong>2027.44.</strong> Em <strong>Outros compromissos</strong>, o vencimento pode ficar em branco: vale até o fim do mês. No fim de <strong>Contas → Tudo</strong>, uma nota curta lembra como marcar uma conta como paga. O campo em que você digita fica com a linha um pouco mais firme. <strong>Primeiros passos</strong> ajuda a escolher entre envelope, compromisso e plano, e esta lista mostra as versões mais recentes, com as anteriores logo abaixo.</li>
+                            <li><strong>2027.43.</strong> A animação de plano concluído cabe no cartão mesmo quando o plano tem só o nome. As listas de escolha têm a mesma seta em qualquer aparelho, a busca dentro do envelope segue o visual da Busca, junto com a escolha do período, os botões como <strong>+ Definir início</strong> ficam mais fáceis de tocar e, em <strong>Programação</strong>, o reajuste e o encerramento aparecem separados.</li>
+                            <li><strong>2027.42.</strong> Os seletores (como <strong>Resumo</strong> e <strong>Gráficos</strong>) e a lupa da busca no envelope ficam arredondados, no formato da barra de baixo, e os cartões de Planos acompanham os outros cartões. Neste manual, as imagens ficam sem o bloco em volta, só com um contorno fino.</li>
+                            <li><strong>2027.41.</strong> Ao fazer um backup, um aviso curto confirma: <strong>Backup salvo</strong> ou, no computador, <strong>Backup baixado</strong>; feche pelo X ou puxe para baixo. Se o backup foi feito pelo menu, o menu fecha. No Histórico, a forma de pagamento aparece ao lado da data. Em Contas, as atrasadas mostram <strong>Vencida</strong> e as pagas até o vencimento, <strong>em dia</strong>. Na busca, as contas mostram o vencimento. Os blocos do Resumo ficam mais arredondados, como os do Início, e a hora, a data e a forma de pagamento dos gastos ficam um pouco maiores. Em <strong>Outros compromissos</strong>, o nome de cada item fica do mesmo tamanho das outras listas.</li>
+                            <li><strong>2027.40.</strong> O menu ganhou <strong>Avisos</strong>: aparece só quando há algo pendente, como um novo ciclo ou o backup, e continua lá mesmo depois de fechar o aviso da tela inicial. Um ponto no botão do menu indica aviso novo. O lembrete de backup passa a ser a cada 15 dias. No computador, a linha do resumo fica à esquerda, <strong>Gastos avulsos</strong> vira o último cartão, depois dos envelopes, e a barra do envelope excedido ganha as pontas arredondadas. No menu, a data do último backup fica alinhada aos itens. Em <strong>Como você pagou</strong>, os ícones ficam maiores. A barra inferior some no mesmo tempo em que volta, descendo de forma visível. Ao excluir um envelope, ele desfoca e some, como o novo aparece; no celular, a tela rola até o envelope criado ou excluído para mostrar o efeito, e os de baixo sobem deslizando. Ao abrir ou atualizar, o app aparece já pronto, sem um desenho provisório antes.</li>
+                        </ul>
+                        <!-- 2027.44: as versões recentes à vista; as anteriores num bloco recolhido (o texto continua na busca). -->
+                        <details class="older-versions">
+                            <summary><span class="older-chevron" aria-hidden="true"></span>Versões anteriores</summary>
+                            <ul class="actions">
+                                <li><strong>2027.39.</strong> Na barra inferior, o destaque arrastado segue o dedo, sem paradinha nem pulso, e fica um pouco mais firme. No celular, a palavra <strong>excedido</strong> dos envelopes fica em cinza; o valor continua em vermelho.</li>
+                                <li><strong>2027.38.</strong> A observação dos planos mostra a contagem perto do limite de 300 caracteres. O aviso de envelope excluído fica 12 segundos; no celular, ele e o de conta paga podem ser puxados para baixo para sumir antes. Na busca, os assuntos do manual têm o ícone de livro aberto.</li>
+                                <li><strong>2027.37.</strong> A busca ganhou a opção <strong>Ajuda</strong>: procura nos ajustes e neste manual. Tocar num resultado abre o ajuste ou o assunto.</li>
+                                <li><strong>2027.36.</strong> Na barra inferior, o destaque arrastado ficou um pouco menor e não encosta mais na borda. A paradinha em cada opção continua ao deslizar devagar e quase some ao deslizar rápido, sem trepidar.</li>
+                                <li><strong>2027.35.</strong> Em <strong>Contas › Tudo</strong>, o risco que separa as semanas no calendário ficou mais curto e mais claro. Na barra inferior, o destaque arrastado ficou quase igual ao parado, e a paradinha em cada opção, um pouco mais leve.</li>
+                                <li><strong>2027.34.</strong> No computador, clicar e segurar uma linha de Receitas, Despesas fixas, Parcelamentos ou Outros compromissos mostra o mesmo fundo leve do celular, também com o menu aberto; só passar o mouse continua mostrando a mãozinha e o ⋯. Na barra inferior, o destaque arrastado ficou menos transparente e dá uma paradinha mais clara, com um pulso curto, ao passar por cada opção.</li>
+                                <li><strong>2027.33.</strong> <strong>Buscar</strong> passou para dentro da barra inferior, como quinta opção. Ao deslizar o dedo pela barra, o destaque fica dentro dela, dá uma paradinha em cada opção e fica um pouco mais transparente. Deslizar para cima ou para baixo começando na barra, ou tocar nela enquanto a tela ainda rola depressa, não abre mais nenhuma opção. O realce ao tocar ou segurar um gasto ou uma conta ficou mais claro e com cantos arredondados.</li>
+                                <li><strong>2027.32.</strong> A barra inferior ficou um pouco mais alta e ganhou a lupa ao lado, que abre <strong>Buscar</strong> em qualquer tela; ao deslizar o dedo pela barra, o destaque cresce como uma peça de vidro. Em Receitas, Despesas fixas, Parcelamentos e Outros compromissos, tocar na linha abre a edição, e tocar e segurar abre as opções. Ao trocar o banco de uma compra, o app pergunta se a troca vale para as outras compras do mesmo banco. <strong>Diners Club</strong> e <strong>Pão de Açúcar</strong> entraram nas sugestões.</li>
+                                <li><strong>2027.31.</strong> No iPhone, cabe cerca do dobro de dados: emojis e símbolos passam a ser gravados com caracteres simples. O aviso de espaço aparece em 2 MB. Pelo navegador, a tela inicial avisa quando há alterações sem backup, com <strong>Fazer backup</strong> e <strong>Como instalar</strong>. Novo assunto: <strong>Usar pelo navegador</strong>.</li>
+                                <li><strong>2027.30.</strong> Em <strong>Banco / Cartão</strong>, mais bancos e as bandeiras nas sugestões, com atalhos como <strong>bb</strong> e <strong>amex</strong>. O total das compras parceladas aparece como aproximado (≈), e a primeira parcela mostra o mês atual em cinza. Ao abrir um banco a partir de Contas, o destaque das compras ficou mais claro.</li>
+                                <li><strong>2027.29.</strong> Quem abre o app pela primeira vez vê uma apresentação curta, em cinco cartões; dá para marcar <strong>Não mostrar novamente</strong>. Em Despesas fixas, Receitas, Parcelamentos e Outros compromissos, a lista termina no último item, o valor fica em cima e as informações embaixo, separadas por "·". No Histórico e na Projeção, os bancos ficam mais separados.</li>
+                                <li><strong>2027.28.</strong> Histórico e Projeção mais fáceis de ler: os totais do mês sem caixas, os nomes em destaque e as datas, formas de pagamento e parcelas em cinza, e os títulos das categorias da Projeção sem faixa. Os bancos ganham o ícone de cartão do app. A animação de plano concluído começa mais cedo.</li>
+                                <li><strong>2027.27.</strong> Em <strong>Contas</strong> e nos <strong>Vencimentos</strong>, os parcelamentos do mesmo banco ou cartão com o mesmo vencimento viram uma linha só, como a fatura; tocar nela abre o bloco do banco em <strong>Parcelamentos</strong>. O calendário de Contas ganha um risco discreto entre domingo e segunda. Ao concluir um plano, a barra completa, o cartão embaça de leve e o visto é desenhado; a confirmação agora pergunta <strong>Concluir plano?</strong>.</li>
+                                <li><strong>2027.26.</strong> Ao reabrir a busca, a pesquisa anterior continua com o texto já selecionado: basta digitar para começar uma busca nova, sem apagar nada. No computador, o bloco de <strong>Gastos avulsos</strong> da tela inicial ganha o mesmo cartão dos envelopes.</li>
+                                <li><strong>2027.25.</strong> Com o menu de um gasto aberto, tocar em outro gasto só fecha o menu, como nos menus do sistema; toque de novo para abri-lo. No iPhone, o gasto que fica embaixo do menu não acende mais ao tocar numa opção.</li>
+                                <li><strong>2027.24.</strong> Correção no iPhone: ao tocar numa opção do menu de um gasto ou de uma conta (pelo <strong>⋯</strong> ou tocando e segurando), às vezes o toque ia para o item que estava embaixo do menu, abrindo a edição no lugar de excluir, ou não fazia nada. Agora a opção tocada é sempre a executada.</li>
+                                <li><strong>2027.23.</strong> No computador, o <strong>⋯</strong> volta aos gastos dos envelopes e aos avulsos: aparece ao passar o mouse sobre o gasto. No celular continua sem ⋯, com as opções ao tocar e segurar. O aviso embaixo da lista explica o jeito de cada aparelho.</li>
+                                <li><strong>2027.22.</strong> Nos gastos dos envelopes e nos avulsos, o <strong>⋯</strong> saiu: tocar num gasto abre a edição, e tocar e segurar abre as opções (no computador, também o botão direito). Os ícones de pagamento ficaram maiores e mais escuros, com o Pix desenhado em traço como os outros, e a linha de baixo mostra a hora antes da forma de pagamento. No celular, segurar o dedo não seleciona mais o texto das telas; os campos de digitação continuam como antes.</li>
+                                <li><strong>2027.21.</strong> Ícone novo do app, também no topo do menu e no Android, onde agora preenche o formato do aparelho. No celular e no tablet, o destaque da barra inferior desliza de uma área para a outra, o ícone afunda de leve ao toque e dá para deslizar o dedo pela barra e soltar na área desejada. Imagens do manual atualizadas.</li>
+                                <li><strong>2027.20.</strong> <strong>Escolher mês</strong> mostra 3 meses previstos, o mês atual e os 3 últimos encerrados, com <strong>Ver todos os meses</strong> para abrir o Histórico e projeção. O menu ganha mais espaço entre os itens. O tema Rosa fica num tom orquídea, que não se confunde com o vermelho dos alertas. No envelope aberto e nos Gastos avulsos, tocar no nome no topo volta ao início da lista. Na exportação e na importação, as contas pagas acompanham as próprias contas, sem opção separada. Ao abrir a data de um gasto, os rótulos <strong>Data do gasto</strong> e <strong>Hora</strong> ficam mais espaçados dos campos.</li>
+                                <li><strong>2027.19.</strong> Ao digitar o valor de um gasto, a linha abaixo do campo não some mais ao digitar a vírgula e usa textos curtos: <strong>Restarão R$ …</strong> ou <strong>Ficará excedido em R$ …</strong>.</li>
+                                <li><strong>2027.18.</strong> O olho de <strong>Ocultar valores</strong> volta para o cartão do saldo, ao lado de <strong>Disponível nos envelopes</strong>. Na tela <strong>Mês</strong>, os itens dos grupos ficam um pouco maiores. Em Ajustes, <strong>Importar backup</strong> fica neutro. No celular e no tablet, <strong>Registrar gasto</strong> abre sem o teclado: toque em <strong>Valor</strong> para digitar.</li>
+                                <li><strong>2027.17.</strong> No navegador, o manual mantém uma faixa fina no topo ao rolar, com <strong>Voltar ao app</strong>, e tocar nela volta ao início. O aviso de outra janela aparece mesmo com uma janela de ajuste aberta, o menu ⋯ não fecha mais sozinho com pequenas mudanças da tela e importar um arquivo inválido mostra uma mensagem em português.</li>
+                                <li><strong>2027.16.</strong> Modo escuro em todos os textos e nas caixas de seleção. Um aviso quando os dados mudam em outra janela, para nada ser gravado por cima. As contas não marcadas do mês anterior continuam em Atrasadas. Na planilha, <strong>Não marcada</strong> nos meses encerrados e média só dos meses encerrados. No manual, este assunto; no app instalado, tocar na barra do manual volta ao início.</li>
+                                <li><strong>2027.15.</strong> Em Contas, o destaque do dia tocado aparece mais cedo.</li>
+                                <li><strong>2027.14.</strong> Textos do Histórico e da Projeção um pouco maiores.</li>
+                                <li><strong>2027.12.</strong> Faixas de Desfazer escuras, 15 ícones para os envelopes (novos: Casa, Lazer, Viagem, Pets e Roupas) e, em Contas, o toque num dia primeiro rola até as contas e depois as destaca.</li>
+                                <li><strong>2027.11.</strong> Marcar contas como pagas ou recebidas em Contas › Tudo, com Atrasadas, Pagas e recebidas e Desfazer. Os vencimentos da tela inicial mostram só o que falta pagar.</li>
+                                <li><strong>2027.10.</strong> Exportação em planilha (.xlsx), com período de 1, 3 ou 12 meses, e sugestões de descrição ao registrar um gasto.</li>
+                                <li><strong>2027.6.</strong> Busca pela data do gasto e os gastos recentes ao abrir a busca.</li>
+                                <li><strong>2027.5.</strong> Descrição do gasto com até 100 caracteres.</li>
+                                <li><strong>2027.3.</strong> Escolher mês pelo topo, busca em todo o app, seleção de vários gastos para mover ou excluir e Gráficos em cartões.</li>
+                                <li><strong>2027.2.</strong> No computador, a tela inicial em blocos; o ⋯ em cada linha para editar e excluir; e Ajustes no lugar de Configurações.</li>
+                                <li><strong>2027.1.</strong> Nova interface: barra inferior com Início, Mês, Contas e Planos, menu lateral nas telas largas, Registrar gasto com fichas de destino e Contas › Tudo.</li>
+                                <li><strong>7.5.</strong> Ajustes no iPhone com o app instalado, destaque do envelope recém-criado e selo de plano concluído. Ao concluir um plano, a compra pode ir direto para Gastos avulsos.</li>
+                                <li><strong>7.4.</strong> Receitas na Análise Visual, ícones novos para os Planos, menu de opções refinado e um caminho de restauração quando parte dos dados não pode ser lida.</li>
+                                <li><strong>7.3.</strong> Receitas, Ocultar valores, Próximos vencimentos e a escolha da aparência.</li>
+                                <li><strong>7.2.</strong> Planos, menu lateral e o manual no tema do app.</li>
+                                <li><strong>Antes da 7.2.</strong> O manual de uso, o tema Neutro, os reembolsos e o cenário ajustável da Projeção, o Consolidado do mês, a busca nos históricos, a recorrência e o reajuste das despesas fixas e os parcelamentos organizados por banco.</li>
+                            </ul>
+                        </details>
+                        <p class="tip">Houve várias outras versões entre essas, com correções e ajustes menores, e algumas versões de teste que não chegaram a ser publicadas.</p>
+                    </section>
+                </div>
+            </details>
+        </div>
+    </main>
+
+    <footer class="site-footer shell"><p>Meus Envelopes · Imagens com dados de exemplo</p></footer>
+
+    <dialog class="viewer" id="capture-viewer" aria-labelledby="viewer-title">
+        <div class="viewer-toolbar">
+            <span id="viewer-title">Captura do aplicativo</span>
+            <button type="button" class="text-button" id="zoom-image" aria-pressed="false">Ampliar</button>
+            <button type="button" class="icon-button" id="close-viewer" aria-label="Fechar imagem" title="Fechar imagem" autofocus><span class="close-icon" aria-hidden="true"></span></button>
+        </div>
+        <div class="viewer-surface"><img alt=""></div>
+        <p class="viewer-caption"></p>
+    </dialog>
+</body>
+</html>
