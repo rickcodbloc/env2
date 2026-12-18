@@ -902,26 +902,9 @@
          */
         @media (max-width: 600px) {
 
-            .modal-overlay:not(#modal-custom-confirm):not(#modal-restore):not(#modal-cycle-required):not(#modal-onboarding) > .modal-content,
-            #projection-scenario {
+            .modal-overlay:not(#modal-custom-confirm):not(#modal-restore):not(#modal-cycle-required):not(#modal-onboarding) > .modal-content {
                 padding-left: 20px;
                 padding-right: 20px;
-            }
-
-            /*
-             * "Ajustar cenário" usa um diálogo nativo, sem modal-overlay.
-             * Mantém a centralização e considera a maior área segura lateral.
-             */
-            #projection-scenario {
-                width: min(
-                    480px,
-                    calc(
-                        100% - 32px - 2 * max(
-                            env(safe-area-inset-left, 0px),
-                            env(safe-area-inset-right, 0px)
-                        )
-                    )
-                );
             }
         }
 
@@ -2205,9 +2188,6 @@
 
         /* O diálogo nativo mantém o foco no cenário e retorna ao acionador ao fechar. */
         .projection-dialog {
-            width: min(480px, calc(100% - 32px));
-            max-height: 88dvh;
-            margin: auto;
             opacity: 1;
             transform: none;
             color: var(--text-main);
@@ -2217,9 +2197,9 @@
         #projection-scenario-title:focus,
         #monthly-projection-title:focus { outline: none; }
         .projection-dialog::backdrop {
-            background: rgba(0,0,0,0.55);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
+            background: rgba(0, 0, 0, 0.42);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
         }
         /* Controles de expansão do cenário: o texto pode quebrar e toda a linha recebe o toque. */
         .projection-scenario-adjustments { margin-bottom: 16px; }
@@ -4387,25 +4367,42 @@
            reembolso em edição tem linhas na cor do tema em cima e embaixo e um fundo bem sutil; os campos dentro dele
            ficam num branco levemente mais fechado. 2027.14: o bloco acompanha a margem do conteúdo da janela, em vez
            de ir até as bordas; os campos ficam a 12px das laterais do bloco. */
-        #projection-scenario { --scenario-pad: 24px; --scenario-line: color-mix(in srgb, var(--text-main) 16%, transparent); }
-        @media (max-width: 600px) { #projection-scenario { --scenario-pad: 20px; } }
+        #projection-scenario { --scenario-line: color-mix(in srgb, var(--text-main) 16%, transparent); }
         #projection-scenario .projection-filter-group { margin: 0 0 4px; padding: 14px 0 0; border-top: 1.5px solid var(--scenario-line); }
         /* O título da seção fica abaixo da linha (sem cortá-la, como faz a legenda nativa). */
         #projection-scenario .projection-filter-group legend { float: left; width: 100%; margin: 0 0 6px; padding: 0; }
         #projection-scenario .projection-filter-group legend + * { clear: both; }
         #projection-scenario .projection-reimbursements { margin-top: 12px; padding-top: 14px; border-top: 1.5px solid var(--scenario-line); }
-        /* 2027.44: quadro quase cinza, com um toque do tema (3%), e linhas mais suaves (45% → 22%); os campos ficam na cor do
-           cartão e se destacam do quadro, como nos formulários agrupados. O campo desativado ("Até") mantém o fundo apagado. */
         #projection-scenario .projection-reimbursement-editor {
             margin: 8px 0 0;
             padding: 12px;
-            border-top: 1.5px solid color-mix(in srgb, var(--primary) 22%, transparent);
-            border-bottom: 1.5px solid color-mix(in srgb, var(--primary) 22%, transparent);
-            background-color: color-mix(in srgb, var(--primary) 3%, color-mix(in srgb, var(--text-main) 4%, var(--card-bg)));
+            border-top: 1.5px solid color-mix(in srgb, var(--primary) 45%, transparent);
+            border-bottom: 1.5px solid color-mix(in srgb, var(--primary) 45%, transparent);
+            background-color: color-mix(in srgb, var(--primary) 4%, var(--card-bg));
         }
         #projection-scenario .projection-reimbursement-editor[hidden] { display: none; }
-        #projection-scenario .projection-reimbursement-editor input:not(:disabled),
-        #projection-scenario .projection-reimbursement-editor select:not(:disabled) { background-color: var(--card-bg); }
+        #projection-scenario .projection-reimbursement-editor input,
+        #projection-scenario .projection-reimbursement-editor select { background-color: color-mix(in srgb, var(--card-bg) 98%, var(--text-main)); }
+        /* 2027.44 (opção D): no claro, o quadro fica no cinza neutro do app (--fill-soft, o da busca e dos botões) e os campos
+           ativos na cor do cartão (brancos), destacados como nos formulários agrupados; as linhas ficam mais suaves (22% do
+           tema). O "Até" desativado mantém #projection-reimbursement-end:disabled. No escuro, nada muda: o quadro continua
+           como antes (campos um pouco mais claros que o fundo, nunca mais escuros). */
+        body:not([data-color-mode="dark"]) #projection-scenario .projection-reimbursement-editor {
+            border-top-color: color-mix(in srgb, var(--primary) 22%, transparent);
+            border-bottom-color: color-mix(in srgb, var(--primary) 22%, transparent);
+            background-color: var(--fill-soft);
+        }
+        body:not([data-color-mode="dark"]) #projection-scenario .projection-reimbursement-editor input:not(:disabled),
+        body:not([data-color-mode="dark"]) #projection-scenario .projection-reimbursement-editor select:not(:disabled) { background-color: var(--card-bg); }
+        @media (prefers-color-scheme: dark) {
+            body:not([data-color-mode="light"]) #projection-scenario .projection-reimbursement-editor {
+                border-top-color: color-mix(in srgb, var(--primary) 45%, transparent);
+                border-bottom-color: color-mix(in srgb, var(--primary) 45%, transparent);
+                background-color: color-mix(in srgb, var(--primary) 4%, var(--card-bg));
+            }
+            body:not([data-color-mode="light"]) #projection-scenario .projection-reimbursement-editor input:not(:disabled),
+            body:not([data-color-mode="light"]) #projection-scenario .projection-reimbursement-editor select:not(:disabled) { background-color: color-mix(in srgb, var(--card-bg) 98%, var(--text-main)); }
+        }
         #projection-scenario .projection-reimbursement-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         @media (max-width: 23em) { #projection-scenario .projection-reimbursement-fields { grid-template-columns: minmax(0, 1fr); } }
 
@@ -4641,6 +4638,48 @@
                 box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
                 transform: translateY(calc(50vh + 50%));
             }
+        }
+
+        /* 2027.45 · Ajustar cenário como folha, com o mesmo desenho, entrada, traço e arraste das folhas acima. Continua um
+           <dialog> nativo aberto com showModal(): a camada superior, o foco preso, o Esc, a volta do foco ao botão e o fechamento
+           pelo aviso de outra janela (seção 62.2) seguem como estavam. Celular: largura total, presa à base; 640 a 767 px: até
+           600 px na base; a partir de 768 px: no centro, como as outras. A saída (0,16 s) é feita em closeProjectionScenario.
+           O teclado do celular fica por conta do navegador, como nas outras folhas (subir a janela foi testado e descartado na
+           2027.13). Com "Reduzir movimento", abre e fecha sem animação. */
+        #projection-scenario {
+            width: 100%;
+            max-width: none;
+            max-height: calc(100% - env(safe-area-inset-top) - 10px);
+            margin: auto 0 0;
+            padding: 26px 20px max(22px, calc(env(safe-area-inset-bottom) + 14px));
+            border-bottom: 0;
+            border-radius: 26px 26px 0 0;
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.18);
+            transition: transform 0.36s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+        #projection-scenario[open] { animation: scenario-sheet-in 0.36s cubic-bezier(0.32, 0.72, 0, 1); }
+        #projection-scenario[open]::backdrop { animation: scenario-backdrop-in 0.13s ease; }
+        #projection-scenario.is-closing { pointer-events: none; }
+        #projection-scenario.is-closing::backdrop { opacity: 0; transition: opacity 0.16s ease-in; }
+        @keyframes scenario-sheet-in { from { transform: translateY(100%); } }
+        @keyframes scenario-sheet-in-center { from { transform: translateY(calc(50vh + 50%)); } }
+        @keyframes scenario-backdrop-in { from { opacity: 0; } }
+        @media (min-width: 640px) {
+            #projection-scenario { max-width: 600px; max-height: calc(100% - 24px); margin: auto auto 0; padding-left: 28px; padding-right: 28px; }
+        }
+        @media (min-width: 768px) {
+            #projection-scenario {
+                max-height: calc(100% - 48px);
+                margin: auto;
+                padding-bottom: 24px;
+                border-bottom: 1px solid var(--border-color);
+                border-radius: 26px;
+                box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+            }
+            #projection-scenario[open] { animation-name: scenario-sheet-in-center; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #projection-scenario, #projection-scenario::backdrop { transition: none !important; animation: none !important; }
         }
 
         /* 2027.16 · Aviso de dados alterados em outra janela: cobre o app inteiro até a janela ser atualizada. */
@@ -6098,7 +6137,7 @@
                     <p>Use o app em uma única aba ou janela por vez, para não perder alterações.</p>
 
                     <div style="border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 4px; font-size: 0.85rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;">
-                        <span><strong>Versão:</strong> 2027.44</span>
+                        <span><strong>Versão:</strong> 2027.45</span>
                         <span>© 2026 Ricardo Soares. Todos os direitos reservados.</span>
                         <span>Uso pessoal gratuito. É proibido reproduzir, adaptar, redistribuir ou vender o código-fonte sem autorização.</span>
                     </div>
@@ -14954,19 +14993,37 @@
             }
             renderMonthlyProjection();
 
-            if (pointerApply) {
-                event.preventDefault();
-                closeProjectionScenario(true);
-            }
+            // 2027.45: o envio não fecha o diálogo sozinho; a folha sai descendo, como em Cancelar.
+            event.preventDefault();
+            closeProjectionScenario(pointerApply);
         };
 
-        const closeProjectionScenario = (focusTitle) => {
-            document.getElementById('projection-scenario').close();
-            if (focusTitle) {
-                // O diálogo devolve o foco ao botão ao fechar. Por isso o título recebe o foco depois.
-                document.getElementById('monthly-projection-title').focus({ preventScroll: true });
-            }
+        // 2027.45: a folha desce (0,16 s, como as outras) e só então o diálogo fecha. fromY é a posição deixada pelo arraste.
+        const closeProjectionScenario = (focusTitle, fromY = 0) => {
+            const dialog = document.getElementById('projection-scenario');
+            if (!dialog.open || dialog.classList.contains('is-closing')) return;
+            let exit = null;
+            const finish = () => {
+                dialog.classList.remove('is-closing');
+                dialog.close();
+                exit?.cancel();
+                if (focusTitle) {
+                    // O diálogo devolve o foco ao botão ao fechar. Por isso o título recebe o foco depois.
+                    document.getElementById('monthly-projection-title').focus({ preventScroll: true });
+                }
+            };
+            if (uiMotionPreference.matches || typeof dialog.animate !== 'function') { finish(); return; }
+            dialog.classList.add('is-closing');
+            const away = window.matchMedia('(min-width: 768px)').matches ? 'translateY(calc(50vh + 50%))' : 'translateY(100%)';
+            exit = dialog.animate([{ transform: `translateY(${fromY}px)` }, { transform: away }],
+                { duration: 160, easing: 'ease-in', fill: 'forwards' });
+            exit.finished.then(finish, finish);
         };
+        // Esc também sai descendo.
+        document.getElementById('projection-scenario').addEventListener('cancel', (event) => {
+            event.preventDefault();
+            closeProjectionScenario(false);
+        });
 
         const restoreProjectionScenario = (event) => {
             const pointerRestore = event.detail > 0 || event.pointerType === 'touch';
@@ -16232,16 +16289,16 @@
         (() => {
             // 2027.29: a apresentação inicial também é uma janela central, sem o traço de arrastar.
             const centered = new Set(['modal-custom-confirm', 'modal-restore', 'modal-cycle-required', 'modal-onboarding']);
-            modalElements.forEach(modal => {
-                const content = modal.querySelector(':scope > .modal-content');
-                if (!content || centered.has(modal.id)) return;
+            // 2027.45: o mesmo traço serve às folhas e a Ajustar cenário (<dialog>). isTop diz se a folha está na frente;
+            // close(dy) fecha como o Escape, partindo da posição do arraste.
+            const attachSheetGrabber = (content, isTop, close) => {
                 const grabber = document.createElement('div');
                 grabber.className = 'sheet-grabber';
                 grabber.setAttribute('aria-hidden', 'true');
                 content.prepend(grabber);
                 let drag = null;
                 grabber.addEventListener('pointerdown', event => {
-                    if (!event.isPrimary || event.button > 0 || modal !== getTopModal()) return;
+                    if (!event.isPrimary || event.button > 0 || !isTop()) return;
                     drag = { id: event.pointerId, y: event.clientY, time: event.timeStamp, dy: 0 };
                     try { grabber.setPointerCapture(event.pointerId); } catch (ignored) { /* segue sem captura */ }
                     content.classList.add('is-dragging');
@@ -16259,13 +16316,22 @@
                     content.style.removeProperty('transform');
                     const velocity = dy / Math.max(1, event.timeStamp - time);
                     if (event.type === 'pointerup' && (dy > 110 || (dy > 30 && velocity > 0.6))
-                        && modal === getTopModal() && !cancelReorderGesture) closeModal(modal.id);
+                        && isTop() && !cancelReorderGesture) close(dy);
                 };
                 grabber.addEventListener('pointerup', finish);
                 grabber.addEventListener('pointercancel', finish);
                 // 2027.6: se o toque for perdido no meio do arraste, a folha volta ao lugar (sem fechar).
                 grabber.addEventListener('lostpointercapture', event => { if (event.target === grabber) finish(event); });
+            };
+            modalElements.forEach(modal => {
+                const content = modal.querySelector(':scope > .modal-content');
+                if (!content || centered.has(modal.id)) return;
+                attachSheetGrabber(content, () => modal === getTopModal(), () => closeModal(modal.id));
             });
+            const scenario = document.getElementById('projection-scenario');
+            // Arrastar para fechar equivale a Cancelar.
+            attachSheetGrabber(scenario, () => scenario.open && !scenario.classList.contains('is-closing'),
+                dy => closeProjectionScenario(true, dy));
         })();
 
         // =====================================================================

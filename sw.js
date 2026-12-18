@@ -1,6 +1,6 @@
-// v2027.44 (app 2027.44): em Outros compromissos, vencimento em branco vale até o fim do mês (grava 31); manual com o guia de envelope, compromisso ou plano e as Novidades recentes à vista; seletores de período sem estilo escrito no HTML; nota curta no fim de Contas › Tudo; linha de 1,5 px nos campos em uso; quadro de reembolso quase cinza; dados e backup sem mudança (v15).
+// v2027.45 (app 2027.45): Ajustar cenário vira folha como as outras janelas (largura total no celular, presa à base, cantos só em cima, sobe de baixo, traço para arrastar e fechar; no computador, no centro); dados e backup sem mudança (v15).
 // Versões anteriores do cache: Historico_Cache_Service_Worker.md (consulta; fora do cache do app).
-const CACHE_NAME = 'envelopes-cache-v2027-44';
+const CACHE_NAME = 'envelopes-cache-v2027-45';
 // A raiz do escopo é o endereço canônico, sem redirecionamento de index.html.
 const APP_SHELL_URL = new URL('./', self.registration.scope).href;
 const APP_SHELL_REQUEST = new Request(APP_SHELL_URL, { cache: 'reload', redirect: 'error' });
