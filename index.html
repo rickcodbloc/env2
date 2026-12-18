@@ -7396,7 +7396,8 @@
         };
         // 2027.47: Parcelamentos e Outros compromissos dizem qual campo falta ou está errado, na ordem do formulário,
         // em vez de "Preencha todos os campos obrigatórios corretamente.". As regras são as mesmas.
-        const installmentFormError = (section, { name, amount, dueDateDay, currentInstallment, totalInstallments, firstDueMonth }) => {
+        // keptMonth: o mês já gravado (edição), sempre aceito; installment: parcelado (o aviso lembra a Parcela atual).
+        const installmentFormError = (section, { name, amount, dueDateDay, currentInstallment, totalInstallments, firstDueMonth, keptMonth, installment }) => {
             const hit = [
                 [!name, 'name', section === 'credit' ? 'Informe o nome da compra.' : 'Informe o nome do compromisso.'],
                 [!Number.isFinite(amount) || amount <= 0, 'amount', 'Informe um valor maior que zero.'],
@@ -7404,7 +7405,9 @@
                 [currentInstallment === null, 'current', 'Informe a parcela atual.'],
                 [totalInstallments === null, 'total', 'Informe o total de parcelas.'],
                 [currentInstallment > totalInstallments + 1, 'current', 'A parcela atual não pode passar do total de parcelas.'],
-                [firstDueMonth === undefined, 'first-month', 'Informe o mês no formato MM/AAAA.']
+                [firstDueMonth === undefined, 'first-month', 'Informe o mês no formato MM/AAAA.'],
+                [firstDueMonth && firstDueMonth < getMonthKey() && firstDueMonth !== keptMonth, 'first-month',
+                    installment ? 'Escolha o mês atual ou um mês futuro. Se já começou, informe a parcela atual.' : 'Escolha o mês atual ou um mês futuro.']
             ].find(([fails]) => fails);
             if (!hit) return false;
             alert(hit[2]);
@@ -12808,6 +12811,14 @@
                 document.getElementById('fixed-item-first-month').focus();
                 return;
             }
+            // 2027.47: o início é o mês atual ou um futuro (o mês fechado não muda e o passado não teria efeito). Na edição,
+            // o mês já gravado continua aceito; a regra vale para cadastro novo ou mês trocado, como na Receita "Uma vez".
+            if (firstDueMonth && firstDueMonth < getMonthKey() && firstDueMonth !== existing?.firstDueMonth) {
+                document.getElementById('fixed-recurrence-options').open = true;
+                alert('Escolha o mês atual ou um mês futuro.');
+                document.getElementById('fixed-item-first-month').focus();
+                return;
+            }
             const intervalMonths = Number(document.getElementById('fixed-item-interval').value);
             if (!Number.isInteger(intervalMonths) || intervalMonths < 1 || intervalMonths > 12) {
                 document.getElementById('fixed-recurrence-options').open = true;
@@ -13115,6 +13126,11 @@
             }
             if ((once || intervalMonths > 1) && !firstDueMonth) {
                 showRecurrenceError(once ? 'Informe o mês/ano do recebimento.' : 'Informe o mês/ano do primeiro recebimento para essa recorrência.');
+                return;
+            }
+            // 2027.47: como nas Despesas fixas; "Uma vez" mantém a regra própria, mais abaixo.
+            if (!once && firstDueMonth && firstDueMonth < getMonthKey() && firstDueMonth !== existing?.firstDueMonth) {
+                showRecurrenceError('Escolha o mês atual ou um mês futuro.');
                 return;
             }
             let dueDateDay = null;
@@ -13776,7 +13792,8 @@
             const rawCardInput = document.getElementById('credit-item-card-input').value;
             const cardName = normalizeBankName(rawCardInput);
 
-            if (installmentFormError('credit', { name, amount, dueDateDay, currentInstallment, totalInstallments, firstDueMonth })) return;
+            if (installmentFormError('credit', { name, amount, dueDateDay, currentInstallment, totalInstallments, firstDueMonth,
+                keptMonth: editId ? creditInstallments.find(item => item.id == editId)?.firstDueMonth : undefined, installment: true })) return;
 
             const nextCreditInstallments = creditInstallments.map(item => ({ ...item }));
 
@@ -14289,7 +14306,8 @@
             const totalInstallments = singlePayment ? 1 : readValidWholeNumber('other-item-total', 1000);
             const firstDueMonth = parseFirstDueMonthInput(document.getElementById('other-item-first-month').value);
 
-            if (installmentFormError('other', { name, amount, dueDateDay, currentInstallment, totalInstallments, firstDueMonth })) return;
+            if (installmentFormError('other', { name, amount, dueDateDay, currentInstallment, totalInstallments, firstDueMonth,
+                keptMonth: editId ? otherCommitments.find(item => item.id == editId)?.firstDueMonth : undefined, installment: totalInstallments > 1 })) return;
 
             const nextOtherCommitments = otherCommitments.map(item => ({ ...item }));
             if (editId) {
