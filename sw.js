@@ -1,6 +1,6 @@
-// v2027.45 (app 2027.45): Ajustar cenário vira folha como as outras janelas (largura total no celular, presa à base, cantos só em cima, sobe de baixo, traço para arrastar e fechar; no computador, no centro); dados e backup sem mudança (v15).
+// v2027.47 (app 2027.47): Ajustes com textos maiores em dados locais e backup; na Projeção, um reembolso sozinho com título e valor como os outros blocos (sem linha dupla); + de Gastos avulsos com 22 px e Registrar gasto no histórico; Outros compromissos com Mês da cobrança ou Primeira parcela conforme o tipo; avisos da Última cobrança e dos parcelamentos dizem o que corrigir; nota do fim de Contas a 20 px.
 // Versões anteriores do cache: Historico_Cache_Service_Worker.md (consulta; fora do cache do app).
-const CACHE_NAME = 'envelopes-cache-v2027-45';
+const CACHE_NAME = 'envelopes-cache-v2027-47';
 // A raiz do escopo é o endereço canônico, sem redirecionamento de index.html.
 const APP_SHELL_URL = new URL('./', self.registration.scope).href;
 const APP_SHELL_REQUEST = new Request(APP_SHELL_URL, { cache: 'reload', redirect: 'error' });
