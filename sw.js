@@ -1,6 +1,6 @@
-// v2027.51 (app 2027.51): seletores (Resumo/Gráficos, Lista/Grade, período do histórico) com cantos de 12 px e lupa do histórico em quadrado arredondado; menu ao segurar com uma linha antes de Excluir.
+// v2027.52 (app 2027.52): Notas refinada (Texto ou Lista com marcação, cor, lembrete em Avisos, filtros e ⋯, Duplicar); anel do campo em uso igual nos 4 lados nas telas 1x (Safari no Mac); lupa aberta com cantos de 14 px.
 // Versões anteriores do cache: Historico_Cache_Service_Worker.md (consulta; fora do cache do app).
-const CACHE_NAME = 'envelopes-cache-v2027-51';
+const CACHE_NAME = 'envelopes-cache-v2027-52';
 // A raiz do escopo é o endereço canônico, sem redirecionamento de index.html.
 const APP_SHELL_URL = new URL('./', self.registration.scope).href;
 const APP_SHELL_REQUEST = new Request(APP_SHELL_URL, { cache: 'reload', redirect: 'error' });

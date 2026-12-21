@@ -3662,6 +3662,15 @@
         .row-menu-item.is-danger { color: var(--danger); }
         /* 2027.51: uma linha fina separa Excluir das outras opções (ação destrutiva à parte, como no iOS e no Material). */
         .row-menu-item.is-danger:not(:first-child) { position: relative; margin-top: 7px; }
+        .row-menu-sep + .row-menu-item.is-danger { margin-top: 0; }
+        .row-menu-sep + .row-menu-item.is-danger::before { display: none; }
+        /* 2027.52: grupos com título e linha, marca da opção escolhida e bolinhas de cor (Notas). */
+        .row-menu-heading { padding: 8px 12px 3px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+        .row-menu-sep { height: 1px; margin: 4px 12px; background-color: var(--hairline); }
+        .row-menu-check { margin-left: auto; padding-left: 12px; color: var(--primary); font-weight: 700; }
+        .row-menu-swatches { display: flex; gap: 10px; padding: 6px 12px 8px; }
+        .row-menu-item.row-menu-swatch { width: 30px; min-height: 30px; height: 30px; flex: none; padding: 0; border: 1px solid var(--hairline); border-radius: 50%; background-color: var(--note-tint, var(--card-bg)); }
+        .row-menu-item.row-menu-swatch[aria-checked="true"] { box-shadow: 0 0 0 2px var(--card-bg), 0 0 0 4px var(--primary); }
         .row-menu-item.is-danger:not(:first-child)::before { content: ""; position: absolute; left: 12px; right: 12px; top: -4px; height: 1px; background-color: var(--hairline); pointer-events: none; }
         .row-menu-icon { display: grid; place-items: center; width: 20px; color: var(--text-muted); }
         .row-menu-item.is-danger .row-menu-icon { color: var(--danger); }
@@ -3789,7 +3798,7 @@
            Aberta, troca o cinza por um único fundo no tom do tema: a camada ::before da v110 (cantos de 8px), que
            sobrava por cima e formava um anel claro com cantos para fora do botão, deixa de ser desenhada. */
         .history-tool-btn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 14px; /* 2027.51: de volta ao quadrado arredondado, como os botões da folha */ background-color: var(--fill-soft); color: var(--text-main); cursor: pointer; }
-        .history-tool-btn[aria-expanded="true"] { border-radius: 50%; background-color: var(--primary-light-bg); color: var(--primary); }
+        .history-tool-btn[aria-expanded="true"] { background-color: var(--primary-light-bg); color: var(--primary); } /* 2027.52: aberta, mantém os 14 px (era redonda) */
         .history-tool-btn[aria-expanded="true"]::before { content: none; }
         #history-period-container, #standalone-history-period-container { margin: 8px 0 0 !important; }
         #history-period-container:not([style*="none"]) { display: flex !important; align-items: center; gap: 8px; }
@@ -4041,39 +4050,89 @@
             .plans-list { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
         }
 
-        /* ---------- Notas (2027.50) ---------- */
-        /* Cartões no padrão dos blocos (18 px, borda e sombra dos cartões). Lista: uma coluna, até 2 linhas de texto.
-           Grade: duas colunas no celular e mais nas telas largas, até 6 linhas. Toque edita; segurar abre o menu (enhanceRowActions). */
+        /* ---------- Notas (2027.50; 2027.52: listas, cor, lembrete e filtros) ---------- */
         #view-notes [hidden] { display: none !important; }
         #view-notes .module-title-group { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-        #view-notes .notes-tabs { margin-top: 14px; }
+        .notes-bar { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+        .notes-filters { display: flex; gap: 6px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+        .notes-filters::-webkit-scrollbar { display: none; }
+        .notes-filters > button, .notes-more { flex: none; min-height: 36px; padding: 0 13px; border: 0; border-radius: 10px; background-color: var(--fill-soft); color: var(--text-muted); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+        .notes-filters > button[aria-pressed="true"], .notes-more.is-active { background-color: var(--primary-light-bg); color: var(--primary); }
+        .notes-more { width: 40px; padding: 0; display: grid; place-items: center; color: var(--text-main); }
+        .notes-filter-note { margin: 10px 2px 0; font-size: 0.85rem; color: var(--text-muted); }
+        .notes-filter-note button { border: 0; background: none; padding: 0; color: var(--primary); font: inherit; font-weight: 600; cursor: pointer; }
         .notes-list { display: grid; gap: 10px; margin-top: 14px; }
         .notes-list[data-layout="grid"] { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
         .notes-list > .plan-section-label { grid-column: 1 / -1; margin: 6px 2px 0; }
         .notes-list > .plan-section-label:first-child { margin-top: 0; }
-        .note-card { display: block; min-width: 0; padding: 14px 16px 12px; border: 1px solid var(--border-color); border-radius: 18px; background-color: var(--card-bg); box-shadow: var(--card-shadow); }
+        .notes-list > .plans-empty { grid-column: 1 / -1; }
+        /* Cor: um tom da família misturado ao fundo do cartão, então o escuro sai escuro sem regra à parte. */
+        .note-card { display: block; min-width: 0; padding: 13px 15px 12px; border: 1px solid var(--border-color); border-radius: 18px; background-color: var(--card-bg); box-shadow: var(--card-shadow); }
+        [data-note-color="verde"] { --note-tint: color-mix(in srgb, #34C759 14%, var(--card-bg)); }
+        [data-note-color="azul"] { --note-tint: color-mix(in srgb, #0A84FF 12%, var(--card-bg)); }
+        [data-note-color="amarelo"] { --note-tint: color-mix(in srgb, #FFCC00 22%, var(--card-bg)); }
+        [data-note-color="rosa"] { --note-tint: color-mix(in srgb, #FF2D55 11%, var(--card-bg)); }
+        [data-note-color="lilas"] { --note-tint: color-mix(in srgb, #AF52DE 13%, var(--card-bg)); }
+        .note-card[data-note-color] { background-color: var(--note-tint, var(--card-bg)); }
         .note-card.row-tappable::after { border-radius: 18px; }
-        .note-main { min-width: 0; }
-        /* O ⋯ fica no canto, fora do fluxo: o texto usa a largura toda do cartão (na grade, a coluna é estreita). */
         .note-card > .row-actions { position: absolute; top: 6px; right: 6px; margin: 0 !important; }
-        .note-title { padding-right: 30px; }
-        .note-foot strong { white-space: nowrap; }
-        .note-title { display: flex; min-height: 22px; align-items: center; gap: 6px; margin: 0; font-size: 1rem; font-weight: 600; color: var(--text-main); overflow-wrap: anywhere; }
+        .note-main { min-width: 0; }
+        .note-title { display: flex; align-items: center; gap: 6px; min-height: 22px; margin: 0; padding-right: 30px; font-size: 1rem; font-weight: 600; color: var(--text-main); overflow-wrap: anywhere; }
         .note-title svg { flex: none; color: var(--primary); }
         .note-text { margin: 4px 0 0; font-size: 0.9rem; line-height: 1.4; color: var(--text-muted); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
         .notes-list[data-layout="grid"] .note-text { white-space: pre-line; -webkit-line-clamp: 6; }
-        .note-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; margin-top: 8px; font-size: 0.75rem; color: var(--text-muted); }
-        .note-foot strong { color: var(--text-main); font-size: 0.85rem; font-weight: 600; }
-        .note-calc-toggle { margin: -4px 0 12px; }
-        .note-calc { margin: 0 0 14px; padding: 10px 14px; border-radius: 14px; background-color: var(--fill-soft); font-size: 0.85rem; }
-        .note-calc-row { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; color: var(--text-muted); }
+        .note-checks { margin: 5px 0 0; padding: 0; list-style: none; font-size: 0.88rem; line-height: 1.35; }
+        .note-checks li { display: flex; align-items: center; gap: 7px; margin: 3px 0; color: var(--text-main); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .note-checks li > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+        .note-checks li.is-done { color: var(--text-muted); text-decoration: line-through; }
+        .note-check { flex: none; width: 14px; height: 14px; border: 1.6px solid color-mix(in srgb, var(--text-muted) 70%, transparent); border-radius: 4px; }
+        .is-done > .note-check { border-color: var(--primary-fill); background: var(--primary-fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 11px no-repeat; }
+        .note-checks .note-more-items { color: var(--text-muted); }
+        .note-progress { height: 4px; margin-top: 9px; overflow: hidden; border-radius: 2px; background-color: color-mix(in srgb, var(--text-muted) 22%, transparent); }
+        .note-progress > span { display: block; height: 100%; border-radius: 2px; background-color: var(--primary-fill); }
+        .note-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 10px; margin-top: 8px; font-size: 0.75rem; color: var(--text-muted); }
+        .note-foot strong { color: var(--text-main); font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+        .notes-list[data-layout="grid"] .note-foot { display: block; }
+        .notes-list[data-layout="grid"] .note-foot strong { display: block; margin-top: 2px; }
+        .note-bell { display: inline-flex; align-items: center; gap: 3px; color: var(--primary); font-weight: 600; }
+        .note-bell.is-due { font-weight: 700; } /* hoje ou já passou: mesma cor do tema, em negrito */
+        /* Página da nota (2027.52): parece uma folha. Título e texto sem caixa; a cor da nota tinge a página. */
+        #view-note [hidden] { display: none !important; }
+        .note-page { display: flex; flex-direction: column; min-height: calc(100dvh - 190px); }
+        .note-page[data-note-color] { background-color: var(--note-tint) !important; }
+        .note-page-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .note-page-meta { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 0.8rem; color: var(--text-muted); }
+        .note-page-meta svg { color: var(--primary); }
+        .note-page-meta .note-bell { border: 0; padding: 0; background: none; font: inherit; font-weight: 600; cursor: pointer; }
+        .note-page-btn { flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 12px; background-color: var(--fill-soft); color: var(--text-main); cursor: pointer; }
+        .note-page-btn[aria-pressed="true"], .note-page-btn[aria-expanded="true"] { background-color: var(--primary-light-bg); color: var(--primary); }
+        .note-page-title { width: 100%; margin: 4px 0 2px; padding: 4px 0; border: 0; background: none; color: var(--text-main); font: inherit; font-size: 1.45rem; font-weight: 700; letter-spacing: -0.2px; outline: none; }
+        .note-page-body { width: 100%; flex: 1; min-height: 40vh; padding: 6px 0; border: 0; background: none; color: var(--text-main); font: inherit; font-size: 1.02rem; line-height: 1.5; resize: none; outline: none; }
+        .note-page-title::placeholder, .note-page-body::placeholder { color: color-mix(in srgb, var(--text-muted) 75%, transparent); }
+        .note-items { margin: 4px 0 8px; }
+        .note-item { display: flex; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1px solid var(--hairline); }
+        .note-item-check { flex: none; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 1.8px solid color-mix(in srgb, var(--text-muted) 70%, transparent); border-radius: 7px; background: none; cursor: pointer; }
+        .note-item-check[aria-checked="true"] { border-color: var(--primary-fill); background: var(--primary-fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 15px no-repeat; }
+        .note-item-text { flex: 1; min-width: 0; padding: 10px 0; border: 0; background: none; color: var(--text-main); font: inherit; font-size: 1rem; outline: none; }
+        .note-item.is-done .note-item-text { color: var(--text-muted); text-decoration: line-through; }
+        .note-item-value { flex: none; font-size: 0.9rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+        .note-add-item { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 2px; border: 0; background: none; color: var(--primary); font: inherit; font-weight: 600; cursor: pointer; }
+        /* Soma: uma linha discreta no fim; as contas de cada linha abrem ao tocar. */
+        .note-calc { margin-top: 10px; border-radius: 14px; background-color: var(--fill-soft); font-size: 0.88rem; }
+        .note-calc-summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; padding: 0 14px; border: 0; background: none; color: var(--text-main); font: inherit; text-align: left; cursor: pointer; }
+        .note-calc-summary span { color: var(--text-muted); }
+        .note-calc-summary strong { font-weight: 650; }
+        .note-calc-lines { padding: 0 14px 10px; }
+        .note-calc-row { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; color: var(--text-muted); }
         .note-calc-row > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .note-calc-row > span:last-child { flex: none; font-variant-numeric: tabular-nums; }
-        .note-calc-total { margin-top: 4px; padding-top: 7px; border-top: 1px solid var(--hairline); color: var(--text-main); font-weight: 600; }
-        #modal-note textarea { min-height: 168px; resize: vertical; line-height: 1.45; }
+        .note-remind-group { margin: 6px 0 8px; }
+        .note-remind-row { display: flex; align-items: center; gap: 10px; }
+        .note-remind-row input { flex: 1; }
+        .note-remind-clear { flex: none; border: 0; background: none; color: var(--danger); font: inherit; font-weight: 600; cursor: pointer; }
+        #app-container[data-view="nota"] #header-add-btn { display: none !important; }
         @media (min-width: 1024px) {
-            #view-notes .notes-tabs { margin-top: 0; }
-            #view-notes .notes-tabs .view-selector { margin-left: 0; }
+            #view-notes .notes-bar { margin-top: 0; }
             .notes-list[data-layout="grid"] { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
         }
 
@@ -4834,6 +4893,14 @@
         .is-replaced-by-error { display: none !important; }
         .form-group [aria-invalid="true"], #date-container [aria-invalid="true"], .expense-amount-field:has([aria-invalid="true"]) { border-color: var(--danger); }
         .form-group [aria-invalid="true"]:focus, #date-container [aria-invalid="true"]:focus { border-color: var(--danger); box-shadow: 0 0 0 0.5px var(--danger); }
+        /* 2027.52 · Telas de densidade 1x (monitor externo comum): o anel de 0,5 px vale meio pixel. O Chrome o desenha suave e
+           igual nos 4 lados; o Safari arredonda e engrossa 2 lados (medido no WebKit: 2 px embaixo e à direita, 1 px nos outros).
+           Nessas telas o anel passa a 1 px a 50% da cor, o mesmo efeito que o Chrome mostra, igual nos 4 lados. Telas 2x e 3x
+           (Mac Retina, iPhone) continuam com 0,5 px, que nelas é 1 ou 1,5 pixel e sai igual. */
+        @media (max-resolution: 1.99dppx), (-webkit-max-device-pixel-ratio: 1.99) {
+            .form-group input:focus, .form-group select:focus, .form-group textarea:focus, #modal-expense #date-container input:focus { box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 50%, transparent); }
+            .form-group [aria-invalid="true"]:focus, #modal-expense #date-container [aria-invalid="true"]:focus { box-shadow: 0 0 0 1px color-mix(in srgb, var(--danger) 50%, transparent); }
+        }
 
         /* 2027.44: nota no fim de Contas › Tudo (mesma aparência de .history-tap-hint). Sem nenhuma conta para marcar, some. */
         /* 2027.47: 20 px do último cartão (antes 14), o mesmo ritmo entre os grupos de Contas. */
@@ -5222,14 +5289,40 @@
                 </div>
                 <p class="modal-subtitle">Rascunhos, lembretes e continhas. Não entram nos cálculos do mês.</p>
                 </div>
-                <div class="notes-tabs" id="notes-tabs" hidden>
-                    <div class="view-selector" id="notes-view-selector" role="group" aria-label="Exibição das notas">
-                        <button type="button" id="notes-tab-list" data-view-option="list" aria-pressed="true">Lista</button>
-                        <button type="button" id="notes-tab-grid" data-view-option="grid" aria-pressed="false">Grade</button>
-                        <span class="view-selector-indicator" aria-hidden="true"></span>
+                <!-- 2027.52: três filtros e o ⋯ (só fixadas, com lembrete, lista/grade, ordem, busca). Some sem notas. -->
+                <div class="notes-bar" id="notes-bar" hidden>
+                    <div class="notes-filters" role="group" aria-label="Filtrar notas">
+                        <button type="button" data-notes-filter="all" aria-pressed="true">Todas</button>
+                        <button type="button" data-notes-filter="text" aria-pressed="false">Textos</button>
+                        <button type="button" data-notes-filter="list" aria-pressed="false">Listas</button>
+                    </div>
+                    <button type="button" class="notes-more" id="notes-more" aria-haspopup="menu" aria-expanded="false" aria-label="Mais opções de Notas" title="Mais opções"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18.5" cy="12" r="1.6"></circle></svg></button>
+                </div>
+                <p class="notes-filter-note" id="notes-filter-note" hidden><span id="notes-filter-label"></span> · <button type="button" data-notes-filter="all">Mostrar todas</button></p>
+                <div id="notes-list" class="notes-list" data-layout="list"></div>
+            </div>
+        </div>
+        <!-- 2027.52 · A nota abre como página, com a seta de voltar do topo: título e texto direto na folha, sem caixas.
+             À vista só a data, o que foi escolhido (fixada, lembrete) e dois botões: Lista e ⋯ (as demais opções, em grupos).
+             Grava sozinha enquanto se escreve e ao voltar; uma nota nova vazia não é criada. -->
+        <div id="view-note" class="full-view-container">
+            <div class="full-view-content note-page" id="note-page">
+                <div class="note-page-bar">
+                    <div class="note-page-meta" id="note-page-meta"></div>
+                    <button type="button" class="note-page-btn" id="note-tool-kind" onclick="toggleNoteKind()" aria-pressed="false" aria-label="Lista com marcação" title="Lista com marcação"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4.5" width="5" height="5" rx="1.3"></rect><path d="M12 7h8M12 17h8"></path><rect x="4" y="14.5" width="5" height="5" rx="1.3"></rect></svg></button>
+                    <button type="button" class="note-page-btn" id="note-page-more" aria-haspopup="menu" aria-expanded="false" aria-label="Opções da nota" title="Opções"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18.5" cy="12" r="1.6"></circle></svg></button>
+                </div>
+                <div class="form-group note-remind-group" id="note-remind-group" hidden>
+                    <label for="note-remind">Lembrar em</label>
+                    <div class="note-remind-row">
+                        <input type="text" id="note-remind" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" oninput="maskPlanDateInput(this)" autocomplete="off">
+                        <button type="button" class="note-remind-clear" onclick="clearNoteRemind()">Remover</button>
                     </div>
                 </div>
-                <div id="notes-list" class="notes-list" data-layout="list"></div>
+                <input type="text" id="note-title" class="note-page-title" maxlength="60" placeholder="Título" aria-label="Título da nota" autocomplete="off">
+                <textarea id="note-body" class="note-page-body" maxlength="2000" placeholder="Escreva aqui. Linhas com valores, como “João 50”, são somadas." aria-label="Texto da nota"></textarea>
+                <div class="note-items" id="note-items" hidden></div>
+                <div class="note-calc" id="note-calc" hidden></div>
             </div>
         </div>
         <!-- 3. Tela de Relatório Financeiro -->
@@ -5950,29 +6043,6 @@
         </div>
 
         <!-- MÓDULO PLANOS (v100): cadastro e edição. Somente o nome é obrigatório. -->
-        <!-- 2027.50 · Nota: título opcional, texto e a soma das linhas com valor (calcularNota). -->
-        <div id="modal-note" class="modal-overlay">
-            <div class="modal-content">
-                <h2 id="note-modal-title">Nova nota</h2>
-                <div class="form-group">
-                    <label for="note-title">Título (opcional)</label>
-                    <input type="text" id="note-title" maxlength="60" placeholder="Ex: Quem me deve" autocomplete="off">
-                </div>
-                <div class="form-group">
-                    <label for="note-body">Nota</label>
-                    <textarea id="note-body" rows="8" maxlength="2000" placeholder="Ex: João 50&#10;Maria R$ 30,00&#10;(360 + 140) ÷ 5" oninput="updateNoteCalc()"></textarea>
-                </div>
-                <label class="modal-checkbox-label note-calc-toggle">
-                    <input type="checkbox" id="note-calc-cb" checked onchange="updateNoteCalc()" style="accent-color:var(--primary-fill); width:19px; height:19px; flex-shrink:0;">
-                    <span>Somar os valores das linhas</span>
-                </label>
-                <div class="note-calc" id="note-calc" hidden></div>
-                <div class="modal-buttons">
-                    <button class="btn btn-cancel" onclick="closeModal('modal-note')">Cancelar</button>
-                    <button class="btn btn-confirm" id="note-submit-btn" onclick="saveNote()">Salvar</button>
-                </div>
-            </div>
-        </div>
         <div id="modal-plan-form" class="modal-overlay">
             <div class="modal-content">
                 <h2 id="plan-form-title">Novo plano</h2>
@@ -6274,7 +6344,7 @@
                     <p>Use o app em uma única aba ou janela por vez, para não perder alterações.</p>
 
                     <div style="border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 4px; font-size: 0.85rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;">
-                        <span><strong>Versão:</strong> 2027.51</span>
+                        <span><strong>Versão:</strong> 2027.52</span>
                         <span>© 2026 Ricardo Soares. Todos os direitos reservados.</span>
                         <span>Uso pessoal gratuito. É proibido reproduzir, adaptar, redistribuir ou vender o código-fonte sem autorização.</span>
                     </div>
@@ -7157,7 +7227,9 @@
         };
         // =====================================================================
         // 2027.50 · NOTAS. Coleção { schemaVersion: 1, items: [nota] }; nota { id, title, body, pinned, createdAt,
-        // updatedAt, kind: 'text', tags: [] } e calc: false só quando a soma está desligada. Campos que esta versão não
+        // updatedAt, kind: 'text', tags: [] } e calc: false só quando a soma está desligada. 2027.52: kind 'list' com items
+        // [{ id, text, done }] (o texto fica vazio), color (verde, azul, amarelo, rosa, lilas) e remindOn ('AAAA-MM-DD'), todos
+        // opcionais. Campos que esta versão não
         // conhece são preservados (categorias e lista com marcação podem vir depois sem migrar). No backup, as notas vão
         // no campo próprio "notes", fora de "modules": as versões até a 2027.49 recusam um módulo desconhecido, mas
         // ignoram um campo novo, então um backup com notas continua abrindo nelas (sem as notas). O backup segue v15.
@@ -7167,6 +7239,10 @@
         const NOTES_MAX = 100;
         const NOTE_TITLE_MAX = 60;
         const NOTE_BODY_MAX = 2000;
+        const NOTE_ITEMS_MAX = 200;
+        const NOTE_ITEM_MAX = 200;
+        const NOTE_COLORS = ['verde', 'azul', 'amarelo', 'rosa', 'lilas'];
+        const NOTES_SORT_KEY = 'myNotesSort';
         const isNoteDate = value => typeof value === 'string' && value.length <= 40 && !Number.isNaN(Date.parse(value));
         const normalizeNotesCollection = (value) => {
             if (!value || typeof value !== 'object' || Array.isArray(value) || !Array.isArray(value.items)) throw new Error('Notas: formato inválido.');
@@ -7180,6 +7256,17 @@
                 if (typeof pinned !== 'boolean' || !isNoteDate(createdAt) || !isNoteDate(updatedAt)) throw new Error('Notas: dados inválidos.');
                 if (typeof kind !== 'string' || !Array.isArray(tags) || !tags.every(tag => typeof tag === 'string')) throw new Error('Notas: dados inválidos.');
                 if (item.calc !== undefined && typeof item.calc !== 'boolean') throw new Error('Notas: dados inválidos.');
+                if (item.color !== undefined && (typeof item.color !== 'string' || item.color.length > 20)) throw new Error('Notas: dados inválidos.');
+                if (item.remindOn !== undefined && !(typeof item.remindOn === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.remindOn))) throw new Error('Notas: lembrete inválido.');
+                if (item.items !== undefined) {
+                    const itemIds = new Set();
+                    if (!Array.isArray(item.items) || item.items.length > NOTE_ITEMS_MAX) throw new Error('Notas: lista inválida.');
+                    item.items.forEach(entry => {
+                        if (!entry || typeof entry !== 'object' || typeof entry.id !== 'string' || !entry.id || entry.id.length > 40 || itemIds.has(entry.id)
+                            || typeof entry.text !== 'string' || entry.text.length > NOTE_ITEM_MAX || typeof entry.done !== 'boolean') throw new Error('Notas: item da lista inválido.');
+                        itemIds.add(entry.id);
+                    });
+                }
                 ids.add(id);
                 return { ...item, id, title, body, pinned, createdAt, updatedAt, kind, tags };
             });
@@ -7536,7 +7623,7 @@
             const input = typeof field === 'string' ? document.getElementById(field) : field;
             const details = input?.closest('details');
             if (details) details.open = true;
-            const box = input?.closest('.modal-content');
+            const box = input?.closest('.modal-content, .note-page');
             if (!input || !box || !input.getClientRects().length) { alert(message); input?.focus(); return; }
             clearFieldErrors(box);
             let anchor = input.closest('.form-group') || input.parentElement;
@@ -8054,7 +8141,7 @@
         const APP_LOCAL_STORAGE_KEYS = [
             'myEnvelopes', 'myFixedExpenses', 'myFixedAutoSort',
             'myCreditInstallments', 'myOtherCommitments', 'myOtherAutoSort', 'myStandaloneExpenses',
-            'myMonthlySnapshots', 'myOpenMonthlySnapshot', 'myCycleState', PROJECTION_SCENARIO_KEY, PLANS_STORAGE_KEY, INCOMES_STORAGE_KEY, PAID_BILLS_STORAGE_KEY, NOTES_STORAGE_KEY, NOTES_LAYOUT_KEY,
+            'myMonthlySnapshots', 'myOpenMonthlySnapshot', 'myCycleState', PROJECTION_SCENARIO_KEY, PLANS_STORAGE_KEY, INCOMES_STORAGE_KEY, PAID_BILLS_STORAGE_KEY, NOTES_STORAGE_KEY, NOTES_LAYOUT_KEY, NOTES_SORT_KEY,
             'myAppTheme', 'myColorMode', 'myAllowZoom', SCROLLBAR_PREF_KEY, 'myHideValues',
             'myMenuMode', 'myMenuCollapsed', 'myTabBarAutoHide', 'myShowPace', 'myGlassEffect',
             'myBackupReminderStart', 'myBackupLastRequestedAt', 'myBackupReminderDismissedAt', FINANCIAL_RECOVERY_KEY, 'myOnboarding', 'myBackupFingerprint',
@@ -9133,7 +9220,8 @@
             cycle: '<rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path><path d="M9 15.5a3 3 0 1 0 1-2.2L9 14.3"></path><path d="M9 12v2.3h2.3"></path>',
             backup: '<path d="M12 4v10M8 10l4 4 4-4"></path><path d="M5 19h14"></path>',
             storage: '<ellipse cx="12" cy="5.5" rx="8" ry="3"></ellipse><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"></path><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"></path>',
-            browser: '<circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path>'
+            browser: '<circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path>',
+            note: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path>'
         };
         let alertsSeen = null;
         const readAlertsSeen = () => {
@@ -9182,10 +9270,12 @@
                         : 'Pelo navegador, os dados podem ser apagados ao limpar o histórico. Use o app instalado no dia a dia.',
                     actions: [['Fazer backup', 'backup'], ['Como instalar', 'install']] });
             }
+            // 2027.52: lembretes de Notas. O título vem escapado (getNoteAlerts), porque é texto digitado.
+            alerts.push(...getNoteAlerts());
             return alerts;
         };
 
-        // Textos fixos do app (nenhum dado digitado entra aqui).
+        // Textos fixos do app; o título de uma nota chega já escapado (getNoteAlerts).
         const renderAlertsList = () => {
             const alerts = getActiveAlerts();
             document.getElementById('alerts-list').innerHTML = alerts.length ? alerts.map(alert => `
@@ -9195,7 +9285,7 @@
                         <span class="alert-item-title">${alert.title}</span>
                         <p class="alert-item-text">${alert.text}</p>
                         <div class="alert-item-actions">${alert.actions.map(([label, kind]) =>
-                            `<button type="button" class="alert-action${kind === 'backup-later' ? ' is-quiet' : ''}" onclick="runAlertAction('${kind}')">${label}</button>`).join('')}</div>
+                            `<button type="button" class="alert-action${kind === 'backup-later' || kind.startsWith('note-done:') ? ' is-quiet' : ''}" onclick="runAlertAction('${kind}')">${label}</button>`).join('')}</div>
                     </div>
                 </div>`).join('') : '<p class="modal-subtitle">Nenhum aviso no momento.</p>';
             return alerts;
@@ -9237,7 +9327,14 @@
                 if (!renderAlertsList().length) closeModal('modal-alerts');
                 return;
             }
+            // 2027.52: lembrete de nota. Concluir tira o lembrete e deixa a lista aberta; Abrir leva à nota.
+            if (kind.startsWith('note-done:')) {
+                finishNoteReminder(decodeURIComponent(kind.slice(10)));
+                if (!renderAlertsList().length) closeModal('modal-alerts');
+                return;
+            }
             closeModal('modal-alerts');
+            if (kind.startsWith('note-open:')) { openNoteForm(decodeURIComponent(kind.slice(10))); return; }
             if (kind === 'cycle') openPendingCycleAction();
             else if (kind === 'backup') openBackupFromSettings();
             else if (kind === 'install') openInstallHelp();
@@ -10649,12 +10746,17 @@
             return Number.isSafeInteger(cents) && Math.abs(cents) < 1e13 ? cents : null;
         };
         // { lines: [{ text, cents }], totalCents } das linhas com valor; null quando a soma está desligada ou nada soma.
+        // 2027.52: numa lista, cada item é uma linha; doneCents soma os itens marcados.
+        const isNoteList = note => note.kind === 'list' && Array.isArray(note.items);
+        const noteLines = note => isNoteList(note) ? note.items.map(item => item.text) : String(note.body || '').split('\n');
         const noteCalc = (note) => {
             if (note.calc === false) return null;
-            const lines = String(note.body).split('\n').map(text => ({ text: text.trim(), cents: parseNoteLine(text) })).filter(line => line.cents !== null);
-            return lines.length ? { lines, totalCents: lines.reduce((sum, line) => sum + line.cents, 0) } : null;
+            const source = isNoteList(note) ? note.items : noteLines(note).map(text => ({ text, done: false }));
+            const lines = source.map(item => ({ text: item.text.trim(), cents: parseNoteLine(item.text), done: item.done })).filter(line => line.cents !== null);
+            return lines.length ? { lines, totalCents: lines.reduce((sum, line) => sum + line.cents, 0),
+                doneCents: lines.filter(line => line.done).reduce((sum, line) => sum + line.cents, 0) } : null;
         };
-        const noteHeading = note => note.title || String(note.body).split('\n').find(line => line.trim())?.trim() || 'Nota sem texto';
+        const noteHeading = note => note.title || noteLines(note).find(line => line.trim())?.trim() || 'Nota sem texto';
         const noteDateLabel = (iso) => {
             const date = new Date(iso);
             if (Number.isNaN(date.getTime())) return '';
@@ -10668,52 +10770,110 @@
         };
         const formatNoteCents = cents => (cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-        // Tela. A escolha Lista/Grade fica guardada (myNotesLayout); fixadas primeiro, depois as mais recentes.
+        // Tela (2027.52). Filtros: Todas, Textos e Listas à vista; Só fixadas e Com lembrete pelo ⋯, que também troca
+        // Lista/Grade, a ordem (mais recentes ou título) e abre a Busca só em Notas. Lista/Grade e ordem ficam guardadas.
         let notesLayout = readStoredValue(NOTES_LAYOUT_KEY) === 'grid' ? 'grid' : 'list';
-        const NOTE_PIN_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"></path><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"></path></svg>';
+        let notesSort = readStoredValue(NOTES_SORT_KEY) === 'title' ? 'title' : 'recent';
+        let notesFilter = 'all';
+        const noteTodayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+        const NOTE_ICON = (path, size = 14) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+        const NOTE_PATHS = {
+            pin: '<path d="M12 17v5"></path><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"></path>',
+            bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path>',
+            copy: '<rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path>',
+            dup: '<rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M14 11v6M11 14h6"></path><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path>',
+            grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"></rect><rect x="13" y="4" width="7" height="7" rx="1.5"></rect><rect x="4" y="13" width="7" height="7" rx="1.5"></rect><rect x="13" y="13" width="7" height="7" rx="1.5"></rect>',
+            lines: '<path d="M5 6h14M5 11h14M5 16h9"></path>',
+            sort: '<path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M13 6h8M13 12h6M13 18h4"></path>',
+            search: '<circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path>',
+            list: '<rect x="4" y="4.5" width="5" height="5" rx="1.3"></rect><path d="M12 7h8M12 17h8"></path><rect x="4" y="14.5" width="5" height="5" rx="1.3"></rect>',
+            uncheck: '<rect x="4" y="4" width="16" height="16" rx="4"></rect>',
+            clear: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path>'
+        };
+        const noteRemindLabel = (key) => {
+            const [year, month, day] = key.split('-').map(Number);
+            return `${day} de ${MONTH_NAMES_LONG[month - 1].slice(0, 3).toLowerCase()}.${year !== new Date().getFullYear() ? ` ${year}` : ''}`;
+        };
         const noteCardHtml = (note) => {
             const calc = noteCalc(note);
-            const lines = String(note.body).split('\n').map(line => line.trim()).filter(Boolean);
-            const text = (note.title ? lines : lines.slice(1)).join(notesLayout === 'grid' ? '\n' : ' · ');
+            const list = isNoteList(note);
             const name = sanitizeHtml(noteHeading(note));
-            return `<article class="note-card" data-note-id="${sanitizeHtml(note.id)}">
+            const grid = notesLayout === 'grid';
+            let content = '';
+            let left = sanitizeHtml(noteDateLabel(note.updatedAt));
+            let right = '';
+            if (list) {
+                const items = note.items.filter(item => item.text.trim());
+                const done = items.filter(item => item.done).length;
+                const shown = note.title ? items : items.slice(1);
+                content = grid
+                    ? `<ul class="note-checks">${shown.slice(0, 5).map(item => `<li class="${item.done ? 'is-done' : ''}"><span class="note-check"></span><span>${sanitizeHtml(item.text)}</span></li>`).join('')}${shown.length > 5 ? `<li class="note-more-items">+ ${shown.length - 5}</li>` : ''}</ul>`
+                    : (shown.length ? `<p class="note-text">${sanitizeHtml(shown.map(item => item.text.trim()).join(' · '))}</p>` : '');
+                if (items.length) content += `<div class="note-progress" aria-hidden="true"><span style="width: ${Math.round(done / items.length * 100)}%"></span></div>`;
+                left = `${done} de ${items.length} ${grid ? '' : 'marcados'}`.trim();
+                if (calc) right = calc.doneCents === calc.totalCents ? 'Tudo marcado' : `${grid ? '' : 'Falta '}${formatCurrency((calc.totalCents - calc.doneCents) / 100)}`;
+                if (calc && grid && calc.doneCents !== calc.totalCents) left += ' · falta';
+            } else {
+                const lines = noteLines(note).map(line => line.trim()).filter(Boolean);
+                const text = (note.title ? lines : lines.slice(1)).join(grid ? '\n' : ' · ');
+                if (text) content = `<p class="note-text">${sanitizeHtml(text)}</p>`;
+                if (calc) right = `${grid ? '' : 'Total '}${formatCurrency(calc.totalCents / 100)}`;
+            }
+            const due = note.remindOn && note.remindOn <= noteTodayKey();
+            const bell = note.remindOn ? `<span class="note-bell${due ? ' is-due' : ''}">${NOTE_ICON(NOTE_PATHS.bell, 13)}${sanitizeHtml(noteRemindLabel(note.remindOn))}</span>` : '';
+            const color = NOTE_COLORS.includes(note.color) ? ` data-note-color="${note.color}"` : '';
+            return `<article class="note-card"${color} data-note-id="${sanitizeHtml(note.id)}">
                 <div class="note-main">
-                    <h3 class="note-title">${note.pinned ? `<span class="visually-hidden">Fixada: </span>${NOTE_PIN_ICON}` : ''}<span>${name}</span></h3>
-                    ${text ? `<p class="note-text">${sanitizeHtml(text)}</p>` : ''}
-                    <div class="note-foot"><span>${sanitizeHtml(noteDateLabel(note.updatedAt))}</span>${calc ? `<strong>Total ${sanitizeHtml(formatCurrency(calc.totalCents / 100))}</strong>` : ''}</div>
+                    <h3 class="note-title">${note.pinned ? `<span class="visually-hidden">Fixada: </span>${NOTE_ICON(NOTE_PATHS.pin)}` : ''}<span>${name}</span></h3>
+                    ${content}
+                    <div class="note-foot"><span>${bell ? `${bell}${list ? ` · ${left}` : ''}` : left}</span>${right ? `<strong>${sanitizeHtml(right)}</strong>` : ''}</div>
                 </div>
                 <div class="note-actions">
                     <button type="button" class="edit-btn" title="Editar ${name}" data-note-action="edit">${ROW_ICONS.edit}</button>
-                    <button type="button" title="${note.pinned ? 'Desafixar' : 'Fixar no topo'}" data-note-action="pin">${NOTE_PIN_ICON}</button>
-                    <button type="button" title="Copiar texto" data-note-action="copy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg></button>
+                    <button type="button" title="${note.pinned ? 'Desafixar' : 'Fixar no topo'}" data-note-action="pin">${NOTE_ICON(NOTE_PATHS.pin, 17)}</button>
+                    <button type="button" title="Duplicar" data-note-action="duplicate">${NOTE_ICON(NOTE_PATHS.dup, 17)}</button>
+                    <button type="button" title="Copiar texto" data-note-action="copy">${NOTE_ICON(NOTE_PATHS.copy, 17)}</button>
                     <button type="button" class="delete-btn" title="Excluir" data-note-action="delete">${ROW_ICONS.delete}</button>
                 </div>
             </article>`;
         };
+        const NOTES_FILTER_LABELS = { pinned: 'Só fixadas', reminder: 'Com lembrete' };
         const renderNotesView = () => {
             const list = document.getElementById('notes-list');
-            const tabs = document.getElementById('notes-tabs');
+            const bar = document.getElementById('notes-bar');
+            const note = document.getElementById('notes-filter-note');
             const addButton = document.getElementById('notes-add-button');
             if (moduleReadProblems.has('notes')) {
                 addButton.disabled = true;
-                tabs.hidden = true;
+                bar.hidden = true;
+                note.hidden = true;
                 list.innerHTML = '<div class="plans-empty" role="status"><p class="plans-empty-title">Notas está indisponível</p><p>As notas salvas não puderam ser lidas e foram preservadas. Restaure um backup para recuperá-las.</p></div>';
                 return;
             }
             addButton.disabled = false;
-            const items = [...moduleData.notes.items].sort((a, b) => (b.pinned - a.pinned) || b.updatedAt.localeCompare(a.updatedAt));
-            tabs.hidden = items.length === 0;
+            const all = moduleData.notes.items;
+            bar.hidden = all.length === 0;
+            document.querySelectorAll('#notes-bar [data-notes-filter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.notesFilter === notesFilter)));
+            document.getElementById('notes-more').classList.toggle('is-active', Boolean(NOTES_FILTER_LABELS[notesFilter]));
+            note.hidden = !NOTES_FILTER_LABELS[notesFilter] || all.length === 0;
+            document.getElementById('notes-filter-label').textContent = NOTES_FILTER_LABELS[notesFilter] || '';
             list.dataset.layout = notesLayout;
-            setViewSelectorSelection(document.getElementById(notesLayout === 'grid' ? 'notes-tab-grid' : 'notes-tab-list'));
-            if (!items.length) {
-                list.innerHTML = `<div class="plans-empty"><p class="plans-empty-title">Anote o que ainda não é lançamento</p><p>Quem deve, o que falta receber ou uma continha rápida. As linhas com valores são somadas.</p><button type="button" class="btn btn-confirm" onclick="openNoteForm()">Nova nota</button></div>`;
+            if (!all.length) {
+                list.innerHTML = `<div class="plans-empty"><p class="plans-empty-title">Anote o que ainda não é lançamento</p><p>Um lembrete, uma lista de compras, quem te deve ou uma continha. As linhas com valores são somadas.</p><button type="button" class="btn btn-confirm" onclick="openNoteForm()">Nova nota</button></div>`;
                 return;
             }
-            const pinned = items.filter(note => note.pinned);
-            const others = items.filter(note => !note.pinned);
+            const today = noteTodayKey();
+            const items = all.filter(item => notesFilter === 'all' || (notesFilter === 'list' ? isNoteList(item) : notesFilter === 'text' ? !isNoteList(item)
+                : notesFilter === 'pinned' ? item.pinned : Boolean(item.remindOn)))
+                .sort((a, b) => notesFilter === 'reminder' ? a.remindOn.localeCompare(b.remindOn)
+                    : (b.pinned - a.pinned) || (notesSort === 'title' ? noteHeading(a).localeCompare(noteHeading(b), 'pt-BR') : b.updatedAt.localeCompare(a.updatedAt)));
+            if (!items.length) { list.innerHTML = '<div class="plans-empty"><p>Nenhuma nota aqui.</p></div>'; return; }
+            const pinned = notesFilter === 'pinned' || notesFilter === 'reminder' ? [] : items.filter(item => item.pinned);
+            const others = items.filter(item => !pinned.includes(item));
             list.innerHTML = pinned.length
                 ? `<p class="plan-section-label">Fixadas</p>${pinned.map(noteCardHtml).join('')}${others.length ? `<p class="plan-section-label">Outras</p>${others.map(noteCardHtml).join('')}` : ''}`
                 : items.map(noteCardHtml).join('');
+            void today;
         };
         const selectNotesLayout = (name) => {
             if (name !== 'list' && name !== 'grid') return;
@@ -10721,6 +10881,36 @@
             try { if (name === 'grid') writeStoredValue(NOTES_LAYOUT_KEY, 'grid'); else removeStoredValue(NOTES_LAYOUT_KEY); } catch (error) { /* só a preferência; a tela muda mesmo assim */ }
             renderNotesView();
         };
+        const selectNotesSort = (name) => {
+            notesSort = name === 'title' ? 'title' : 'recent';
+            try { if (notesSort === 'title') writeStoredValue(NOTES_SORT_KEY, 'title'); else removeStoredValue(NOTES_SORT_KEY); } catch (error) { /* só a preferência */ }
+            renderNotesView();
+        };
+        const selectNotesFilter = (name) => {
+            notesFilter = ['all', 'text', 'list', 'pinned', 'reminder'].includes(name) ? name : 'all';
+            renderNotesView();
+        };
+        const openNotesSearch = () => {
+            searchState.areas = new Set(['notas']);
+            openSearch();
+        };
+        document.querySelectorAll('[data-notes-filter]').forEach(button => button.addEventListener('click', () => selectNotesFilter(button.dataset.notesFilter)));
+        document.getElementById('notes-more').addEventListener('click', event => {
+            event.stopPropagation();
+            openRowMenu(event.currentTarget, [
+                { heading: 'Mostrar' },
+                { label: 'Só fixadas', icon: NOTE_ICON(NOTE_PATHS.pin, 17), checked: notesFilter === 'pinned', run: () => selectNotesFilter(notesFilter === 'pinned' ? 'all' : 'pinned') },
+                { label: 'Com lembrete', icon: NOTE_ICON(NOTE_PATHS.bell, 17), checked: notesFilter === 'reminder', run: () => selectNotesFilter(notesFilter === 'reminder' ? 'all' : 'reminder') },
+                { heading: 'Exibir' },
+                { label: 'Lista', icon: NOTE_ICON(NOTE_PATHS.lines, 17), checked: notesLayout === 'list', run: () => selectNotesLayout('list') },
+                { label: 'Grade', icon: NOTE_ICON(NOTE_PATHS.grid, 17), checked: notesLayout === 'grid', run: () => selectNotesLayout('grid') },
+                { heading: 'Ordenar' },
+                { label: 'Mais recentes', icon: NOTE_ICON(NOTE_PATHS.sort, 17), checked: notesSort === 'recent', run: () => selectNotesSort('recent') },
+                { label: 'Título', icon: NOTE_ICON('<path d="M5 18 9.5 6l4.5 12M6.8 14h5.4M16 8h4l-4 10h4"></path>', 17), checked: notesSort === 'title', run: () => selectNotesSort('title') },
+                { separator: true },
+                { label: 'Buscar nas notas', icon: NOTE_ICON(NOTE_PATHS.search, 17), run: openNotesSearch }
+            ]);
+        });
         const persistNotes = (items) => {
             try {
                 saveModuleData('notes', { ...moduleData.notes, items });
@@ -10733,74 +10923,309 @@
             }
             setTimeout(() => updateStorageMonitor(true), 0);
             if (currentView === 'notas') renderNotesView();
+            renderAlerts();
             return true;
         };
 
-        // Folha de editar. O quadro de baixo mostra cada linha com valor e o Total, enquanto se escreve.
+        // Página da nota (2027.52). Título e texto direto na folha; à vista só a data, o que foi escolhido (fixada, lembrete)
+        // e dois botões: Lista e ⋯. O ⋯ reúne, em grupos, Fixar, Cor, Lembrar, Somar, as ações da lista e Duplicar/Copiar/Excluir.
+        // Grava sozinha (pausa de 0,7 s, ao voltar, ao trocar de tela e ao sair do app); uma nota nova vazia não é criada e
+        // uma nota que ficou vazia é removida ao sair. Marcar um item grava na hora.
         let noteEditingId = null;
+        let noteDraft = null;
+        let noteSaveTimer = 0;
+        const noteItemId = (used) => createPlanRecordId('i', used);
+        const parseNoteRemindInput = (text) => {
+            const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text.trim());
+            if (!match) return undefined;
+            const [, dd, mm, yyyy] = match;
+            const date = new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+            if (date.getFullYear() !== Number(yyyy) || date.getMonth() !== Number(mm) - 1 || date.getDate() !== Number(dd)) return undefined;
+            return `${yyyy}-${mm}-${dd}`;
+        };
+        const draftNoteFromForm = () => ({ kind: noteDraft.kind, calc: noteDraft.calc,
+            body: noteDraft.kind === 'list' ? '' : document.getElementById('note-body').value,
+            items: noteDraft.kind === 'list' ? noteDraft.items : undefined });
+        const growNoteBody = () => {
+            const body = document.getElementById('note-body');
+            body.style.height = 'auto';
+            body.style.height = `${body.scrollHeight}px`;
+        };
+        let noteCalcOpen = false;
         const updateNoteCalc = () => {
             const box = document.getElementById('note-calc');
-            const calc = noteCalc({ body: document.getElementById('note-body').value, calc: document.getElementById('note-calc-cb').checked });
+            const draft = draftNoteFromForm();
+            const calc = draft.calc === false ? null : noteCalc({ ...draft, calc: true });
             box.hidden = !calc;
+            document.querySelectorAll('#note-items .note-item').forEach(row => {
+                const item = noteDraft.items.find(entry => entry.id === row.dataset.itemId);
+                const cents = item && draft.calc !== false ? parseNoteLine(item.text) : null;
+                row.querySelector('.note-item-value').textContent = cents === null ? '' : formatNoteCents(cents);
+            });
             if (!calc) { box.replaceChildren(); return; }
-            box.innerHTML = calc.lines.map(line => `<div class="note-calc-row"><span>${sanitizeHtml(line.text)}</span><span>${formatNoteCents(line.cents)}</span></div>`).join('')
-                + `<div class="note-calc-row note-calc-total"><span>Total</span><span>${sanitizeHtml(formatCurrency(calc.totalCents / 100))}</span></div>`;
+            if (draft.kind === 'list') {
+                box.innerHTML = `<div class="note-calc-summary" role="status"><span>Marcados <strong>${sanitizeHtml(formatCurrency(calc.doneCents / 100))}</strong></span><span>Falta <strong>${sanitizeHtml(formatCurrency((calc.totalCents - calc.doneCents) / 100))}</strong></span></div>`;
+                return;
+            }
+            box.innerHTML = `<button type="button" class="note-calc-summary" aria-expanded="${noteCalcOpen}" onclick="noteCalcOpen = !noteCalcOpen; updateNoteCalc()"><span>${noteCalcOpen ? 'Ocultar contas' : 'Ver contas'}</span><strong>Total ${sanitizeHtml(formatCurrency(calc.totalCents / 100))}</strong></button>`
+                + (noteCalcOpen ? `<div class="note-calc-lines">${calc.lines.map(line => `<div class="note-calc-row"><span>${sanitizeHtml(line.text)}</span><span>${formatNoteCents(line.cents)}</span></div>`).join('')}</div>` : '');
+        };
+        const renderNoteItems = (focusId = null) => {
+            const host = document.getElementById('note-items');
+            host.innerHTML = noteDraft.items.map(item => `<div class="note-item${item.done ? ' is-done' : ''}" data-item-id="${sanitizeHtml(item.id)}">
+                <button type="button" class="note-item-check" role="checkbox" aria-checked="${item.done}" aria-label="${item.done ? 'Desmarcar' : 'Marcar'}"></button>
+                <input type="text" class="note-item-text" maxlength="${NOTE_ITEM_MAX}" value="${sanitizeHtml(item.text)}" placeholder="Item" aria-label="Item da lista" autocomplete="off">
+                <span class="note-item-value"></span></div>`).join('')
+                + `<button type="button" class="note-add-item" data-note-add>${NOTE_ICON('<path d="M12 5v14M5 12h14"></path>', 17)}Adicionar item</button>`;
+            updateNoteCalc();
+            if (focusId) host.querySelector(`[data-item-id="${CSS.escape(focusId)}"] .note-item-text`)?.focus();
+        };
+        const addNoteItem = (afterId = null) => {
+            if (noteDraft.items.length >= NOTE_ITEMS_MAX) return;
+            const item = { id: noteItemId(new Set(noteDraft.items.map(entry => entry.id))), text: '', done: false };
+            const at = afterId ? noteDraft.items.findIndex(entry => entry.id === afterId) + 1 : noteDraft.items.length;
+            noteDraft.items.splice(at, 0, item);
+            renderNoteItems(item.id);
+        };
+        // A linha de cima: data e, se houver, fixada e lembrete (tocar no lembrete abre a data). A cor tinge a página.
+        const syncNoteTools = () => {
+            const kind = document.getElementById('note-tool-kind');
+            kind.setAttribute('aria-pressed', String(noteDraft.kind === 'list'));
+            kind.title = noteDraft.kind === 'list' ? 'Voltar a texto' : 'Lista com marcação';
+            kind.setAttribute('aria-label', kind.title);
+            const page = document.getElementById('note-page');
+            if (NOTE_COLORS.includes(noteDraft.color)) page.dataset.noteColor = noteDraft.color; else delete page.dataset.noteColor;
+            const stored = noteEditingId ? moduleData.notes.items.find(item => item.id === noteEditingId) : null;
+            const due = noteDraft.remindOn && noteDraft.remindOn <= noteTodayKey();
+            document.getElementById('note-page-meta').innerHTML = [
+                `<span>${stored ? sanitizeHtml(`Editada ${noteDateLabel(stored.updatedAt).replace(/^Hoje/, 'hoje').replace(/^Ontem/, 'ontem').replace(/^(\d)/, 'em $1')}`) : 'Nova nota'}</span>`,
+                noteDraft.pinned ? `<span>${NOTE_ICON(NOTE_PATHS.pin, 13)} Fixada</span>` : '',
+                noteDraft.remindOn ? `<button type="button" class="note-bell${due ? ' is-due' : ''}" onclick="toggleNoteRemind(true)">${NOTE_ICON(NOTE_PATHS.bell, 13)}${sanitizeHtml(noteRemindLabel(noteDraft.remindOn))}</button>` : ''
+            ].join('');
+            document.getElementById('note-body').hidden = noteDraft.kind === 'list';
+            document.getElementById('note-items').hidden = noteDraft.kind !== 'list';
+        };
+        const toggleNoteRemind = (open) => {
+            const group = document.getElementById('note-remind-group');
+            group.hidden = !open;
+            if (!open) return;
+            const input = document.getElementById('note-remind');
+            if (!input.value && noteDraft.remindOn) { const [y, m, d] = noteDraft.remindOn.split('-'); input.value = `${d}/${m}/${y}`; }
+            input.focus();
+        };
+        const scheduleNoteSave = () => {
+            clearTimeout(noteSaveTimer);
+            noteSaveTimer = setTimeout(() => commitNoteDraft(), 700);
+        };
+        const changeNoteDraft = (key, value) => {
+            noteDraft[key] = value;
+            syncNoteTools();
+            updateNoteCalc();
+            scheduleNoteSave();
+        };
+        // Texto ↔ Lista: cada linha vira um item e cada item volta a ser uma linha (as marcações saem ao voltar a texto).
+        const toggleNoteKind = () => {
+            if (noteDraft.kind === 'list') {
+                document.getElementById('note-body').value = noteDraft.items.map(item => item.text).filter(text => text.trim()).join('\n');
+                noteDraft.kind = 'text';
+            } else {
+                const used = new Set();
+                noteDraft.items = document.getElementById('note-body').value.split('\n').map(text => text.trim()).filter(Boolean).slice(0, NOTE_ITEMS_MAX)
+                    .map(text => { const id = noteItemId(used); used.add(id); return { id, text: text.slice(0, NOTE_ITEM_MAX), done: false }; });
+                if (!noteDraft.items.length) noteDraft.items.push({ id: noteItemId(used), text: '', done: false });
+                noteDraft.kind = 'list';
+                renderNoteItems();
+            }
+            syncNoteTools();
+            updateNoteCalc();
+            if (noteDraft.kind === 'text') { growNoteBody(); document.getElementById('note-body').focus(); }
+            scheduleNoteSave();
+        };
+        const clearNoteRemind = () => {
+            document.getElementById('note-remind').value = '';
+            toggleNoteRemind(false);
+            changeNoteDraft('remindOn', undefined);
         };
         const openNoteForm = (id = null) => {
             if (moduleReadProblems.has('notes')) return;
             const note = id ? moduleData.notes.items.find(item => item.id === id) : null;
             if (id && !note) return;
             if (!note && moduleData.notes.items.length >= NOTES_MAX) { alert(`Você chegou ao limite de ${NOTES_MAX} notas. Exclua uma nota para criar outra.`); return; }
+            if (currentView === 'nota') leaveNotePage();
             noteEditingId = note ? note.id : null;
-            document.getElementById('note-modal-title').textContent = note ? 'Editar nota' : 'Nova nota';
+            noteDraft = { kind: note && isNoteList(note) ? 'list' : 'text', items: note && isNoteList(note) ? note.items.map(item => ({ ...item })) : [],
+                pinned: note ? note.pinned : false, color: note?.color, remindOn: note?.remindOn, calc: note?.calc === false ? false : undefined };
+            noteCalcOpen = false;
             document.getElementById('note-title').value = note ? note.title : '';
-            document.getElementById('note-body').value = note ? note.body : '';
-            document.getElementById('note-calc-cb').checked = !note || note.calc !== false;
+            document.getElementById('note-body').value = note && !isNoteList(note) ? note.body : '';
+            document.getElementById('note-remind').value = '';
+            document.getElementById('note-remind-group').hidden = true;
+            clearFieldErrors(document.getElementById('note-page'));
+            if (noteDraft.kind === 'list') renderNoteItems(); else document.getElementById('note-items').replaceChildren();
+            showFullView('nota');
+            if (!note) (noteDraft.kind === 'list' ? null : document.getElementById('note-title'))?.focus();
+        };
+        const renderNotePage = () => {
+            if (!noteDraft) { showFullView('notas'); return; }
+            syncNoteTools();
             updateNoteCalc();
-            openModal('modal-note');
+            requestAnimationFrame(growNoteBody);
         };
-        const saveNote = () => {
-            if (moduleReadProblems.has('notes')) return;
+        // Grava o rascunho. Vazia: não cria (nova) ou, ao sair, remove (existente). Data de lembrete inválida não entra.
+        const commitNoteDraft = ({ leaving = false } = {}) => {
+            clearTimeout(noteSaveTimer);
+            if (!noteDraft || moduleReadProblems.has('notes')) return true;
             const title = document.getElementById('note-title').value.trim().replace(/\s+/g, ' ').slice(0, NOTE_TITLE_MAX);
-            const body = document.getElementById('note-body').value.replace(/\s+$/, '').slice(0, NOTE_BODY_MAX);
-            const calcOn = document.getElementById('note-calc-cb').checked;
-            if (!title && !body.trim()) { showFieldError('note-body', 'Escreva algo na nota.'); return; }
-            const items = moduleData.notes.items;
-            const now = new Date().toISOString();
-            const existing = noteEditingId ? items.find(item => item.id === noteEditingId) : null;
-            if (noteEditingId && !existing) { alert('Esta nota já não está disponível. Abra a lista novamente.'); closeModal('modal-note'); return; }
-            let next;
-            if (existing) {
-                const unchanged = existing.title === title && existing.body === body && (existing.calc !== false) === calcOn;
-                if (unchanged) { closeModal('modal-note'); return; }
-                const { calc, ...rest } = existing;
-                next = items.map(item => item === existing ? { ...rest, title, body, ...(calcOn ? {} : { calc: false }), updatedAt: now } : item);
-            } else {
-                const ids = new Set(items.map(item => item.id));
-                next = [...items, { id: createPlanRecordId('n', ids), title, body, pinned: false, createdAt: now, updatedAt: now, kind: 'text', tags: [], ...(calcOn ? {} : { calc: false }) }];
+            const list = noteDraft.kind === 'list';
+            const body = list ? '' : document.getElementById('note-body').value.replace(/\s+$/, '').slice(0, NOTE_BODY_MAX);
+            const items = list ? noteDraft.items.map(item => ({ id: item.id, text: item.text.trim().slice(0, NOTE_ITEM_MAX), done: item.done })).filter(item => item.text) : undefined;
+            const stored = noteEditingId ? moduleData.notes.items.find(item => item.id === noteEditingId) : null;
+            if (!title && !body.trim() && !(items && items.length)) {
+                if (leaving && stored) persistNotes(moduleData.notes.items.filter(item => item !== stored));
+                return true;
             }
-            if (!persistNotes(next)) return;
-            closeModal('modal-note');
+            const now = new Date().toISOString();
+            const { calc: oldCalc, color: oldColor, remindOn: oldRemind, items: oldItems, ...rest } = stored || {};
+            void oldCalc; void oldColor; void oldRemind; void oldItems;
+            const next = { ...(stored ? rest : { id: createPlanRecordId('n', new Set(moduleData.notes.items.map(item => item.id))), createdAt: now, tags: [] }),
+                title, body, pinned: noteDraft.pinned, kind: list ? 'list' : 'text', updatedAt: now,
+                ...(list ? { items } : {}), ...(noteDraft.calc === false ? { calc: false } : {}),
+                ...(NOTE_COLORS.includes(noteDraft.color) ? { color: noteDraft.color } : {}), ...(noteDraft.remindOn ? { remindOn: noteDraft.remindOn } : {}) };
+            if (stored && JSON.stringify({ ...stored, updatedAt: '' }) === JSON.stringify({ ...next, updatedAt: '' })) return true;
+            const ok = persistNotes(stored ? moduleData.notes.items.map(item => item === stored ? next : item) : [...moduleData.notes.items, next]);
+            if (ok && !stored) noteEditingId = next.id;
+            return ok;
         };
+        const leaveNotePage = () => {
+            commitNoteDraft({ leaving: true });
+            noteDraft = null;
+            noteEditingId = null;
+            closeRowMenu();
+        };
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && currentView === 'nota') commitNoteDraft(); });
+        // Compatibilidade com os testes e chamadas antigas: salvar = gravar já.
+        const saveNote = () => commitNoteDraft();
+        document.getElementById('note-title').addEventListener('input', scheduleNoteSave);
+        document.getElementById('note-body').addEventListener('input', () => { growNoteBody(); updateNoteCalc(); scheduleNoteSave(); });
+        // Marcar e desmarcar; numa nota já salva, grava na hora.
+        const setNoteItemDone = (itemId, done) => {
+            const item = noteDraft.items.find(entry => entry.id === itemId);
+            if (!item) return;
+            item.done = done;
+            const row = document.querySelector(`#note-items [data-item-id="${CSS.escape(itemId)}"]`);
+            row?.classList.toggle('is-done', done);
+            row?.querySelector('.note-item-check')?.setAttribute('aria-checked', String(done));
+            row?.querySelector('.note-item-check')?.setAttribute('aria-label', done ? 'Desmarcar' : 'Marcar');
+            updateNoteCalc();
+            commitNoteDraft();
+        };
+        const noteItems = document.getElementById('note-items');
+        noteItems.addEventListener('click', event => {
+            if (event.target.closest('[data-note-add]')) { addNoteItem(); return; }
+            const check = event.target.closest('.note-item-check');
+            if (check) setNoteItemDone(check.closest('.note-item').dataset.itemId, check.getAttribute('aria-checked') !== 'true');
+        });
+        noteItems.addEventListener('input', event => {
+            const row = event.target.closest('.note-item');
+            const item = row && noteDraft.items.find(entry => entry.id === row.dataset.itemId);
+            if (item) { item.text = event.target.value; updateNoteCalc(); scheduleNoteSave(); }
+        });
+        noteItems.addEventListener('keydown', event => {
+            const row = event.target.closest('.note-item');
+            if (!row || !event.target.classList.contains('note-item-text')) return;
+            if (event.key === 'Enter') { event.preventDefault(); addNoteItem(row.dataset.itemId); }
+            else if (event.key === 'Backspace' && !event.target.value && noteDraft.items.length > 1) {
+                event.preventDefault();
+                const index = noteDraft.items.findIndex(entry => entry.id === row.dataset.itemId);
+                noteDraft.items.splice(index, 1);
+                renderNoteItems(noteDraft.items[Math.max(0, index - 1)].id);
+                scheduleNoteSave();
+            }
+        });
+        document.getElementById('note-remind').addEventListener('input', event => {
+            const value = parseNoteRemindInput(event.target.value);
+            if (value && value >= noteTodayKey()) { toggleNoteRemind(false); clearFieldErrors(document.getElementById('note-page')); changeNoteDraft('remindOn', value); }
+            else if (event.target.value.length === 10) showFieldError(event.target, value ? 'Escolha hoje ou uma data futura.' : 'Informe a data no formato DD/MM/AAAA.');
+        });
+        const NOTE_COLOR_LABELS = { '': 'Sem cor', verde: 'Verde', azul: 'Azul', amarelo: 'Amarelo', rosa: 'Rosa', lilas: 'Lilás' };
+        document.getElementById('note-page-more').addEventListener('click', event => {
+            event.stopPropagation();
+            const stored = noteEditingId ? moduleData.notes.items.find(item => item.id === noteEditingId) : null;
+            const list = noteDraft.kind === 'list';
+            const hasValues = Boolean(noteCalc({ ...draftNoteFromForm(), calc: true }));
+            openRowMenu(event.currentTarget, [
+                { heading: 'Nota' },
+                { label: noteDraft.pinned ? 'Fixada no topo' : 'Fixar no topo', icon: NOTE_ICON(NOTE_PATHS.pin, 17), checked: noteDraft.pinned, run: () => changeNoteDraft('pinned', !noteDraft.pinned) },
+                { label: noteDraft.remindOn ? `Lembrar em ${noteRemindLabel(noteDraft.remindOn)}` : 'Lembrar…', icon: NOTE_ICON(NOTE_PATHS.bell, 17), run: () => toggleNoteRemind(true) },
+                (hasValues || noteDraft.calc === false) ? { label: 'Somar valores', icon: NOTE_ICON('<path d="M17 5H7l6 7-6 7h10"></path>', 17), checked: noteDraft.calc !== false, run: () => changeNoteDraft('calc', noteDraft.calc === false ? undefined : false) } : null,
+                { heading: 'Cor' },
+                { swatches: ['', ...NOTE_COLORS].map(color => ({ color, label: NOTE_COLOR_LABELS[color], selected: (noteDraft.color || '') === color, run: () => changeNoteDraft('color', color || undefined) })) },
+                ...(list ? [{ heading: 'Lista' },
+                    { label: 'Desmarcar todos', icon: NOTE_ICON(NOTE_PATHS.uncheck, 17), run: () => noteDraft.items.filter(item => item.done).forEach(item => setNoteItemDone(item.id, false)) },
+                    { label: 'Tirar os marcados', icon: NOTE_ICON(NOTE_PATHS.clear, 17), run: () => {
+                        noteDraft.items = noteDraft.items.filter(item => !item.done);
+                        if (!noteDraft.items.length) noteDraft.items.push({ id: noteItemId(new Set()), text: '', done: false });
+                        renderNoteItems();
+                        scheduleNoteSave();
+                    } }] : []),
+                ...(stored ? [{ separator: true },
+                    { label: 'Duplicar', icon: NOTE_ICON(NOTE_PATHS.dup, 17), run: () => { commitNoteDraft(); duplicateNote(stored.id); } },
+                    { label: 'Copiar texto', icon: NOTE_ICON(NOTE_PATHS.copy, 17), run: () => { commitNoteDraft(); copyNoteText(stored.id); } },
+                    { separator: true },
+                    { label: 'Excluir nota', icon: ROW_ICONS.delete, danger: true, run: () => deleteNote(stored.id, true) }] : [])
+            ]);
+        });
         const toggleNotePinned = (id) => {
             const items = moduleData.notes.items;
             if (!items.some(item => item.id === id)) return;
             persistNotes(items.map(item => item.id === id ? { ...item, pinned: !item.pinned } : item));
         };
+        // Duplicar: a cópia sai sem marcação, sem fixar e sem lembrete (serve para listas que se repetem).
+        const duplicateNote = (id) => {
+            const note = moduleData.notes.items.find(item => item.id === id);
+            if (!note) return;
+            if (moduleData.notes.items.length >= NOTES_MAX) { alert(`Você chegou ao limite de ${NOTES_MAX} notas. Exclua uma nota para criar outra.`); return; }
+            const now = new Date().toISOString();
+            const { remindOn, ...rest } = note;
+            void remindOn;
+            const used = new Set();
+            const copy = { ...rest, id: createPlanRecordId('n', new Set(moduleData.notes.items.map(item => item.id))), pinned: false, createdAt: now, updatedAt: now,
+                ...(isNoteList(note) ? { items: note.items.map(item => { const itemId = noteItemId(used); used.add(itemId); return { id: itemId, text: item.text, done: false }; }) } : {}) };
+            if (persistNotes([...moduleData.notes.items, copy])) showAppNotice('Nota duplicada', 2500);
+        };
         const copyNoteText = (id) => {
             const note = moduleData.notes.items.find(item => item.id === id);
             if (!note) return;
-            const text = [note.title, note.body].filter(Boolean).join('\n');
+            const content = isNoteList(note) ? note.items.map(item => `${item.done ? '☑' : '☐'} ${item.text}`).join('\n') : note.body;
+            const text = [note.title, content].filter(Boolean).join('\n');
             const done = () => showAppNotice('Texto copiado', 2500);
             if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, () => alert('Não foi possível copiar o texto neste navegador.'));
             else alert('Não foi possível copiar o texto neste navegador.');
         };
-        const deleteNote = (id) => {
+        const deleteNote = (id, fromSheet = false) => {
             const note = moduleData.notes.items.find(item => item.id === id);
             if (!note) return;
             showCustomConfirm('Excluir nota', `Deseja realmente excluir a nota "${noteHeading(note).slice(0, 40)}"?`, () => {
-                persistNotes(moduleData.notes.items.filter(item => item.id !== id));
+                if (!persistNotes(moduleData.notes.items.filter(item => item.id !== id)) || !fromSheet) return;
+                noteDraft = null;
+                noteEditingId = null;
+                showFullView('notas');
             });
+        };
+        // Lembrete vencido (hoje ou antes) aparece em Avisos; Concluir tira o lembrete da nota.
+        const getNoteAlerts = () => {
+            if (moduleReadProblems.has('notes') || !moduleData.notes) return [];
+            const today = noteTodayKey();
+            const code = id => encodeURIComponent(id).replace(/'/g, '%27');
+            return moduleData.notes.items.filter(note => note.remindOn && note.remindOn <= today)
+                .sort((a, b) => a.remindOn.localeCompare(b.remindOn))
+                .map(note => ({ id: `note:${note.id}:${note.remindOn}`, icon: 'note', title: sanitizeHtml(noteHeading(note).slice(0, 60)),
+                    text: note.remindOn === today ? 'Lembrete de nota para hoje.' : `Lembrete de nota de ${sanitizeHtml(noteRemindLabel(note.remindOn))}`,
+                    actions: [['Abrir nota', `note-open:${code(note.id)}`], ['Concluir', `note-done:${code(note.id)}`]] }));
+        };
+        const finishNoteReminder = (id) => {
+            if (!moduleData.notes.items.some(item => item.id === id)) return;
+            persistNotes(moduleData.notes.items.map(item => { if (item.id !== id) return item; const { remindOn, ...rest } = item; void remindOn; return rest; }));
         };
         document.getElementById('notes-list').addEventListener('click', event => {
             const button = event.target.closest('[data-note-action]');
@@ -10810,6 +11235,7 @@
             const action = button.dataset.noteAction;
             if (action === 'edit') openNoteForm(id);
             else if (action === 'pin') toggleNotePinned(id);
+            else if (action === 'duplicate') duplicateNote(id);
             else if (action === 'copy') copyNoteText(id);
             else if (action === 'delete') deleteNote(id);
         });
@@ -11251,7 +11677,7 @@
         // tem a seta de voltar, que leva ao Mês. Cada tela continua com a sua rotina de abertura da v110.
         const FULL_VIEW_IDS = {
             'despesas-fixas': 'view-fixed-expenses', receitas: 'view-incomes', parcelamentos: 'view-credit-installments',
-            'outros-compromissos': 'view-other-commitments', contas: 'view-bills', planos: 'view-plans', notas: 'view-notes',
+            'outros-compromissos': 'view-other-commitments', contas: 'view-bills', planos: 'view-plans', notas: 'view-notes', nota: 'view-note',
             relatorio: 'view-financial-report', graficos: 'view-graficos', 'historico-mensal': 'view-monthly-history'
         };
         const NAV_GROUPS = {
@@ -11259,7 +11685,7 @@
             mes: ['relatorio', 'graficos', 'historico-mensal'],
             contas: ['contas', 'despesas-fixas', 'receitas', 'parcelamentos', 'outros-compromissos'],
             planos: ['planos'],
-            notas: ['notas']
+            notas: ['notas', 'nota']
         };
         const NAV_ROOTS = { home: 'home', mes: 'relatorio', contas: 'contas', planos: 'planos', notas: 'notas' };
         const getNavGroup = (view = currentView) => Object.keys(NAV_GROUPS).find(group => NAV_GROUPS[group].includes(view)) || 'home';
@@ -11267,6 +11693,8 @@
 
         const showFullView = (viewName) => {
             if (!FULL_VIEW_IDS[viewName]) return;
+            // 2027.52: sair da página da nota grava o que foi escrito (e descarta uma nota nova vazia).
+            if (currentView === 'nota' && viewName !== 'nota') leaveNotePage();
             // 2027.3: guarda de onde se entrou no Histórico e Projeção; a seta de voltar retorna para lá.
             if (viewName === 'historico-mensal' && currentView !== 'historico-mensal') {
                 monthlyReturnView = getNavGroup() === 'mes' ? currentView : 'home';
@@ -11275,7 +11703,7 @@
 
             document.getElementById('home-view').style.display = 'none';
             Object.values(FULL_VIEW_IDS).forEach(id => { document.getElementById(id).style.display = 'none'; });
-            document.getElementById('header-back-btn').style.display = viewName === 'historico-mensal' ? 'flex' : 'none';
+            document.getElementById('header-back-btn').style.display = viewName === 'historico-mensal' || viewName === 'nota' ? 'flex' : 'none';
             document.getElementById(FULL_VIEW_IDS[viewName]).style.display = 'flex';
 
             if (viewName === 'despesas-fixas') openFixedExpensesScreen();
@@ -11285,6 +11713,7 @@
             else if (viewName === 'contas') renderBillsView();
             else if (viewName === 'planos') openPlansScreen();
             else if (viewName === 'notas') renderNotesView();
+            else if (viewName === 'nota') renderNotePage();
             else if (viewName === 'relatorio') renderFinancialReport();
             else if (viewName === 'graficos') renderGraphicsView();
             else if (viewName === 'historico-mensal') openMonthlyView();
@@ -11293,6 +11722,7 @@
         };
 
         const goHome = () => {
+            if (currentView === 'nota') leaveNotePage();
             currentView = 'home';
             Object.values(FULL_VIEW_IDS).forEach(id => { document.getElementById(id).style.display = 'none'; });
             document.getElementById('header-back-btn').style.display = 'none';
@@ -11314,6 +11744,7 @@
         // =====================================================================
         var monthlyReturnView = 'relatorio';
         const navigateBack = () => {
+            if (currentView === 'nota') { showFullView('notas'); return; }
             if (currentView !== 'historico-mensal') { goHome(); return; }
             if (monthlyReturnView === 'home') goHome();
             else showFullView(FULL_VIEW_IDS[monthlyReturnView] && monthlyReturnView !== 'historico-mensal' ? monthlyReturnView : 'relatorio');
@@ -11551,7 +11982,7 @@
             if (searchState.areas.has('notas') && !moduleReadProblems.has('notes')) {
                 moduleData.notes.items.forEach(note => {
                     const calc = noteCalc(note);
-                    out.push({ kind: 'record', group: 'Notas', noteId: note.id, name: noteHeading(note), text: note.body,
+                    out.push({ kind: 'record', group: 'Notas', noteId: note.id, name: noteHeading(note), text: noteLines(note).join(' '),
                         amount: calc ? calc.totalCents / 100 : null, meta: `Nota · ${noteDateLabel(note.updatedAt)}` });
                 });
             }
@@ -11677,7 +12108,7 @@
             if (item.kind === 'manual') { openManualTopic(item.id); return; }
             if (item.kind === 'record') {
                 if (item.planId) { showFullView('planos'); openPlanDetail(item.planId); }
-                else if (item.noteId) { showFullView('notas'); openNoteForm(item.noteId); }
+                else if (item.noteId) openNoteForm(item.noteId);
                 else showFullView(item.view);
             } else if (item.envId === null) {
                 if (item.current) openStandaloneExpenseModal(item.entry);
@@ -13086,7 +13517,9 @@
                 hideMoneyValues = false;
                 // 2027.50: Notas voltam à Lista.
                 removeStoredValue(NOTES_LAYOUT_KEY);
+                removeStoredValue(NOTES_SORT_KEY);
                 notesLayout = 'list';
+                notesSort = 'recent';
                 updatePrivacyToggle();
                 setAppTheme('purple');
             } catch (error) {
@@ -16974,12 +17407,35 @@
             // Dentro de uma janela, o menu fica nela (o restante do app está inerte enquanto ela está aberta).
             const host = anchor.closest('.modal-overlay') || document.getElementById('app-container');
             host.appendChild(rowMenu);
-            rowMenu.replaceChildren(...items.map(item => {
+            // 2027.52: além das opções, o menu aceita { heading } (título de grupo), { separator: true }, { checked } (marca à
+            // direita) e { swatches: [{ color, label, selected, run }] } (bolinhas de cor numa linha). Títulos e linhas não são
+            // opções (.row-menu-item), então o toque resolvido pela posição (rowMenuPress) continua só nas opções.
+            rowMenu.replaceChildren(...items.filter(Boolean).map(item => {
+                if (item.heading) { const h = document.createElement('div'); h.className = 'row-menu-heading'; h.textContent = item.heading; return h; }
+                if (item.separator) { const hr = document.createElement('div'); hr.className = 'row-menu-sep'; hr.setAttribute('role', 'separator'); return hr; }
+                if (item.swatches) {
+                    const row = document.createElement('div');
+                    row.className = 'row-menu-swatches';
+                    item.swatches.forEach(swatch => {
+                        const dot = document.createElement('button');
+                        dot.type = 'button';
+                        dot.className = 'row-menu-item row-menu-swatch';
+                        dot.setAttribute('role', 'menuitemradio');
+                        dot.setAttribute('aria-checked', String(Boolean(swatch.selected)));
+                        dot.setAttribute('aria-label', swatch.label);
+                        if (swatch.color) dot.dataset.noteColor = swatch.color;
+                        dot.rowMenuRun = swatch.run;
+                        dot.addEventListener('click', event => { event.stopPropagation(); closeRowMenu(); swatch.run(); });
+                        row.appendChild(dot);
+                    });
+                    return row;
+                }
                 const button = document.createElement('button');
                 button.type = 'button';
                 button.className = `row-menu-item${item.danger ? ' is-danger' : ''}`;
                 button.setAttribute('role', 'menuitem');
-                button.innerHTML = `<span class="row-menu-icon" aria-hidden="true">${item.icon || ''}</span><span>${sanitizeHtml(item.label)}</span>`;
+                button.innerHTML = `<span class="row-menu-icon" aria-hidden="true">${item.icon || ''}</span><span>${sanitizeHtml(item.label)}</span>${item.checked ? '<span class="row-menu-check" aria-hidden="true">✓</span>' : ''}`;
+                if (item.checked !== undefined) { button.setAttribute('role', 'menuitemcheckbox'); button.setAttribute('aria-checked', String(Boolean(item.checked))); }
                 // 2027.24: a ação fica guardada no botão; o toque é resolvido pela posição (rowMenuPress, abaixo).
                 button.rowMenuRun = item.run;
                 button.addEventListener('click', event => {
@@ -20838,7 +21294,6 @@
         bindViewSelector(document.getElementById('monthly-view-selector'), selectMonthlyView);
         // Planos (v100): os registros não recebem código inline; os cliques usam delegação.
         bindViewSelector(document.getElementById('plans-view-selector'), selectPlansTab);
-        bindViewSelector(document.getElementById('notes-view-selector'), selectNotesLayout);
         document.getElementById('plans-list').addEventListener('click', event => {
             const card = event.target.closest('[data-plan-id]');
             if (card) { openPlanDetail(card.dataset.planId); return; }
