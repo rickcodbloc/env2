@@ -1941,7 +1941,8 @@
         .monthly-snapshot-card summary::-webkit-details-marker { display: none; }
         .monthly-snapshot-main { min-width: 0; flex: 1; }
         .monthly-snapshot-period { display: block; color: var(--text-main); font-size: 0.88rem; font-weight: 700; }
-        .monthly-snapshot-caption { display: block; color: var(--text-muted); font-size: 0.73rem; margin-top: 3px; line-height: 1.35; }
+        /* 2027.48: 0.73 → 0.78rem, o mínimo das legendas (frases de apoio 0.8rem; datas e rótulos 0.75rem). */
+        .monthly-snapshot-caption { display: block; color: var(--text-muted); font-size: 0.78rem; margin-top: 3px; line-height: 1.35; }
         .monthly-snapshot-total { color: var(--text-main); font-size: 0.95rem; font-weight: 700; white-space: nowrap; text-align: right; }
         .monthly-snapshot-change { display: block; margin-top: 4px; font-size: 0.7rem; font-weight: 600; white-space: nowrap; }
         .monthly-snapshot-change.up { color: var(--danger); }
@@ -2773,8 +2774,9 @@
             --tab-dock-width: min(calc(100% - 2 * var(--gutter)), 400px);
             --glass-rim: rgba(255, 255, 255, 0.7);
             /* 2027.33: realce de uma linha tocada, segurada ou com o menu aberto (gastos e listas de Contas): um pouco mais
-               claro que --fill-soft (6%), o mesmo nos dois lugares. */
-            --row-press: color-mix(in srgb, var(--text-main) 4.5%, transparent);
+               claro que --fill-soft (6%), o mesmo nos dois lugares.
+               2027.48: 4,5% → 7%: a linha segurada (menu aberto) se destaca um pouco mais no claro e no escuro; o ⋯ continua visível. */
+            --row-press: color-mix(in srgb, var(--text-main) 7%, transparent);
             --tab-bar-bottom: max(12px, calc(env(safe-area-inset-bottom) - 4px));
             --tab-bar-space: calc(var(--tab-bar-height) + var(--tab-bar-bottom) + 20px);
             --sidebar-width: 256px;
@@ -2901,6 +2903,7 @@
         #header-add-btn { display: none; }
         #app-container[data-nav-group="contas"] #header-add-btn,
         #app-container[data-nav-group="planos"] #header-add-btn,
+        #app-container[data-nav-group="notas"] #header-add-btn,
         #app-container[data-nav-group="home"]:not(.layout-wide) #header-add-btn { display: grid; }
 
         /* Olho de Ocultar valores. 2027.18: no cartão do saldo, logo depois de "Disponível nos envelopes", só o ícone,
@@ -3481,6 +3484,21 @@
         @media (pointer: coarse) and (min-height: 700px) { #app-container:not(.menu-collapsed) #options-drawer .drawer-subitem { min-height: 44px; } }
         #options-drawer .drawer-subitem svg { display: none; }
         #options-drawer .drawer-subitem[aria-current="page"] { color: var(--primary); }
+        /* 2027.48 · Menu que se adapta à altura. Quando a lista não cabe, os subitens de Contas (depois os de Mês) se recolhem
+           atrás de uma seta à direita do item; o nome continua abrindo a tela. Com espaço, nada muda: sem seta e tudo aberto. */
+        /* Antes de recolher, o menu aperta os espaços (cerca de 40 px): quando falta pouco, nada some e não sobra vazio. */
+        #app-container #options-drawer.is-tight .drawer-group { gap: 2px; }
+        #app-container #options-drawer.is-tight .drawer-subgroup { gap: 2px; margin-top: 0; margin-bottom: 4px; }
+        #app-container #options-drawer.is-tight .drawer-subitem { min-height: 34px; padding-top: 6px; padding-bottom: 6px; }
+        .drawer-parent { position: relative; display: flex; flex-direction: column; }
+        .drawer-parent.is-foldable > .drawer-item { padding-right: 44px; }
+        .drawer-fold { position: absolute; top: 0; right: 0; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--text-muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .drawer-fold[hidden], .drawer-subgroup[hidden], #app-container.menu-collapsed .drawer-fold { display: none; }
+        .drawer-fold svg { transition: transform 0.2s ease; }
+        .drawer-fold[aria-expanded="true"] svg { transform: rotate(180deg); }
+        .drawer-fold:active { background-color: var(--fill-medium); }
+        @media (hover: hover) and (pointer: fine) { .drawer-fold:hover { background-color: var(--fill-soft); color: var(--text-main); } }
+        @media (prefers-reduced-motion: reduce) { .drawer-fold svg { transition: none; } }
         .drawer-footer { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px max(14px, env(safe-area-inset-bottom)); border-top: 1px solid var(--hairline); }
         /* 2027.40: alinhada à coluna dos itens acima. O ícone de 15 px fica centrado onde estão os de 19 px (2 px a mais
            à esquerda) e o texto começa junto dos nomes (14 px depois do ícone); a letra passa de 0,8 para 0,85rem.
@@ -3642,6 +3660,9 @@
         }
         .row-menu-item:hover, .row-menu-item:focus-visible { background-color: var(--fill-soft); outline: none; }
         .row-menu-item.is-danger { color: var(--danger); }
+        /* 2027.51: uma linha fina separa Excluir das outras opções (ação destrutiva à parte, como no iOS e no Material). */
+        .row-menu-item.is-danger:not(:first-child) { position: relative; margin-top: 7px; }
+        .row-menu-item.is-danger:not(:first-child)::before { content: ""; position: absolute; left: 12px; right: 12px; top: -4px; height: 1px; background-color: var(--hairline); pointer-events: none; }
         .row-menu-icon { display: grid; place-items: center; width: 20px; color: var(--text-muted); }
         .row-menu-item.is-danger .row-menu-icon { color: var(--danger); }
         /* 2027.7: aberto por um botão à esquerda (Mover para…), o menu sai alinhado à borda esquerda dele.
@@ -3757,16 +3778,17 @@
         @media (hover: hover) and (pointer: fine) { .envelope-action-icon:hover { background-color: var(--fill-medium); } }
 
         .history-tools { display: flex; align-items: center; gap: 8px; margin: 20px 0 4px; }
-        .history-scope { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 999px; background-color: var(--fill-soft); }
+        /* 2027.51: cantos de 12 px (9 px na opção), como até a 2027.41: a cápsula destoava dos botões e cartões de cantos retos. */
+        .history-scope { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 12px; background-color: var(--fill-soft); }
         .history-scope[hidden] { display: none; }
-        .history-scope > button { min-height: 36px; border: 0; border-radius: 999px; background: none; color: var(--text-muted); font: inherit; font-size: 0.88rem; font-weight: 500; cursor: pointer; }
+        .history-scope > button { min-height: 36px; border: 0; border-radius: 9px; background: none; color: var(--text-muted); font: inherit; font-size: 0.88rem; font-weight: 500; cursor: pointer; }
         .history-scope > button[aria-pressed="true"] { background-color: var(--card-bg); color: var(--text-main); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
         .history-tools-title { flex: 1; font-size: 0.95rem; font-weight: 600; color: var(--text-main); }
         .history-scope:not([hidden]) + .history-tools-title { display: none; }
-        /* 2027.7: a lupa tem o tamanho dos botões da folha do envelope (calendário, lápis, lixeira); desde a 2027.42, é redonda, ao lado do seletor de período em cápsula.
+        /* 2027.7: a lupa tem o tamanho dos botões da folha do envelope (calendário, lápis, lixeira); redonda de 2027.42 a 2027.50; desde a 2027.51, quadrado arredondado (14 px), como o seletor de período.
            Aberta, troca o cinza por um único fundo no tom do tema: a camada ::before da v110 (cantos de 8px), que
            sobrava por cima e formava um anel claro com cantos para fora do botão, deixa de ser desenhada. */
-        .history-tool-btn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background-color: var(--fill-soft); color: var(--text-main); cursor: pointer; }
+        .history-tool-btn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 14px; /* 2027.51: de volta ao quadrado arredondado, como os botões da folha */ background-color: var(--fill-soft); color: var(--text-main); cursor: pointer; }
         .history-tool-btn[aria-expanded="true"] { border-radius: 50%; background-color: var(--primary-light-bg); color: var(--primary); }
         .history-tool-btn[aria-expanded="true"]::before { content: none; }
         #history-period-container, #standalone-history-period-container { margin: 8px 0 0 !important; }
@@ -3814,7 +3836,8 @@
         #modal-history .modal-buttons { display: none; }
         #modal-standalone-history .modal-buttons .btn-cancel:first-child { display: none; }
         #modal-standalone-history .modal-buttons:not(:has(#standalone-history-clear:not([hidden]))) { display: none; }
-        .standalone-actions { margin: 0 0 16px; }
+        /* 2027.48: 6 px em cima (18 px depois do título, o mesmo do botão no histórico do envelope); antes 12 px. */
+        .standalone-actions { margin: 6px 0 16px; }
 
         /* ---------- Registrar gasto ---------- */
         .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
@@ -3886,12 +3909,12 @@
         #modal-expense .modal-buttons .btn-confirm { min-height: 52px; border-radius: 16px; font-size: 1.02rem; }
 
         /* ---------- Seletores (Resumo | Gráficos, Geral | Envelopes, Histórico | Projeção, Planos) ---------- */
-        /* Segmentado: trilho cinza e a opção escolhida num cartão branco que desliza (mesmo arraste da v70). 2027.42: em cápsula, como a barra inferior e os botões de Contas. */
-        .view-selector { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-inline: auto; width: min(100%, 22rem); padding: 3px; border-radius: 999px; background-color: var(--fill-soft); }
-        .view-selector > button { appearance: none; min-width: 0; border: 0; background: transparent; line-height: 1.25; overflow-wrap: anywhere; cursor: pointer; position: relative; z-index: 1; min-height: 36px; padding: 6px 8px; border-radius: 999px; color: var(--text-muted); font-size: 0.88rem; font-weight: 600; }
+        /* Segmentado: trilho cinza e a opção escolhida num cartão branco que desliza (mesmo arraste da v70). 2027.42: em cápsula. 2027.51: de volta aos cantos de 12 px (9 px na opção), alinhados aos cartões, campos e botões. */
+        .view-selector { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-inline: auto; width: min(100%, 22rem); padding: 3px; border-radius: 12px; background-color: var(--fill-soft); }
+        .view-selector > button { appearance: none; min-width: 0; border: 0; background: transparent; line-height: 1.25; overflow-wrap: anywhere; cursor: pointer; position: relative; z-index: 1; min-height: 36px; padding: 6px 8px; border-radius: 9px; color: var(--text-muted); font-size: 0.88rem; font-weight: 600; }
         .view-selector > button:is([aria-selected="true"], [aria-pressed="true"]) { color: var(--text-main); }
         .view-selector-indicator { position: absolute; justify-items: center; pointer-events: none; transform: translateX(var(--view-selector-preview, var(--view-selector-offset, 0%))); z-index: 0; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); display: block; }
-        .view-selector-indicator::before { content: ""; display: block; width: 100%; height: 100%; border: 0; border-radius: 999px; background-color: var(--card-bg); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+        .view-selector-indicator::before { content: ""; display: block; width: 100%; height: 100%; border: 0; border-radius: 9px; background-color: var(--card-bg); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
         .month-view-selector { margin: 0 auto 14px; }
 
         /* ---------- Mês ---------- */
@@ -4016,6 +4039,42 @@
             #view-plans .plans-tabs { margin-top: 0; }
             #view-plans .plans-tabs .view-selector { margin-left: 0; }
             .plans-list { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+        }
+
+        /* ---------- Notas (2027.50) ---------- */
+        /* Cartões no padrão dos blocos (18 px, borda e sombra dos cartões). Lista: uma coluna, até 2 linhas de texto.
+           Grade: duas colunas no celular e mais nas telas largas, até 6 linhas. Toque edita; segurar abre o menu (enhanceRowActions). */
+        #view-notes [hidden] { display: none !important; }
+        #view-notes .module-title-group { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+        #view-notes .notes-tabs { margin-top: 14px; }
+        .notes-list { display: grid; gap: 10px; margin-top: 14px; }
+        .notes-list[data-layout="grid"] { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+        .notes-list > .plan-section-label { grid-column: 1 / -1; margin: 6px 2px 0; }
+        .notes-list > .plan-section-label:first-child { margin-top: 0; }
+        .note-card { display: block; min-width: 0; padding: 14px 16px 12px; border: 1px solid var(--border-color); border-radius: 18px; background-color: var(--card-bg); box-shadow: var(--card-shadow); }
+        .note-card.row-tappable::after { border-radius: 18px; }
+        .note-main { min-width: 0; }
+        /* O ⋯ fica no canto, fora do fluxo: o texto usa a largura toda do cartão (na grade, a coluna é estreita). */
+        .note-card > .row-actions { position: absolute; top: 6px; right: 6px; margin: 0 !important; }
+        .note-title { padding-right: 30px; }
+        .note-foot strong { white-space: nowrap; }
+        .note-title { display: flex; min-height: 22px; align-items: center; gap: 6px; margin: 0; font-size: 1rem; font-weight: 600; color: var(--text-main); overflow-wrap: anywhere; }
+        .note-title svg { flex: none; color: var(--primary); }
+        .note-text { margin: 4px 0 0; font-size: 0.9rem; line-height: 1.4; color: var(--text-muted); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+        .notes-list[data-layout="grid"] .note-text { white-space: pre-line; -webkit-line-clamp: 6; }
+        .note-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; margin-top: 8px; font-size: 0.75rem; color: var(--text-muted); }
+        .note-foot strong { color: var(--text-main); font-size: 0.85rem; font-weight: 600; }
+        .note-calc-toggle { margin: -4px 0 12px; }
+        .note-calc { margin: 0 0 14px; padding: 10px 14px; border-radius: 14px; background-color: var(--fill-soft); font-size: 0.85rem; }
+        .note-calc-row { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; color: var(--text-muted); }
+        .note-calc-row > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .note-calc-row > span:last-child { flex: none; font-variant-numeric: tabular-nums; }
+        .note-calc-total { margin-top: 4px; padding-top: 7px; border-top: 1px solid var(--hairline); color: var(--text-main); font-weight: 600; }
+        #modal-note textarea { min-height: 168px; resize: vertical; line-height: 1.45; }
+        @media (min-width: 1024px) {
+            #view-notes .notes-tabs { margin-top: 0; }
+            #view-notes .notes-tabs .view-selector { margin-left: 0; }
+            .notes-list[data-layout="grid"] { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
         }
 
         /* ---------- Ajustes ---------- */
@@ -4762,12 +4821,19 @@
         /* Fixas e Receitas › Programação: Reajuste e Encerramento separados por uma linha fina. */
         .schedule-group-title { margin: 0 0 8px; color: var(--text-muted); font-size: 0.78rem; font-weight: 600; }
         .fixed-schedule-adjustment + .schedule-group-title { padding-top: 14px; border-top: 1px solid var(--border-color); }
-        .schedule-group-hint { display: block; margin-top: 4px; font-size: 0.74rem; color: var(--text-muted); }
+        /* 2027.48: frases de apoio embaixo dos campos com 0.8rem (antes 0.74), como as notas de Ajustes desde a 2027.47. */
+        .schedule-group-hint { display: block; margin-top: 4px; font-size: 0.8rem; color: var(--text-muted); }
 
         /* 2027.44: frase de apoio logo abaixo de uma linha de campos (Outros compromissos: vencimento em branco).
            A margem negativa a aproxima dos campos, como as outras frases de apoio (4 px abaixo do campo); embaixo, o
            espaço normal entre campos (16 px), para o próximo bloco (Parcela atual ou os botões "+ …") não encostar. */
-        .field-hint { margin: -12px 0 16px; font-size: 0.74rem; color: var(--text-muted); }
+        .field-hint { margin: -12px 0 16px; font-size: 0.8rem; color: var(--text-muted); }
+        /* 2027.48 · Aviso do formulário embaixo do campo (showFieldError): vermelho, no tamanho das frases de apoio. */
+        .field-error { margin: 6px 0 0; font-size: 0.8rem; line-height: 1.35; color: var(--danger); }
+        .field-error.is-below { margin: -8px 0 14px; }
+        .is-replaced-by-error { display: none !important; }
+        .form-group [aria-invalid="true"], #date-container [aria-invalid="true"], .expense-amount-field:has([aria-invalid="true"]) { border-color: var(--danger); }
+        .form-group [aria-invalid="true"]:focus, #date-container [aria-invalid="true"]:focus { border-color: var(--danger); box-shadow: 0 0 0 0.5px var(--danger); }
 
         /* 2027.44: nota no fim de Contas › Tudo (mesma aparência de .history-tap-hint). Sem nenhuma conta para marcar, some. */
         /* 2027.47: 20 px do último cartão (antes 14), o mesmo ritmo entre os grupos de Contas. */
@@ -4839,22 +4905,33 @@
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"></path></svg>
                         <span class="drawer-item-label">Início</span>
                     </button>
+                    <!-- 2027.48: a seta só aparece quando o menu não cabe na tela (fitDrawerGroups). -->
+                    <div class="drawer-parent">
                     <button class="drawer-item" data-nav="mes" onclick="toggleOptionsDrawer(); showFullView('relatorio')" title="Mês">
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
                         <span class="drawer-item-label">Mês</span>
                     </button>
+                    <button type="button" class="drawer-fold" onclick="toggleDrawerFold(this)" aria-controls="drawer-sub-mes" aria-expanded="true" aria-label="Ocultar opções de Mês" hidden>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                    </button>
+                    </div>
                     <!-- 2027.5: atalho direto para Histórico e projeção, como subitem de Mês. -->
-                    <div role="group" aria-label="Mês" class="drawer-subgroup">
+                    <div role="group" aria-label="Mês" class="drawer-subgroup" id="drawer-sub-mes">
                     <button class="drawer-item drawer-subitem" data-nav="historico-mensal" onclick="toggleOptionsDrawer(); showFullView('historico-mensal')" title="Histórico e projeção">
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"></path><path d="M3.5 3.5v5h5"></path><path d="M12 7.5V12l3 2"></path></svg>
                         <span class="drawer-item-label">Histórico e projeção</span>
                     </button>
                     </div>
+                    <div class="drawer-parent">
                     <button class="drawer-item" data-nav="contas" onclick="toggleOptionsDrawer(); showFullView('contas')" title="Contas">
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6"></path><path d="M16 2v4M8 2v4M3 10h18"></path><circle cx="17.5" cy="17.5" r="4.5"></circle><path d="M17.5 15.5v2l1.3 1.3"></path></svg>
                         <span class="drawer-item-label">Contas</span>
                     </button>
-                    <div role="group" aria-label="Contas" class="drawer-subgroup">
+                    <button type="button" class="drawer-fold" onclick="toggleDrawerFold(this)" aria-controls="drawer-sub-contas" aria-expanded="true" aria-label="Ocultar opções de Contas" hidden>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+                    </button>
+                    </div>
+                    <div role="group" aria-label="Contas" class="drawer-subgroup" id="drawer-sub-contas">
                     <button class="drawer-item drawer-subitem" data-nav="receitas" onclick="toggleOptionsDrawer(); showFullView('receitas')" title="Receitas">
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 12h.01M18 12h.01"></path></svg>
                         <span class="drawer-item-label">Receitas</span>
@@ -4875,6 +4952,11 @@
                     <button class="drawer-item" data-nav="planos" onclick="toggleOptionsDrawer(); showFullView('planos')" title="Planos">
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"></rect><path d="M9 4V3h6v1M8 10l1.2 1.2L11.5 9M14 10h3M8 16l1.2 1.2 2.3-2.4M14 16h3"></path></svg>
                         <span class="drawer-item-label">Planos</span>
+                    </button>
+                    <!-- 2027.50 · Notas: logo abaixo de Planos, sem divisória; fora da barra inferior. -->
+                    <button class="drawer-item" data-nav="notas" onclick="toggleOptionsDrawer(); showFullView('notas')" title="Notas">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V11"></path><path d="M8 13h5M8 17h7"></path><path d="M18.4 2.8a1.9 1.9 0 0 1 2.8 2.8L14.5 12.3l-3.6.9.9-3.6z"></path></svg>
+                        <span class="drawer-item-label">Notas</span>
                     </button>
                 </div>
             </div>
@@ -5123,6 +5205,31 @@
                 </div>
 
                 <div id="plans-list" class="plans-list"></div>
+            </div>
+        </div>
+        <!-- 2027.50 · Notas: rascunhos e continhas fora dos cálculos do mês (módulo "notes", chave myNotes). -->
+        <div id="view-notes" class="full-view-container">
+            <div class="full-view-content">
+                <div class="module-side">
+                <div class="module-heading">
+                    <h2 class="module-title-group">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V11"></path><path d="M8 13h5M8 17h7"></path><path d="M18.4 2.8a1.9 1.9 0 0 1 2.8 2.8L14.5 12.3l-3.6.9.9-3.6z"></path></svg>
+                        <span class="module-title-text">Notas</span>
+                    </h2>
+                    <div class="section-header-actions">
+                        <button type="button" class="card-btn module-add-btn" id="notes-add-button" onclick="openNoteForm()" title="Nova nota" aria-label="Nova nota">+</button>
+                    </div>
+                </div>
+                <p class="modal-subtitle">Rascunhos, lembretes e continhas. Não entram nos cálculos do mês.</p>
+                </div>
+                <div class="notes-tabs" id="notes-tabs" hidden>
+                    <div class="view-selector" id="notes-view-selector" role="group" aria-label="Exibição das notas">
+                        <button type="button" id="notes-tab-list" data-view-option="list" aria-pressed="true">Lista</button>
+                        <button type="button" id="notes-tab-grid" data-view-option="grid" aria-pressed="false">Grade</button>
+                        <span class="view-selector-indicator" aria-hidden="true"></span>
+                    </div>
+                </div>
+                <div id="notes-list" class="notes-list" data-layout="list"></div>
             </div>
         </div>
         <!-- 3. Tela de Relatório Financeiro -->
@@ -5384,7 +5491,7 @@
                         <div class="form-group">
                             <label id="fixed-first-month-label" for="fixed-item-first-month">Início da despesa (opcional)</label>
                             <input type="text" id="fixed-item-first-month" inputmode="numeric" maxlength="7" placeholder="MM/AAAA" oninput="limitMonthYearInput(this)" autocomplete="off" aria-describedby="fixed-first-month-hint">
-                            <span id="fixed-first-month-hint" style="display:block; margin-top:4px; font-size:0.74rem; color:var(--text-muted);">Mês/ano da primeira cobrança.</span>
+                            <span id="fixed-first-month-hint" style="display:block; margin-top:4px; font-size:0.8rem; color:var(--text-muted);">Mês/ano da primeira cobrança.</span>
                         </div>
                     </div>
                 </details>
@@ -5462,7 +5569,7 @@
                         <div class="form-group">
                             <label id="income-first-month-label" for="income-item-first-month">Início (opcional)</label>
                             <input type="text" id="income-item-first-month" inputmode="numeric" maxlength="7" placeholder="MM/AAAA" oninput="limitMonthYearInput(this)" autocomplete="off" aria-describedby="income-first-month-hint">
-                            <span id="income-first-month-hint" style="display:block; margin-top:4px; font-size:0.74rem; color:var(--text-muted);">Mês/ano do primeiro recebimento.</span>
+                            <span id="income-first-month-hint" style="display:block; margin-top:4px; font-size:0.8rem; color:var(--text-muted);">Mês/ano do primeiro recebimento.</span>
                         </div>
                     </div>
                 </details>
@@ -5572,6 +5679,7 @@
                         <button type="button" data-search-area="avulsos" aria-pressed="true">Avulsos</button>
                         <button type="button" data-search-area="contas" aria-pressed="false">Contas</button>
                         <button type="button" data-search-area="planos" aria-pressed="false">Planos</button>
+                        <button type="button" data-search-area="notas" aria-pressed="false">Notas</button>
                         <!-- 2027.37: Ajuda busca nos Ajustes e no manual; marcada, fica sozinha e o período não se aplica. -->
                         <button type="button" data-search-area="ajuda" aria-pressed="false">Ajuda</button>
                     </div>
@@ -5661,7 +5769,7 @@
                 <div class="form-group" id="credit-first-month-container" style="display:none; margin-top:12px;">
                     <label for="credit-item-first-month">Primeira parcela prevista (opcional)</label>
                     <input type="text" id="credit-item-first-month" inputmode="numeric" maxlength="7" placeholder="MM/AAAA" oninput="limitMonthYearInput(this)" autocomplete="off">
-                    <span style="display:block; margin-top:4px; font-size:0.74rem; color:var(--text-muted);">Mês/ano da primeira cobrança.</span>
+                    <span id="credit-first-month-hint" style="display:block; margin-top:4px; font-size:0.8rem; color:var(--text-muted);">Mês/ano da primeira cobrança.</span>
                 </div>
                 <div class="modal-buttons">
                     <button class="btn btn-cancel" onclick="closeModal('modal-credit-installment')">Cancelar</button>
@@ -5755,7 +5863,7 @@
             <div class="form-group" id="other-first-month-container" style="display:none; margin-top:12px;">
                 <label for="other-item-first-month" id="other-first-month-label">Mês da cobrança (opcional)</label>
                 <input type="text" id="other-item-first-month" inputmode="numeric" maxlength="7" placeholder="MM/AAAA" oninput="limitMonthYearInput(this)" autocomplete="off">
-                <span id="other-first-month-hint" style="display:block; margin-top:4px; font-size:0.74rem; color:var(--text-muted);">Mês/ano em que vence.</span>
+                <span id="other-first-month-hint" style="display:block; margin-top:4px; font-size:0.8rem; color:var(--text-muted);">Mês/ano em que vence.</span>
             </div>
             <div class="modal-buttons">
                 <button class="btn btn-cancel" onclick="closeModal('modal-other-commitment')">Cancelar</button>
@@ -5842,6 +5950,29 @@
         </div>
 
         <!-- MÓDULO PLANOS (v100): cadastro e edição. Somente o nome é obrigatório. -->
+        <!-- 2027.50 · Nota: título opcional, texto e a soma das linhas com valor (calcularNota). -->
+        <div id="modal-note" class="modal-overlay">
+            <div class="modal-content">
+                <h2 id="note-modal-title">Nova nota</h2>
+                <div class="form-group">
+                    <label for="note-title">Título (opcional)</label>
+                    <input type="text" id="note-title" maxlength="60" placeholder="Ex: Quem me deve" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="note-body">Nota</label>
+                    <textarea id="note-body" rows="8" maxlength="2000" placeholder="Ex: João 50&#10;Maria R$ 30,00&#10;(360 + 140) ÷ 5" oninput="updateNoteCalc()"></textarea>
+                </div>
+                <label class="modal-checkbox-label note-calc-toggle">
+                    <input type="checkbox" id="note-calc-cb" checked onchange="updateNoteCalc()" style="accent-color:var(--primary-fill); width:19px; height:19px; flex-shrink:0;">
+                    <span>Somar os valores das linhas</span>
+                </label>
+                <div class="note-calc" id="note-calc" hidden></div>
+                <div class="modal-buttons">
+                    <button class="btn btn-cancel" onclick="closeModal('modal-note')">Cancelar</button>
+                    <button class="btn btn-confirm" id="note-submit-btn" onclick="saveNote()">Salvar</button>
+                </div>
+            </div>
+        </div>
         <div id="modal-plan-form" class="modal-overlay">
             <div class="modal-content">
                 <h2 id="plan-form-title">Novo plano</h2>
@@ -6107,8 +6238,9 @@
                                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M4 17v3h16v-3"></path></svg>
                                 Exportar backup
                             </button>
-                            <!-- 2027.2: Importar fica junto de Exportar (antes ficava na tela inicial). -->
-                            <button type="button" class="settings-backup-action settings-backup-import" onclick="closeModal('modal-settings'); triggerImport()">
+                            <!-- 2027.2: Importar fica junto de Exportar (antes ficava na tela inicial).
+                                 2027.48: Ajustes fica aberto por baixo, como em Exportar: cancelar volta a Ajustes. -->
+                            <button type="button" class="settings-backup-action settings-backup-import" onclick="triggerImport()">
                                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"></path><path d="m7 8 5-5 5 5"></path><path d="M4 17v3h16v-3"></path></svg>
                                 Importar backup
                             </button>
@@ -6142,7 +6274,7 @@
                     <p>Use o app em uma única aba ou janela por vez, para não perder alterações.</p>
 
                     <div style="border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 4px; font-size: 0.85rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;">
-                        <span><strong>Versão:</strong> 2027.47</span>
+                        <span><strong>Versão:</strong> 2027.51</span>
                         <span>© 2026 Ricardo Soares. Todos os direitos reservados.</span>
                         <span>Uso pessoal gratuito. É proibido reproduzir, adaptar, redistribuir ou vender o código-fonte sem autorização.</span>
                     </div>
@@ -7023,6 +7155,43 @@
             });
             return Object.keys(months).length ? normalizePaidBills({ schemaVersion: PAID_BILLS_SCHEMA_VERSION, months }) : null;
         };
+        // =====================================================================
+        // 2027.50 · NOTAS. Coleção { schemaVersion: 1, items: [nota] }; nota { id, title, body, pinned, createdAt,
+        // updatedAt, kind: 'text', tags: [] } e calc: false só quando a soma está desligada. Campos que esta versão não
+        // conhece são preservados (categorias e lista com marcação podem vir depois sem migrar). No backup, as notas vão
+        // no campo próprio "notes", fora de "modules": as versões até a 2027.49 recusam um módulo desconhecido, mas
+        // ignoram um campo novo, então um backup com notas continua abrindo nelas (sem as notas). O backup segue v15.
+        const NOTES_STORAGE_KEY = 'myNotes';
+        const NOTES_LAYOUT_KEY = 'myNotesLayout';
+        const NOTES_SCHEMA_VERSION = 1;
+        const NOTES_MAX = 100;
+        const NOTE_TITLE_MAX = 60;
+        const NOTE_BODY_MAX = 2000;
+        const isNoteDate = value => typeof value === 'string' && value.length <= 40 && !Number.isNaN(Date.parse(value));
+        const normalizeNotesCollection = (value) => {
+            if (!value || typeof value !== 'object' || Array.isArray(value) || !Array.isArray(value.items)) throw new Error('Notas: formato inválido.');
+            if (value.items.length > NOTES_MAX * 5) throw new Error('Notas: quantidade acima do limite.');
+            const ids = new Set();
+            const items = value.items.map(item => {
+                if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error('Notas: item inválido.');
+                const { id, title = '', body = '', pinned = false, createdAt, updatedAt, kind = 'text', tags = [] } = item;
+                if (typeof id !== 'string' || !id || id.length > 40 || ids.has(id)) throw new Error('Notas: identificação inválida.');
+                if (typeof title !== 'string' || title.length > NOTE_TITLE_MAX || typeof body !== 'string' || body.length > NOTE_BODY_MAX) throw new Error('Notas: texto inválido.');
+                if (typeof pinned !== 'boolean' || !isNoteDate(createdAt) || !isNoteDate(updatedAt)) throw new Error('Notas: dados inválidos.');
+                if (typeof kind !== 'string' || !Array.isArray(tags) || !tags.every(tag => typeof tag === 'string')) throw new Error('Notas: dados inválidos.');
+                if (item.calc !== undefined && typeof item.calc !== 'boolean') throw new Error('Notas: dados inválidos.');
+                ids.add(id);
+                return { ...item, id, title, body, pinned, createdAt, updatedAt, kind, tags };
+            });
+            return { ...value, schemaVersion: NOTES_SCHEMA_VERSION, items };
+        };
+        // Recuperação seletiva: entram só as notas que faltam; a nota local prevalece (como em Planos).
+        const mergeNotesCollections = (local, incoming) => {
+            const localIds = new Set(local.items.map(item => item.id));
+            const missing = incoming.items.filter(item => !localIds.has(item.id));
+            return { value: normalizeNotesCollection({ ...local, items: [...local.items, ...missing] }), added: missing.length };
+        };
+
         const APP_MODULES = [{
             id: 'plans',
             label: 'Planos',
@@ -7043,6 +7212,19 @@
             normalize: normalizePaidBills,
             merge: mergePaidBills,
             count: value => Object.values(value.months).reduce((sum, marks) => sum + Object.keys(marks).length, 0)
+        }, {
+            id: 'notes',
+            label: 'Notas',
+            icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3H6.5A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V11"></path><path d="M8 13h5M8 17h7"></path><path d="M18.4 2.8a1.9 1.9 0 0 1 2.8 2.8L14.5 12.3l-3.6.9.9-3.6z"></path></svg>',
+            storageKey: NOTES_STORAGE_KEY,
+            // backupField: fica no campo "notes" do backup (veja acima). sinceBackupVersion 16: um backup completo v15
+            // sem notas (de versões anteriores) continua completo, e a restauração integral mantém as notas do aparelho.
+            backupField: 'notes',
+            sinceBackupVersion: 16,
+            empty: () => ({ schemaVersion: NOTES_SCHEMA_VERSION, items: [] }),
+            normalize: normalizeNotesCollection,
+            merge: mergeNotesCollections,
+            count: value => value.items.length
         }];
         const getAppModule = id => APP_MODULES.find(module => module.id === id) || null;
 
@@ -7331,6 +7513,52 @@
             if (!match || Number(match[2]) < 1900) return undefined;
             return `${match[2]}-${match[1]}`;
         };
+        // 2027.48 · Aviso embaixo do campo, no lugar da caixa do sistema, nos formulários. O campo fica com a borda vermelha,
+        // a frase aparece embaixo dele (a frase de apoio sai enquanto isso) e o cursor vai para ele; uma seção recolhida
+        // abre sozinha. Um aviso por vez em cada janela. Some quando o campo muda e quando a janela abre de novo.
+        // Campo em coluna estreita (Venc., Data e Hora): a frase fica embaixo da linha inteira. Campo invisível: caixa do sistema.
+        // 2027.49: critério: até 2 linhas em 320 px. Avisos mais longos, que explicam uma regra, ficam na caixa do sistema.
+        const clearFieldError = note => {
+            const input = document.getElementById(note.dataset.for || '');
+            if (input) {
+                input.removeAttribute('aria-invalid');
+                if (input.dataset.describedBy !== undefined) {
+                    if (input.dataset.describedBy) input.setAttribute('aria-describedby', input.dataset.describedBy);
+                    else input.removeAttribute('aria-describedby');
+                    delete input.dataset.describedBy;
+                }
+            }
+            (note.fieldHints || []).forEach(hint => hint.classList.remove('is-replaced-by-error'));
+            note.remove();
+        };
+        const clearFieldErrors = root => root.querySelectorAll('.field-error').forEach(clearFieldError);
+        const showFieldError = (field, message) => {
+            const input = typeof field === 'string' ? document.getElementById(field) : field;
+            const details = input?.closest('details');
+            if (details) details.open = true;
+            const box = input?.closest('.modal-content');
+            if (!input || !box || !input.getClientRects().length) { alert(message); input?.focus(); return; }
+            clearFieldErrors(box);
+            let anchor = input.closest('.form-group') || input.parentElement;
+            while (anchor.parentElement !== box && anchor.getBoundingClientRect().width < box.clientWidth * 0.6) anchor = anchor.parentElement;
+            const note = document.createElement('p');
+            note.className = 'field-error';
+            note.id = `${input.id}-error`;
+            note.dataset.for = input.id;
+            note.textContent = message;
+            const inside = anchor.classList.contains('form-group');
+            note.fieldHints = [...anchor.querySelectorAll('.field-hint, .schedule-group-hint, [id$="-hint"]'),
+                ...(anchor.nextElementSibling?.matches('.field-hint') ? [anchor.nextElementSibling] : [])];
+            note.fieldHints.forEach(hint => hint.classList.add('is-replaced-by-error'));
+            if (inside) anchor.appendChild(note);
+            else { note.classList.add('is-below'); anchor.after(note); }
+            input.dataset.describedBy = input.getAttribute('aria-describedby') || '';
+            input.setAttribute('aria-describedby', [note.id, input.dataset.describedBy].filter(Boolean).join(' '));
+            input.setAttribute('aria-invalid', 'true');
+            input.addEventListener('input', () => { if (note.isConnected) clearFieldError(note); }, { once: true });
+            input.addEventListener('change', () => { if (note.isConnected) clearFieldError(note); }, { once: true });
+            input.focus();
+        };
         const readValidWholeNumber = (id, max) => {
             const value = document.getElementById(id).value.trim();
             return /^\d{1,4}$/.test(value) && Number(value) >= 1 && Number(value) <= max ? Number(value) : null;
@@ -7410,8 +7638,7 @@
                     installment ? 'Escolha o mês atual ou um mês futuro. Se já começou, informe a parcela atual.' : 'Escolha o mês atual ou um mês futuro.']
             ].find(([fails]) => fails);
             if (!hit) return false;
-            alert(hit[2]);
-            document.getElementById(`${section}-item-${hit[1]}`)?.focus();
+            showFieldError(`${section}-item-${hit[1]}`, hit[2]);
             return true;
         };
         const getFixedExpensesForPeriod = (items, periodKey) => items.filter(item => isFixedExpenseDueInPeriod(item, periodKey))
@@ -7827,7 +8054,7 @@
         const APP_LOCAL_STORAGE_KEYS = [
             'myEnvelopes', 'myFixedExpenses', 'myFixedAutoSort',
             'myCreditInstallments', 'myOtherCommitments', 'myOtherAutoSort', 'myStandaloneExpenses',
-            'myMonthlySnapshots', 'myOpenMonthlySnapshot', 'myCycleState', PROJECTION_SCENARIO_KEY, PLANS_STORAGE_KEY, INCOMES_STORAGE_KEY, PAID_BILLS_STORAGE_KEY,
+            'myMonthlySnapshots', 'myOpenMonthlySnapshot', 'myCycleState', PROJECTION_SCENARIO_KEY, PLANS_STORAGE_KEY, INCOMES_STORAGE_KEY, PAID_BILLS_STORAGE_KEY, NOTES_STORAGE_KEY, NOTES_LAYOUT_KEY,
             'myAppTheme', 'myColorMode', 'myAllowZoom', SCROLLBAR_PREF_KEY, 'myHideValues',
             'myMenuMode', 'myMenuCollapsed', 'myTabBarAutoHide', 'myShowPace', 'myGlassEffect',
             'myBackupReminderStart', 'myBackupLastRequestedAt', 'myBackupReminderDismissedAt', FINANCIAL_RECOVERY_KEY, 'myOnboarding', 'myBackupFingerprint',
@@ -8980,7 +9207,10 @@
             const alerts = getActiveAlerts();
             const seen = readAlertsSeen();
             const fresh = alerts.some(alert => !seen.has(alert.id));
+            const wasHidden = item.hidden;
             item.hidden = alerts.length === 0;
+            // 2027.48: o rodapé mudou de altura; o menu visível confere de novo se cabe.
+            if (wasHidden !== item.hidden) refitDrawerGroups();
             document.getElementById('drawer-alerts-count').textContent = String(alerts.length);
             item.setAttribute('aria-label', alerts.length === 1 ? 'Avisos: 1 pendência' : `Avisos: ${alerts.length} pendências`);
             const menuButton = document.getElementById('header-options-btn');
@@ -9449,6 +9679,7 @@
                 else if (currentView === 'outros-compromissos') renderOtherCommitmentsList();
                 else if (currentView === 'contas') renderBillsView();
                 else if (currentView === 'planos') renderPlansView();
+                else if (currentView === 'notas') renderNotesView();
                 else if (currentView === 'relatorio') renderFinancialReport();
                 else if (currentView === 'graficos') renderGraphicsView(); // ADICIONADO
                 else if (currentView === 'historico-mensal') renderMonthlyView();
@@ -9527,8 +9758,59 @@
             drawer.classList.toggle('active', open);
             document.getElementById('options-drawer-backdrop').classList.toggle('active', open);
             trigger.setAttribute('aria-expanded', String(open));
+            if (open) fitDrawerGroups();
             if (open) drawer.querySelector('.drawer-item')?.focus({ preventScroll: true });
         };
+
+        // 2027.48 · Menu que se adapta à altura da tela. Mede a lista: se ela não cabe (celular pequeno, Safari com as
+        // barras), primeiro aperta os espaços entre os itens; se ainda não couber, volta aos espaços normais e recolhe os
+        // subitens do grupo com mais subitens (Contas) e, se ainda faltar espaço, os do seguinte (Mês).
+        // A seta mostra ou oculta os subitens; tocar no nome continua abrindo a tela. Recalcula ao abrir o menu, ao mudar
+        // o tamanho da janela (só antes de a pessoa usar uma seta) e quando Avisos aparece ou some. No menu em ícones, nada muda.
+        let drawerFoldTouched = false;
+        const setDrawerFold = (fold, open) => {
+            const group = document.getElementById(fold.getAttribute('aria-controls'));
+            group.hidden = !open;
+            fold.setAttribute('aria-expanded', String(open));
+            fold.setAttribute('aria-label', `${open ? 'Ocultar' : 'Mostrar'} opções de ${group.getAttribute('aria-label')}`);
+        };
+        const fitDrawerGroups = () => {
+            const drawer = document.getElementById('options-drawer');
+            const list = drawer.querySelector('.drawer-list');
+            const folds = Array.from(drawer.querySelectorAll('.drawer-fold'));
+            drawerFoldTouched = false;
+            folds.forEach(fold => { fold.hidden = true; fold.parentElement.classList.remove('is-foldable'); setDrawerFold(fold, true); });
+            drawer.classList.remove('is-tight');
+            if (document.getElementById('app-container').classList.contains('menu-collapsed')) return;
+            const fits = () => list.scrollHeight <= list.clientHeight + 1;
+            if (fits()) return;
+            drawer.classList.add('is-tight');
+            if (fits()) return;
+            drawer.classList.remove('is-tight');
+            const bySize = folds.map(fold => [fold, document.getElementById(fold.getAttribute('aria-controls')).children.length])
+                .sort((a, b) => b[1] - a[1]);
+            for (const [fold] of bySize) {
+                if (fits()) break;
+                fold.hidden = false;
+                fold.parentElement.classList.add('is-foldable');
+                setDrawerFold(fold, false);
+            }
+        };
+        const toggleDrawerFold = fold => {
+            drawerFoldTouched = true;
+            setDrawerFold(fold, fold.getAttribute('aria-expanded') !== 'true');
+        };
+        // Só pelo DOM (a classe vem de applyMenuLayout): pode rodar na abertura do app, antes das variáveis do menu.
+        const refitDrawerGroups = () => {
+            if (drawerFoldTouched) return;
+            if (document.getElementById('app-container').classList.contains('menu-pinned')
+                || document.getElementById('options-drawer').classList.contains('active')) fitDrawerGroups();
+        };
+        let drawerFitFrame = 0;
+        window.addEventListener('resize', () => {
+            cancelAnimationFrame(drawerFitFrame);
+            drawerFitFrame = requestAnimationFrame(refitDrawerGroups);
+        });
 
         // 2027.3 · Ajustes, Informações do APP e backup são utilidades do menu, não destinos. Com o menu
         // flutuante (celular, tablet e "abrir ao clicar"), ao fechar a janela aberta por eles o menu volta
@@ -9536,6 +9818,7 @@
         // sem deixar outra aberta, reabre o menu. Se a janela abrir outra (ex.: uma confirmação), segue a nova.
         // 2027.41: uma exportação concluída (o arquivo saiu) termina a tarefa: o menu não volta. Cancelar a janela
         // continua devolvendo o menu. confirmExport liga a marca antes de fechar a janela; ela vale para uma volta só.
+        // 2027.48: a marca só vale quando a exportação é a última janela (backup do menu); por Ajustes, o menu volta ao fechar Ajustes.
         let skipMenuReturn = false;
         const openFromMenu = (open) => {
             skipMenuReturn = false;
@@ -10277,6 +10560,260 @@
 
         const openPlansScreen = () => renderPlansView();
 
+        // ---------------------------------------------------------------------
+        // 2027.50 · Notas: cálculo das linhas. Analisador próprio (nunca eval), no formato brasileiro (1.234,56; ponto
+        // seguido de 3 dígitos é milhar), com + − × ÷ (também x, * e /), parênteses e %. Em cada linha vale a última
+        // conta; ela conta quando fica no fim da linha, tem R$ ou tem uma operação, para "2 streamings" não somar 2.
+        // Datas (10/12) e horas (10:42) são texto. Linha inválida fica sem resultado. Total em centavos.
+        const parseNoteNumber = (text) => {
+            let value = text;
+            if (value.includes(',')) value = value.replace(/\./g, '').replace(',', '.');
+            else if (/^\d{1,3}(\.\d{3})+$/.test(value)) value = value.replace(/\./g, '');
+            if (!/^\d+(\.\d+)?$/.test(value)) return null;
+            const number = Number(value);
+            return Number.isFinite(number) ? number : null;
+        };
+        const evaluateNoteTokens = (tokens) => {
+            let at = 0;
+            const peek = () => tokens[at];
+            const factor = () => {
+                const token = tokens[at++];
+                if (token === '-' || token === '+') { const inner = factor(); return inner && { value: token === '-' ? -inner.value : inner.value, pct: inner.pct }; }
+                let value;
+                if (token === '(') { value = expression(); if (tokens[at++] !== ')' || value === null) return null; }
+                else if (typeof token === 'number') value = token;
+                else return null;
+                if (peek() === '%') { at++; return { value, pct: true }; }
+                return { value, pct: false };
+            };
+            const term = () => {
+                let left = factor();
+                if (!left) return null;
+                let value = left.pct ? left.value / 100 : left.value;
+                while (peek() === '*' || peek() === '/') {
+                    const op = tokens[at++];
+                    const right = factor();
+                    if (!right) return null;
+                    const operand = right.pct ? right.value / 100 : right.value;
+                    if (op === '/' && operand === 0) return null;
+                    value = op === '*' ? value * operand : value / operand;
+                    left = { pct: false };
+                }
+                return { value, raw: left.pct ? left.value : null };
+            };
+            const expression = () => {
+                const first = term();
+                if (!first) return null;
+                let value = first.value;
+                while (peek() === '+' || peek() === '-') {
+                    const op = tokens[at++];
+                    const right = term();
+                    if (!right) return null;
+                    // 200 - 10% = 180: a porcentagem somada ou subtraída é do valor à esquerda.
+                    const amount = right.raw !== null && right.raw !== undefined ? value * right.raw / 100 : right.value;
+                    value = op === '+' ? value + amount : value - amount;
+                }
+                return value;
+            };
+            const result = expression();
+            return at === tokens.length && Number.isFinite(result) ? result : null;
+        };
+        const parseNoteLine = (line) => {
+            let text = String(line).replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g, ' ').replace(/\b\d{1,2}:\d{2}\b/g, ' ');
+            const money = /R\$/i.test(text);
+            text = text.replace(/R\$/gi, ' ').replace(/[−–]/g, '-').replace(/÷/g, '/')
+                .replace(/(\d|\))\s*[xX×]\s*(?=[\d(])/g, '$1*');
+            const segments = [];
+            let current = null;
+            const re = /\s+|\d[\d.]*(?:,\d+)?|[-+*/%()]|./g;
+            let match;
+            while ((match = re.exec(text))) {
+                const piece = match[0];
+                if (/^\s+$/.test(piece)) continue;
+                const isNumber = /^\d/.test(piece);
+                if (isNumber || /^[-+*/%()]$/.test(piece)) {
+                    if (!current) { current = { tokens: [], hasNumber: false, ops: 0, end: 0 }; segments.push(current); }
+                    if (isNumber) { const number = parseNoteNumber(piece.replace(/\.+$/, '')); if (number === null) { current = null; continue; } current.tokens.push(number); current.hasNumber = true; }
+                    else { current.tokens.push(piece); if (/[-+*/]/.test(piece) && current.hasNumber) current.ops += 1; }
+                    current.end = match.index + piece.length;
+                } else current = null;
+            }
+            const segment = [...segments].reverse().find(item => item.hasNumber);
+            if (!segment) return null;
+            while (segment.tokens.length && /^[-+*/]$/.test(segment.tokens[segment.tokens.length - 1])) segment.tokens.pop();
+            const atEnd = !/[\p{L}\d]/u.test(text.slice(segment.end));
+            if (!atEnd && !money && segment.ops === 0) return null;
+            const value = evaluateNoteTokens(segment.tokens);
+            if (value === null) return null;
+            const cents = Math.round(value * 100);
+            return Number.isSafeInteger(cents) && Math.abs(cents) < 1e13 ? cents : null;
+        };
+        // { lines: [{ text, cents }], totalCents } das linhas com valor; null quando a soma está desligada ou nada soma.
+        const noteCalc = (note) => {
+            if (note.calc === false) return null;
+            const lines = String(note.body).split('\n').map(text => ({ text: text.trim(), cents: parseNoteLine(text) })).filter(line => line.cents !== null);
+            return lines.length ? { lines, totalCents: lines.reduce((sum, line) => sum + line.cents, 0) } : null;
+        };
+        const noteHeading = note => note.title || String(note.body).split('\n').find(line => line.trim())?.trim() || 'Nota sem texto';
+        const noteDateLabel = (iso) => {
+            const date = new Date(iso);
+            if (Number.isNaN(date.getTime())) return '';
+            const today = new Date();
+            const day = value => new Date(value.getFullYear(), value.getMonth(), value.getDate()).getTime();
+            const diff = Math.round((day(today) - day(date)) / 86400000);
+            if (diff === 0) return `Hoje, ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+            if (diff === 1) return 'Ontem';
+            const dm = `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}`;
+            return date.getFullYear() === today.getFullYear() ? dm : `${dm}/${date.getFullYear()}`;
+        };
+        const formatNoteCents = cents => (cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        // Tela. A escolha Lista/Grade fica guardada (myNotesLayout); fixadas primeiro, depois as mais recentes.
+        let notesLayout = readStoredValue(NOTES_LAYOUT_KEY) === 'grid' ? 'grid' : 'list';
+        const NOTE_PIN_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"></path><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"></path></svg>';
+        const noteCardHtml = (note) => {
+            const calc = noteCalc(note);
+            const lines = String(note.body).split('\n').map(line => line.trim()).filter(Boolean);
+            const text = (note.title ? lines : lines.slice(1)).join(notesLayout === 'grid' ? '\n' : ' · ');
+            const name = sanitizeHtml(noteHeading(note));
+            return `<article class="note-card" data-note-id="${sanitizeHtml(note.id)}">
+                <div class="note-main">
+                    <h3 class="note-title">${note.pinned ? `<span class="visually-hidden">Fixada: </span>${NOTE_PIN_ICON}` : ''}<span>${name}</span></h3>
+                    ${text ? `<p class="note-text">${sanitizeHtml(text)}</p>` : ''}
+                    <div class="note-foot"><span>${sanitizeHtml(noteDateLabel(note.updatedAt))}</span>${calc ? `<strong>Total ${sanitizeHtml(formatCurrency(calc.totalCents / 100))}</strong>` : ''}</div>
+                </div>
+                <div class="note-actions">
+                    <button type="button" class="edit-btn" title="Editar ${name}" data-note-action="edit">${ROW_ICONS.edit}</button>
+                    <button type="button" title="${note.pinned ? 'Desafixar' : 'Fixar no topo'}" data-note-action="pin">${NOTE_PIN_ICON}</button>
+                    <button type="button" title="Copiar texto" data-note-action="copy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg></button>
+                    <button type="button" class="delete-btn" title="Excluir" data-note-action="delete">${ROW_ICONS.delete}</button>
+                </div>
+            </article>`;
+        };
+        const renderNotesView = () => {
+            const list = document.getElementById('notes-list');
+            const tabs = document.getElementById('notes-tabs');
+            const addButton = document.getElementById('notes-add-button');
+            if (moduleReadProblems.has('notes')) {
+                addButton.disabled = true;
+                tabs.hidden = true;
+                list.innerHTML = '<div class="plans-empty" role="status"><p class="plans-empty-title">Notas está indisponível</p><p>As notas salvas não puderam ser lidas e foram preservadas. Restaure um backup para recuperá-las.</p></div>';
+                return;
+            }
+            addButton.disabled = false;
+            const items = [...moduleData.notes.items].sort((a, b) => (b.pinned - a.pinned) || b.updatedAt.localeCompare(a.updatedAt));
+            tabs.hidden = items.length === 0;
+            list.dataset.layout = notesLayout;
+            setViewSelectorSelection(document.getElementById(notesLayout === 'grid' ? 'notes-tab-grid' : 'notes-tab-list'));
+            if (!items.length) {
+                list.innerHTML = `<div class="plans-empty"><p class="plans-empty-title">Anote o que ainda não é lançamento</p><p>Quem deve, o que falta receber ou uma continha rápida. As linhas com valores são somadas.</p><button type="button" class="btn btn-confirm" onclick="openNoteForm()">Nova nota</button></div>`;
+                return;
+            }
+            const pinned = items.filter(note => note.pinned);
+            const others = items.filter(note => !note.pinned);
+            list.innerHTML = pinned.length
+                ? `<p class="plan-section-label">Fixadas</p>${pinned.map(noteCardHtml).join('')}${others.length ? `<p class="plan-section-label">Outras</p>${others.map(noteCardHtml).join('')}` : ''}`
+                : items.map(noteCardHtml).join('');
+        };
+        const selectNotesLayout = (name) => {
+            if (name !== 'list' && name !== 'grid') return;
+            notesLayout = name;
+            try { if (name === 'grid') writeStoredValue(NOTES_LAYOUT_KEY, 'grid'); else removeStoredValue(NOTES_LAYOUT_KEY); } catch (error) { /* só a preferência; a tela muda mesmo assim */ }
+            renderNotesView();
+        };
+        const persistNotes = (items) => {
+            try {
+                saveModuleData('notes', { ...moduleData.notes, items });
+            } catch (error) {
+                console.error('Alteração em Notas não confirmada:', error);
+                alert(storageRecoveryPending
+                    ? 'A gravação falhou e a recuperação local ficou pendente. Faça um backup dos dados disponíveis e verifique o armazenamento.'
+                    : 'Não foi possível salvar a alteração em Notas. Os dados anteriores foram mantidos. Verifique o armazenamento e tente novamente.');
+                return false;
+            }
+            setTimeout(() => updateStorageMonitor(true), 0);
+            if (currentView === 'notas') renderNotesView();
+            return true;
+        };
+
+        // Folha de editar. O quadro de baixo mostra cada linha com valor e o Total, enquanto se escreve.
+        let noteEditingId = null;
+        const updateNoteCalc = () => {
+            const box = document.getElementById('note-calc');
+            const calc = noteCalc({ body: document.getElementById('note-body').value, calc: document.getElementById('note-calc-cb').checked });
+            box.hidden = !calc;
+            if (!calc) { box.replaceChildren(); return; }
+            box.innerHTML = calc.lines.map(line => `<div class="note-calc-row"><span>${sanitizeHtml(line.text)}</span><span>${formatNoteCents(line.cents)}</span></div>`).join('')
+                + `<div class="note-calc-row note-calc-total"><span>Total</span><span>${sanitizeHtml(formatCurrency(calc.totalCents / 100))}</span></div>`;
+        };
+        const openNoteForm = (id = null) => {
+            if (moduleReadProblems.has('notes')) return;
+            const note = id ? moduleData.notes.items.find(item => item.id === id) : null;
+            if (id && !note) return;
+            if (!note && moduleData.notes.items.length >= NOTES_MAX) { alert(`Você chegou ao limite de ${NOTES_MAX} notas. Exclua uma nota para criar outra.`); return; }
+            noteEditingId = note ? note.id : null;
+            document.getElementById('note-modal-title').textContent = note ? 'Editar nota' : 'Nova nota';
+            document.getElementById('note-title').value = note ? note.title : '';
+            document.getElementById('note-body').value = note ? note.body : '';
+            document.getElementById('note-calc-cb').checked = !note || note.calc !== false;
+            updateNoteCalc();
+            openModal('modal-note');
+        };
+        const saveNote = () => {
+            if (moduleReadProblems.has('notes')) return;
+            const title = document.getElementById('note-title').value.trim().replace(/\s+/g, ' ').slice(0, NOTE_TITLE_MAX);
+            const body = document.getElementById('note-body').value.replace(/\s+$/, '').slice(0, NOTE_BODY_MAX);
+            const calcOn = document.getElementById('note-calc-cb').checked;
+            if (!title && !body.trim()) { showFieldError('note-body', 'Escreva algo na nota.'); return; }
+            const items = moduleData.notes.items;
+            const now = new Date().toISOString();
+            const existing = noteEditingId ? items.find(item => item.id === noteEditingId) : null;
+            if (noteEditingId && !existing) { alert('Esta nota já não está disponível. Abra a lista novamente.'); closeModal('modal-note'); return; }
+            let next;
+            if (existing) {
+                const unchanged = existing.title === title && existing.body === body && (existing.calc !== false) === calcOn;
+                if (unchanged) { closeModal('modal-note'); return; }
+                const { calc, ...rest } = existing;
+                next = items.map(item => item === existing ? { ...rest, title, body, ...(calcOn ? {} : { calc: false }), updatedAt: now } : item);
+            } else {
+                const ids = new Set(items.map(item => item.id));
+                next = [...items, { id: createPlanRecordId('n', ids), title, body, pinned: false, createdAt: now, updatedAt: now, kind: 'text', tags: [], ...(calcOn ? {} : { calc: false }) }];
+            }
+            if (!persistNotes(next)) return;
+            closeModal('modal-note');
+        };
+        const toggleNotePinned = (id) => {
+            const items = moduleData.notes.items;
+            if (!items.some(item => item.id === id)) return;
+            persistNotes(items.map(item => item.id === id ? { ...item, pinned: !item.pinned } : item));
+        };
+        const copyNoteText = (id) => {
+            const note = moduleData.notes.items.find(item => item.id === id);
+            if (!note) return;
+            const text = [note.title, note.body].filter(Boolean).join('\n');
+            const done = () => showAppNotice('Texto copiado', 2500);
+            if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, () => alert('Não foi possível copiar o texto neste navegador.'));
+            else alert('Não foi possível copiar o texto neste navegador.');
+        };
+        const deleteNote = (id) => {
+            const note = moduleData.notes.items.find(item => item.id === id);
+            if (!note) return;
+            showCustomConfirm('Excluir nota', `Deseja realmente excluir a nota "${noteHeading(note).slice(0, 40)}"?`, () => {
+                persistNotes(moduleData.notes.items.filter(item => item.id !== id));
+            });
+        };
+        document.getElementById('notes-list').addEventListener('click', event => {
+            const button = event.target.closest('[data-note-action]');
+            const card = button?.closest('[data-note-id]');
+            if (!card) return;
+            const id = card.dataset.noteId;
+            const action = button.dataset.noteAction;
+            if (action === 'edit') openNoteForm(id);
+            else if (action === 'pin') toggleNotePinned(id);
+            else if (action === 'copy') copyNoteText(id);
+            else if (action === 'delete') deleteNote(id);
+        });
+
         // Saída para dados ilegíveis de Planos (por exemplo, de uma versão de teste): apaga só a chave
         // de Planos, com confirmação, e libera o módulo. Os demais dados do aparelho não são tocados.
         const resetUnreadablePlans = () => {
@@ -10468,23 +11005,23 @@
                 return;
             }
             const name = document.getElementById('plan-name').value.trim().replace(/\s+/g, ' ');
-            if (!name) { alert('Informe o nome do plano.'); return; }
-            if (name.length > PLAN_NAME_MAX) { alert(`O nome do plano pode ter até ${PLAN_NAME_MAX} caracteres.`); return; }
+            if (!name) { showFieldError('plan-name', 'Informe o nome do plano.'); return; }
+            if (name.length > PLAN_NAME_MAX) { showFieldError('plan-name', `O nome do plano pode ter até ${PLAN_NAME_MAX} caracteres.`); return; }
             const targetRaw = document.getElementById('plan-target').value.trim();
             const targetCents = targetRaw ? parsePlanCentsInput(targetRaw) : null;
-            if (targetRaw && targetCents === null) { alert('Informe um valor válido para o plano, por exemplo 4.500,00.'); return; }
+            if (targetRaw && targetCents === null) { showFieldError('plan-target', 'Informe um valor válido para o plano, por exemplo 4.500,00.'); return; }
             const targetMonth = parseFirstDueMonthInput(document.getElementById('plan-month').value);
-            if (targetMonth === undefined) { alert('Informe o mês no formato MM/AAAA.'); return; }
+            if (targetMonth === undefined) { showFieldError('plan-month', 'Informe o mês no formato MM/AAAA.'); return; }
             // Um mês já passado só é aceito quando é o mesmo que já estava gravado no plano.
             if (targetMonth && targetMonth < getMonthKey() && targetMonth !== editing?.targetMonth) {
-                alert('Escolha o mês atual ou um mês futuro.');
+                showFieldError('plan-month', 'Escolha o mês atual ou um mês futuro.');
                 return;
             }
             const notes = document.getElementById('plan-notes').value.trim();
-            if (notes.length > PLAN_NOTES_MAX) { alert(`A observação pode ter até ${PLAN_NOTES_MAX} caracteres.`); return; }
+            if (notes.length > PLAN_NOTES_MAX) { showFieldError('plan-notes', `A observação pode ter até ${PLAN_NOTES_MAX} caracteres.`); return; }
             const initialRaw = editing ? '' : document.getElementById('plan-initial').value.trim();
             const initialCents = initialRaw ? parsePlanCentsInput(initialRaw) : null;
-            if (initialRaw && initialCents === null) { alert('Informe um valor válido em "Já guardado", por exemplo 500,00.'); return; }
+            if (initialRaw && initialCents === null) { showFieldError('plan-initial', 'Informe um valor válido em "Já guardado", por exemplo 500,00.'); return; }
 
             const now = new Date().toISOString();
             let items;
@@ -10537,16 +11074,16 @@
                 return;
             }
             const cents = parsePlanCentsInput(document.getElementById('plan-entry-amount').value);
-            if (cents === null) { alert('Informe um valor válido, por exemplo 300,00.'); return; }
+            if (cents === null) { showFieldError('plan-entry-amount', 'Informe um valor válido, por exemplo 300,00.'); return; }
             const date = parsePlanDateInput(document.getElementById('plan-entry-date').value);
-            if (!date) { alert('Informe uma data válida no formato DD/MM/AAAA, até hoje.'); return; }
+            if (!date) { showFieldError('plan-entry-date', 'Informe uma data válida no formato DD/MM/AAAA, até hoje.'); return; }
             const saved = planSavedCents(plan);
             if (planEntryMode === 'withdraw' && cents > saved) {
-                alert(`O valor retirado não pode ser maior que o guardado (${formatPlanCents(saved)}).`);
+                showFieldError('plan-entry-amount', `O valor retirado não pode ser maior que o guardado (${formatPlanCents(saved)}).`);
                 return;
             }
             if (plan.entries.length >= PLAN_ENTRIES_MAX) { alert(`Cada plano aceita até ${PLAN_ENTRIES_MAX} movimentações.`); return; }
-            if (planEntryMode === 'save' && saved + cents > PLAN_AMOUNT_MAX_CENTS) { alert('O valor guardado ultrapassa o limite aceito pelo aplicativo.'); return; }
+            if (planEntryMode === 'save' && saved + cents > PLAN_AMOUNT_MAX_CENTS) { showFieldError('plan-entry-amount', 'O valor guardado ultrapassa o limite aceito pelo aplicativo.'); return; }
             const entry = {
                 id: createPlanRecordId('m', new Set(plan.entries.map(item => item.id))),
                 date,
@@ -10714,16 +11251,17 @@
         // tem a seta de voltar, que leva ao Mês. Cada tela continua com a sua rotina de abertura da v110.
         const FULL_VIEW_IDS = {
             'despesas-fixas': 'view-fixed-expenses', receitas: 'view-incomes', parcelamentos: 'view-credit-installments',
-            'outros-compromissos': 'view-other-commitments', contas: 'view-bills', planos: 'view-plans',
+            'outros-compromissos': 'view-other-commitments', contas: 'view-bills', planos: 'view-plans', notas: 'view-notes',
             relatorio: 'view-financial-report', graficos: 'view-graficos', 'historico-mensal': 'view-monthly-history'
         };
         const NAV_GROUPS = {
             home: ['home'],
             mes: ['relatorio', 'graficos', 'historico-mensal'],
             contas: ['contas', 'despesas-fixas', 'receitas', 'parcelamentos', 'outros-compromissos'],
-            planos: ['planos']
+            planos: ['planos'],
+            notas: ['notas']
         };
-        const NAV_ROOTS = { home: 'home', mes: 'relatorio', contas: 'contas', planos: 'planos' };
+        const NAV_ROOTS = { home: 'home', mes: 'relatorio', contas: 'contas', planos: 'planos', notas: 'notas' };
         const getNavGroup = (view = currentView) => Object.keys(NAV_GROUPS).find(group => NAV_GROUPS[group].includes(view)) || 'home';
         const getCurrentScroller = () => document.getElementById(currentView === 'home' ? 'home-view' : FULL_VIEW_IDS[currentView]);
 
@@ -10746,6 +11284,7 @@
             else if (viewName === 'outros-compromissos') openOtherCommitmentsScreen();
             else if (viewName === 'contas') renderBillsView();
             else if (viewName === 'planos') openPlansScreen();
+            else if (viewName === 'notas') renderNotesView();
             else if (viewName === 'relatorio') renderFinancialReport();
             else if (viewName === 'graficos') renderGraphicsView();
             else if (viewName === 'historico-mensal') openMonthlyView();
@@ -11008,6 +11547,14 @@
                 otherCommitments.forEach(item => out.push({ kind: 'record', group: 'Contas', name: item.name, amount: item.amount, meta: ['Outro compromisso', dueOf(item)].filter(Boolean).join(' · '), view: 'outros-compromissos' }));
                 incomes.forEach(item => out.push({ kind: 'record', group: 'Contas', name: item.name, amount: item.amount, meta: `Receita · dia ${item.dueDateDay}`, view: 'receitas' }));
             }
+            // 2027.50: Notas pelo título e pelo texto; o valor é o total da nota, quando ela soma.
+            if (searchState.areas.has('notas') && !moduleReadProblems.has('notes')) {
+                moduleData.notes.items.forEach(note => {
+                    const calc = noteCalc(note);
+                    out.push({ kind: 'record', group: 'Notas', noteId: note.id, name: noteHeading(note), text: note.body,
+                        amount: calc ? calc.totalCents / 100 : null, meta: `Nota · ${noteDateLabel(note.updatedAt)}` });
+                });
+            }
             if (searchState.areas.has('planos')) {
                 (moduleData.plans?.items || []).forEach(item => out.push({ kind: 'record', group: 'Planos', name: item.name, amount: item.targetCents / 100, meta: item.completedAt ? 'Plano concluído' : 'Plano', planId: item.id }));
             }
@@ -11032,11 +11579,11 @@
                 meta = [item.place, when, item.entry.paymentMethod].filter(Boolean).join(' · ');
                 amount = item.entry.amount;
             } else {
-                icon = item.planId ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 4V3h6v1M9 12l2 2 4-4"></path></svg>'
+                icon = item.noteId ? APP_MODULES.find(module => module.id === 'notes').icon.replace('width="20" height="20"', 'width="17" height="17"') : item.planId ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 4V3h6v1M9 12l2 2 4-4"></path></svg>'
                     : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg>';
                 name = item.name; meta = item.meta; amount = item.amount;
             }
-            return `<button type="button" class="search-row" data-search-index="${index}"><span class="search-row-icon">${icon}</span><span class="search-row-copy"><span class="search-row-name">${sanitizeHtml(name)}</span><span class="search-row-meta">${sanitizeHtml(meta)}</span></span><strong>${sanitizeHtml(formatCurrency(amount))}</strong></button>`;
+            return `<button type="button" class="search-row" data-search-index="${index}"><span class="search-row-icon">${icon}</span><span class="search-row-copy"><span class="search-row-name">${sanitizeHtml(name)}</span><span class="search-row-meta">${sanitizeHtml(meta)}</span></span>${amount == null ? '' : `<strong>${sanitizeHtml(formatCurrency(amount))}</strong>`}</button>`;
         };
         const renderSearch = () => {
             const input = document.getElementById('search-input');
@@ -11071,7 +11618,7 @@
             const visible = searchState.scope === 'all' ? expenses : expenses.filter(item => item.period === currentKey);
             const hiddenCount = expenses.length - visible.length;
             visible.sort((a, b) => b.period.localeCompare(a.period) || expenseDateTime(b.entry) - expenseDateTime(a.entry));
-            const records = collectSearchRecords().filter(item => searchHit(tokens, normalizeHistorySearch(`${item.name} ${item.meta}`), item.amount));
+            const records = collectSearchRecords().filter(item => searchHit(tokens, normalizeHistorySearch(`${item.name} ${item.meta} ${item.text || ''}`), item.amount ?? NaN));
             searchResults = [...visible.slice(0, SEARCH_LIMIT), ...records];
             const total = visible.reduce((sum, item) => sum + item.entry.amount, 0);
             const count = visible.length + records.length;
@@ -11129,7 +11676,9 @@
             if (item.kind === 'setting') { showSettingFromSearch(item); return; }
             if (item.kind === 'manual') { openManualTopic(item.id); return; }
             if (item.kind === 'record') {
-                if (item.planId) { showFullView('planos'); openPlanDetail(item.planId); } else showFullView(item.view);
+                if (item.planId) { showFullView('planos'); openPlanDetail(item.planId); }
+                else if (item.noteId) { showFullView('notas'); openNoteForm(item.noteId); }
+                else showFullView(item.view);
             } else if (item.envId === null) {
                 if (item.current) openStandaloneExpenseModal(item.entry);
                 else { openStandaloneHistory(); renderStandaloneHistory(item.period); }
@@ -11188,7 +11737,7 @@
             const monthLabel = formatMonthLong();
             document.getElementById('main-header-title').textContent = group === 'home' ? 'Meus Envelopes'
                 : currentView === 'historico-mensal' ? 'Histórico e projeção'
-                : group === 'mes' ? monthLabel : group === 'contas' ? 'Contas' : 'Planos';
+                : group === 'mes' ? monthLabel : group === 'contas' ? 'Contas' : group === 'notas' ? 'Notas' : 'Planos';
             document.getElementById('header-month-label').textContent = monthLabel;
             const backLabel = currentView !== 'historico-mensal' ? 'Voltar'
                 : (monthlyReturnView === 'home' ? 'Voltar para Início' : 'Voltar para Mês');
@@ -11256,7 +11805,9 @@
             if (!indicator || (tabDrag && tabDrag.moved)) return;
             const items = bar.querySelectorAll('.tab-bar-item');
             const current = bar.querySelector('.tab-bar-item[aria-current="page"]');
-            if (!current || !current.offsetWidth) return;
+            // 2027.50: uma área fora da barra (Notas) não marca nenhuma opção; o destaque some sem deslizar.
+            if (!current) { indicator.classList.remove('is-placed'); indicator.style.width = '0px'; return; }
+            if (!current.offsetWidth) return;
             indicator.style.width = `${current.offsetWidth}px`;
             indicator.style.transform = `translateX(${current.offsetLeft - items[0].offsetLeft}px)`;
             // A primeira posição (e a de depois de mudar o tamanho) não desliza; as trocas de área, sim.
@@ -11457,6 +12008,8 @@
             collapse.title = label;
             collapse.setAttribute('aria-pressed', String(menuCollapsed));
             document.querySelectorAll('.menu-mode-btn').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.menuMode === menuMode)));
+            // 2027.48: o menu fixo das telas largas também se adapta à altura (o sobreposto mede ao abrir).
+            if (pinned) fitDrawerGroups();
             if (firstApply) {
                 void app.offsetWidth;
                 app.style.removeProperty('transition');
@@ -12531,6 +13084,9 @@
                 // Ocultar valores volta ao padrão: valores visíveis.
                 removeStoredValue(HIDE_VALUES_KEY);
                 hideMoneyValues = false;
+                // 2027.50: Notas voltam à Lista.
+                removeStoredValue(NOTES_LAYOUT_KEY);
+                notesLayout = 'list';
                 updatePrivacyToggle();
                 setAppTheme('purple');
             } catch (error) {
@@ -12805,46 +13361,31 @@
             const amount = parseBrNumber(amountStr);
             const dueDayInput = document.getElementById('fixed-item-dueday').value.trim();
             const firstDueMonth = parseFirstDueMonthInput(document.getElementById('fixed-item-first-month').value);
+            // 2027.48: na ordem do formulário e um aviso por campo (antes "Informe um nome e um valor válido", depois da recorrência).
+            if (!name) { showFieldError('fixed-item-name', 'Informe o nome da despesa.'); return; }
+            if (isNaN(amount) || amount <= 0) { showFieldError('fixed-item-amount', 'Informe um valor maior que zero.'); return; }
+            let dueDateDay = null;
+            if (dueDayInput !== '') {
+                dueDateDay = readValidWholeNumber('fixed-item-dueday', 31);
+                if (dueDateDay === null) { showFieldError('fixed-item-dueday', 'O vencimento deve ser um dia entre 1 e 31. Deixe em branco se não quiser informar.'); return; }
+            }
             if (firstDueMonth === undefined) {
-                document.getElementById('fixed-recurrence-options').open = true;
-                alert('Informe o mês inicial no formato MM/AAAA.');
-                document.getElementById('fixed-item-first-month').focus();
+                showFieldError('fixed-item-first-month', 'Informe o mês inicial no formato MM/AAAA.');
                 return;
             }
             // 2027.47: o início é o mês atual ou um futuro (o mês fechado não muda e o passado não teria efeito). Na edição,
             // o mês já gravado continua aceito; a regra vale para cadastro novo ou mês trocado, como na Receita "Uma vez".
             if (firstDueMonth && firstDueMonth < getMonthKey() && firstDueMonth !== existing?.firstDueMonth) {
-                document.getElementById('fixed-recurrence-options').open = true;
-                alert('Escolha o mês atual ou um mês futuro.');
-                document.getElementById('fixed-item-first-month').focus();
+                showFieldError('fixed-item-first-month', 'Escolha o mês atual ou um mês futuro.');
                 return;
             }
             const intervalMonths = Number(document.getElementById('fixed-item-interval').value);
             if (!Number.isInteger(intervalMonths) || intervalMonths < 1 || intervalMonths > 12) {
-                document.getElementById('fixed-recurrence-options').open = true;
-                alert('Selecione uma recorrência de 1 a 12 meses.');
-                document.getElementById('fixed-item-interval').focus();
+                showFieldError('fixed-item-interval', 'Selecione uma recorrência de 1 a 12 meses.');
                 return;
             }
             if (intervalMonths > 1 && !firstDueMonth) {
-                document.getElementById('fixed-recurrence-options').open = true;
-                alert('Informe o mês/ano da primeira cobrança para essa recorrência.');
-                document.getElementById('fixed-item-first-month').focus();
-                return;
-            }
-            let dueDateDay = null;
-
-            if (dueDayInput !== '') {
-                const parsedDay = readValidWholeNumber('fixed-item-dueday', 31);
-                if (parsedDay === null) {
-                    alert('O vencimento deve ser um dia inteiro entre 1 e 31. Deixe o campo vazio se não quiser informar.');
-                    return;
-                }
-                dueDateDay = parsedDay;
-            }
-
-            if (!name || isNaN(amount) || amount <= 0) {
-                alert('Informe um nome e um valor válido para a despesa fixa.');
+                showFieldError('fixed-item-first-month', 'Informe o mês/ano da primeira cobrança para essa recorrência.');
                 return;
             }
 
@@ -12859,11 +13400,7 @@
             const nextAmount = parseBrNumber(nextAmountField.value);
             const nextMonth = parseFirstDueMonthInput(nextMonthField.value);
             const lastDueMonth = parseFirstDueMonthInput(lastMonthField.value);
-            const showScheduleError = (field, message) => {
-                document.getElementById('fixed-schedule-options').open = true;
-                alert(message);
-                field.focus();
-            };
+            const showScheduleError = showFieldError;
             const position = { firstDueMonth, intervalMonths, lastDueMonth };
             const lastMonthError = lastDueMonthError(position, lastDueMonth, existing?.lastDueMonth, false);
             if (lastMonthError) {
@@ -13111,17 +13648,19 @@
             const once = intervalValue === 'once';
             const intervalMonths = once ? 1 : Number(intervalValue);
             const startField = document.getElementById('income-item-first-month');
-            const showRecurrenceError = (message) => {
-                document.getElementById('income-recurrence-options').open = true;
-                alert(message);
-                startField.focus();
-            };
+            const showRecurrenceError = message => showFieldError(startField, message);
+            // 2027.48: na ordem do formulário e um aviso por campo (antes "Informe um nome e um valor válido", depois da recorrência).
+            if (!name) { showFieldError('income-item-name', 'Informe o nome da receita.'); return; }
+            if (isNaN(amount) || amount <= 0) { showFieldError('income-item-amount', 'Informe um valor maior que zero.'); return; }
+            let dueDateDay = null;
+            if (dayInput !== '') {
+                dueDateDay = readValidWholeNumber('income-item-day', 31);
+                if (dueDateDay === null) { showFieldError('income-item-day', 'O dia deve ser entre 1 e 31. Deixe em branco se não quiser informar.'); return; }
+            }
             const firstDueMonth = parseFirstDueMonthInput(startField.value);
             if (firstDueMonth === undefined) { showRecurrenceError('Informe o mês no formato MM/AAAA.'); return; }
             if (!Number.isInteger(intervalMonths) || intervalMonths < 1 || intervalMonths > 12) {
-                document.getElementById('income-recurrence-options').open = true;
-                alert('Selecione uma recorrência válida.');
-                document.getElementById('income-item-interval').focus();
+                showFieldError('income-item-interval', 'Selecione uma recorrência válida.');
                 return;
             }
             if ((once || intervalMonths > 1) && !firstDueMonth) {
@@ -13131,19 +13670,6 @@
             // 2027.47: como nas Despesas fixas; "Uma vez" mantém a regra própria, mais abaixo.
             if (!once && firstDueMonth && firstDueMonth < getMonthKey() && firstDueMonth !== existing?.firstDueMonth) {
                 showRecurrenceError('Escolha o mês atual ou um mês futuro.');
-                return;
-            }
-            let dueDateDay = null;
-            if (dayInput !== '') {
-                const parsedDay = readValidWholeNumber('income-item-day', 31);
-                if (parsedDay === null) {
-                    alert('O dia deve ser um número inteiro entre 1 e 31. Deixe o campo vazio se não quiser informar.');
-                    return;
-                }
-                dueDateDay = parsedDay;
-            }
-            if (!name || isNaN(amount) || amount <= 0) {
-                alert('Informe um nome e um valor válido para a receita.');
                 return;
             }
 
@@ -13169,11 +13695,7 @@
                 const nextAmount = parseBrNumber(nextAmountField.value);
                 const nextMonth = parseFirstDueMonthInput(nextMonthField.value);
                 lastDueMonth = parseFirstDueMonthInput(lastMonthField.value);
-                const showScheduleError = (field, message) => {
-                    document.getElementById('income-schedule-options').open = true;
-                    alert(message);
-                    field.focus();
-                };
+                const showScheduleError = showFieldError;
                 const position = { firstDueMonth, intervalMonths, lastDueMonth };
                 const lastMonthError = lastDueMonthError(position, lastDueMonth, existing?.lastDueMonth, true);
                 if (lastMonthError) {
@@ -14297,6 +14819,7 @@
             const totalText = totalField.value.trim();
             // Não transforma um parcelamento incompleto em cobrança única silenciosamente.
             if (!!currentText !== !!totalText) {
+                // 2027.49: na caixa do sistema, como até a 2027.47: passa de 2 linhas embaixo do campo em 320 px.
                 alert('Informe a parcela atual e o total de parcelas, ou deixe os dois campos vazios para uma cobrança única.');
                 (currentText ? totalField : currentField).focus();
                 return;
@@ -14763,10 +15286,10 @@
 
         const projectionScenarioAdjustments = document.getElementById('projection-scenario-adjustments');
         // O formulário valida no envio para conseguir abrir um grupo recolhido antes de focar o erro.
+        // 2027.48: o aviso embaixo do campo, como nos outros formulários (antes o balão do navegador, reportValidity).
         const showProjectionScenarioError = (field, message) => {
             projectionScenarioAdjustments.open = true;
-            field.setCustomValidity(message);
-            field.reportValidity();
+            showFieldError(field, message);
             return false;
         };
 
@@ -15016,6 +15539,7 @@
             const { limit, reimbursements } = projectionScenario;
             input.value = limit === null ? '' : limit.toFixed(2).replace('.', ',');
             input.setCustomValidity('');
+            clearFieldErrors(document.getElementById('projection-scenario'));
             const summary = [];
             if (limit !== null) summary.push(`Limite ${formatCurrency(limit)}`);
             if (reimbursements.length === 1) {
@@ -15954,8 +16478,9 @@
             const top = getTopModal();
             // inert é aplicado só aos irmãos diretos; estados internos (como o seletor de
             // envelope aberto) são preservados. Ao sair, devolve exatamente o estado anterior.
+            // 2027.48: o seletor de arquivo do backup fica fora, para Importar abrir com Ajustes aberto por baixo.
             Array.from(document.getElementById('app-container').children).forEach(child => {
-                if (child.classList.contains('modal-overlay')) return;
+                if (child.classList.contains('modal-overlay') || child.id === 'import-file-input') return;
                 if (top) {
                     if (!modalBackgroundState.has(child)) modalBackgroundState.set(child, child.inert);
                     child.inert = true;
@@ -15975,6 +16500,7 @@
         const openModal = (id) => {
             const el = document.getElementById(id);
             if (!el) return;
+            if (!el.classList.contains('active-modal')) clearFieldErrors(el);
             const drawer = document.getElementById('options-drawer');
             if (drawer.classList.contains('active')) setOptionsDrawerOpen(false, drawer.contains(document.activeElement));
             const previousIndex = modalLayers.findIndex(layer => layer.element === el);
@@ -16588,7 +17114,7 @@
                 if (tappable && box.parentElement !== root) box.parentElement.classList.add('row-tappable');
             });
         };
-        const MODULE_ROW_LIST_IDS = ['fixed-expenses-list', 'incomes-list', 'credit-installments-list', 'other-commitments-list'];
+        const MODULE_ROW_LIST_IDS = ['fixed-expenses-list', 'incomes-list', 'credit-installments-list', 'other-commitments-list', 'notes-list'];
         MODULE_ROW_LIST_IDS.forEach(id => {
             const list = document.getElementById(id);
             if (!list) return;
@@ -17062,11 +17588,11 @@
             const timeVal = normalizeExpenseTimeInput(expenseTimeField.value);
 
             if (isNaN(amount) || (!amountUnchanged && amount <= 0)) {
-                alert('Insira um valor de gasto válido.');
+                showFieldError('expense-amount', 'Informe um valor maior que zero.');
                 return;
             }
             if (timeVal === null) {
-                alert('Hora inválida. Use HH:MM entre 00:00 e 23:59 ou digite apenas a hora.');
+                showFieldError(expenseTimeField, 'Hora inválida. Use HH:MM entre 00:00 e 23:59 ou digite apenas a hora.');
                 return;
             }
 
@@ -17085,7 +17611,7 @@
             let selectedDate = new Date(baseDate);
 
             if (timeChanged && existingExp && !dateVal && !storedDay) {
-                alert('Informe a data do gasto para definir a hora.');
+                showFieldError('expense-date', 'Informe a data do gasto para definir a hora.');
                 return;
             }
 
@@ -17097,17 +17623,17 @@
                     const year = parseInt(parts[2], 10);
 
                     if (year < 2000 || year > 2100 || month < 0 || month > 11 || day < 1 || day > 31) {
-                        alert('Data inválida. Verifique o dia, mês e ano informados.');
+                        showFieldError('expense-date', 'Data inválida. Verifique o dia, mês e ano informados.');
                         return;
                     }
 
                     selectedDate = new Date(year, month, day, hours, minutes, timeChanged ? 0 : baseDate.getSeconds());
                     if (isNaN(selectedDate.getTime()) || selectedDate.getFullYear() !== year || selectedDate.getMonth() !== month || selectedDate.getDate() !== day) {
-                        alert('Data inválida (este dia não existe no mês informado).');
+                        showFieldError('expense-date', 'Data inválida (este dia não existe no mês informado).');
                         return;
                     }
                 } else {
-                    alert('Formato de data incompleto ou incorreto. Use DD/MM/AAAA');
+                    showFieldError('expense-date', 'Formato de data incompleto ou incorreto. Use DD/MM/AAAA.');
                     return;
                 }
             } else if (timeChanged) {
@@ -17116,7 +17642,7 @@
 
             const timestampUnchanged = dateUnchanged && !timeChanged;
             if (!timestampUnchanged && timeVal && (selectedDate.getHours() !== hours || selectedDate.getMinutes() !== minutes)) {
-                alert('A hora informada não existe nessa data no fuso horário do aparelho.');
+                showFieldError(expenseTimeField, 'A hora informada não existe nessa data no fuso horário do aparelho.');
                 return;
             }
 
@@ -17124,6 +17650,7 @@
             today.setHours(23, 59, 59, 999);
 
             if (!timestampUnchanged && selectedDate > today) {
+                // 2027.49: na caixa do sistema, como até a 2027.47: explica a regra e indica outro módulo (3 a 5 linhas embaixo do campo).
                 alert(isStandalone
                     ? 'Não é permitido registrar gastos avulsos com data futura. Para obrigações futuras, utilize os módulos de compromissos.'
                     : 'Não é permitido registrar gastos com data futura nos envelopes. O sistema de envelopes controla o mês atual. Para despesas futuras, utilize o módulo de Despesas fixas ou Parcelamentos.');
@@ -17911,7 +18438,7 @@
             const values = readExpenseForm(draft.expense, draft.periodKey, draft.envelopeId === null);
             if (!values) return;
             if (values.expensePeriodKey !== draft.periodKey) {
-                alert(`Mantenha a data em ${formatMonthLabelKey(draft.periodKey)} para corrigir este lançamento.`);
+                showFieldError('expense-date', `Mantenha a data em ${formatMonthLabelKey(draft.periodKey)} para corrigir este lançamento.`);
                 return;
             }
             const after = {
@@ -17939,13 +18466,12 @@
         const moveExpenseBetweenCategories = (before, updated, source, destination) => {
             const periodKey = getMonthKey();
             if (updated.periodKey !== periodKey) {
-                alert('Para transferir este gasto, mantenha a data no mês atual.');
+                showFieldError('expense-date', 'Para transferir este gasto, mantenha a data no mês atual.');
                 return;
             }
             if (!destination && !getEntryPeriodKey({ date: updated.date })) {
                 toggleDateField(true);
-                alert('Informe a data do gasto para movê-lo para Gastos avulsos.');
-                document.getElementById('expense-date').focus();
+                showFieldError('expense-date', 'Informe a data do gasto para movê-lo para Gastos avulsos.');
                 return;
             }
             const destinationEntries = destination
@@ -18353,10 +18879,9 @@
             const totalStr = document.getElementById('env-total').value.trim();
             const total = parseBrNumber(totalStr);
 
-            if (!name || isNaN(total) || total <= 0) {
-                alert('Preencha um nome válido e um valor de orçamento maior que zero.');
-                return;
-            }
+            // 2027.48: um aviso por campo (antes "Preencha um nome válido e um valor de orçamento maior que zero.").
+            if (!name) { showFieldError('env-name', 'Informe o nome do envelope.'); return; }
+            if (isNaN(total) || total <= 0) { showFieldError('env-total', 'Informe um orçamento maior que zero.'); return; }
 
             // Fecha a competência anterior antes de aplicar o novo cadastro ou orçamento.
             if (!prepareMonthlySave('Não foi possível preparar o mês atual. O envelope não foi alterado. Tente novamente.')) return;
@@ -18416,7 +18941,7 @@
             const keepHistory = document.getElementById('reset-keep-history').checked;
 
             if (isNaN(newTotal) || newTotal <= 0) {
-                alert('O orçamento deve ser maior que zero.');
+                showFieldError('reset-total', 'Informe um orçamento maior que zero.');
                 return;
             }
 
@@ -19204,6 +19729,11 @@
                     ]));
                     if (paidBills) exportedModules.paidBills = paidBills;
                 }
+                // 2027.50: módulos com campo próprio (Notas) saem de "modules" (veja NOTAS).
+                APP_MODULES.filter(module => module.backupField && exportedModules[module.id]).forEach(module => {
+                    dataToExport[module.backupField] = exportedModules[module.id];
+                    delete exportedModules[module.id];
+                });
                 if (Object.keys(exportedModules).length) dataToExport.modules = exportedModules;
 
                 const backupScenario = restrictProjectionScenario(savedScenario, dataToExport.envelopes, dataToExport.fixedExpenses);
@@ -19326,7 +19856,7 @@
                     const file = new File([fileContent], fileName, { type: mimeType });
                     await navigator.share({ files: [file] });
                     if (isCompleteJsonBackup) markCompleteBackupRequested();
-                    skipMenuReturn = true;
+                    skipMenuReturn = modalLayers.length === 1;
                     closeModal('modal-export');
                     // 2027.41: o compartilhamento terminou com um destino escolhido (Arquivos, mensagem etc.).
                     if (isJsonBackup) showAppNotice('Backup salvo', BACKUP_NOTICE_MS);
@@ -19351,7 +19881,8 @@
             document.body.removeChild(downloadAnchor);
             // 2027.16: liberar o endereço no mesmo instante do clique pode cancelar o download em alguns navegadores.
             setTimeout(() => URL.revokeObjectURL(url), 60000);
-            skipMenuReturn = true;
+            // 2027.48: só quando a exportação é a última janela; aberta por Ajustes, Ajustes fica e o menu volta depois dele.
+            skipMenuReturn = modalLayers.length === 1;
             closeModal('modal-export');
             // 2027.41: o navegador não confirma onde o arquivo foi salvo; o texto diz só o que se sabe.
             if (isJsonBackup) showAppNotice('Backup baixado', BACKUP_NOTICE_MS);
@@ -19420,6 +19951,9 @@
                             importedModules[id] = module.normalize(value);
                         });
                     }
+                    // 2027.50: Notas vêm no campo próprio "notes"; validadas por inteiro, como os outros módulos.
+                    if (!Array.isArray(imported)) APP_MODULES.filter(module => module.backupField && imported[module.backupField] != null)
+                        .forEach(module => { importedModules[module.id] = module.normalize(imported[module.backupField]); });
                     let rawEnvelopes = [];
                     let rawFixed = [];
                     let rawIncomes = [];
@@ -20043,6 +20577,7 @@
                 });
                 planDetailId = null;
                 if (currentView === 'planos') renderPlansView();
+                if (currentView === 'notas') renderNotesView();
                 clearEnvelopeUndo();
                 storageReadProblems.clear();
                 allowUnreadableReplacement = false;
@@ -20188,6 +20723,7 @@
             if (nextScenario) projectionScenario = nextScenario;
             Object.assign(moduleData, mergedModules);
             if (currentView === 'planos') renderPlansView();
+            if (currentView === 'notas') renderNotesView();
             // 2027.20: com marcas novas de Contas pagas, a tela aberta (Contas ou Início) já mostra o que foi pago.
             if (mergedModules.paidBills && currentView === 'contas') renderBillsView();
             else if (mergedModules.paidBills && currentView === 'home') renderEnvelopes();
@@ -20302,6 +20838,7 @@
         bindViewSelector(document.getElementById('monthly-view-selector'), selectMonthlyView);
         // Planos (v100): os registros não recebem código inline; os cliques usam delegação.
         bindViewSelector(document.getElementById('plans-view-selector'), selectPlansTab);
+        bindViewSelector(document.getElementById('notes-view-selector'), selectNotesLayout);
         document.getElementById('plans-list').addEventListener('click', event => {
             const card = event.target.closest('[data-plan-id]');
             if (card) { openPlanDetail(card.dataset.planId); return; }

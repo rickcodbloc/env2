@@ -1,6 +1,6 @@
-// v2027.47 (app 2027.47): Ajustes com textos maiores em dados locais e backup; na Projeção, um reembolso sozinho com título e valor como os outros blocos (sem linha dupla); + de Gastos avulsos com 22 px e Registrar gasto no histórico; Outros compromissos com Mês da cobrança ou Primeira parcela conforme o tipo; avisos da Última cobrança e dos parcelamentos dizem o que corrigir; nota do fim de Contas a 20 px.
+// v2027.51 (app 2027.51): seletores (Resumo/Gráficos, Lista/Grade, período do histórico) com cantos de 12 px e lupa do histórico em quadrado arredondado; menu ao segurar com uma linha antes de Excluir.
 // Versões anteriores do cache: Historico_Cache_Service_Worker.md (consulta; fora do cache do app).
-const CACHE_NAME = 'envelopes-cache-v2027-47';
+const CACHE_NAME = 'envelopes-cache-v2027-51';
 // A raiz do escopo é o endereço canônico, sem redirecionamento de index.html.
 const APP_SHELL_URL = new URL('./', self.registration.scope).href;
 const APP_SHELL_REQUEST = new Request(APP_SHELL_URL, { cache: 'reload', redirect: 'error' });
