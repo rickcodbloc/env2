@@ -1,4 +1,4 @@
-// v2027.53 (app 2027.53): Notas como página inteira (sem barra inferior, topo na cor da nota, barra de rolagem nativa, cores próprias do claro e do escuro, seta na lista); anel do campo em uso de 1 px a 50% em todas as telas (iPhone); menu recolhe o menor grupo sem apertar; linha no histórico; Redefinir mais curto; lupa aberta com 14 px; Abrir nota pelos Avisos sem o menu.
+// v2027.53 (app 2027.53): Notas como página inteira (sem barra inferior, faixa do topo presa com linha ao rolar, rolagem da página com barra nativa e esmaecido no pé, cores próprias do claro e do escuro, seta na lista); anel do campo em uso de 1 px a 50% em todas as telas (iPhone); menu com seta em Mês e Contas, recolhe o menor grupo sem apertar; linha no histórico; Redefinir mais curto; lupa aberta com 14 px; Abrir nota pelos Avisos sem o menu.
 // Versões anteriores do cache: Historico_Cache_Service_Worker.md (consulta; fora do cache do app).
 const CACHE_NAME = 'envelopes-cache-v2027-53';
 // A raiz do escopo é o endereço canônico, sem redirecionamento de index.html.
