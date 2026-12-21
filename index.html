@@ -4157,7 +4157,9 @@
            Num texto maior que a tela, um esmaecido no pé (::after fixo embaixo, na cor da folha) mostra que há mais abaixo;
            no fim do texto ele cai sobre o espaço vazio do rodapé e some. Sem JavaScript. */
         @media (max-width: 600px) {
-            #view-note { padding: 0 !important; background-color: var(--card-bg); }
+            /* O fundo da área que rola tem a cor da folha: no elástico do iPhone (passar do começo ou do fim), aparece a mesma cor,
+               e não um fundo diferente atrás da nota. contain: o elástico fica na nota e não passa para a tela de trás. */
+            #view-note { padding: 0 !important; background-color: var(--note-tint, var(--card-bg)); overscroll-behavior-y: contain; }
             #view-note > .note-page { max-width: none; min-height: 100%; margin: 0; padding: 10px 18px max(24px, env(safe-area-inset-bottom)) !important; border: 0; border-radius: 0 !important; box-shadow: none; }
             #app-container[data-view="nota"]:has(#note-page[data-note-color="verde"]) { --note-tint: var(--note-verde); }
             #app-container[data-view="nota"]:has(#note-page[data-note-color="azul"]) { --note-tint: var(--note-azul); }
@@ -4166,9 +4168,12 @@
             #app-container[data-view="nota"]:has(#note-page[data-note-color="lilas"]) { --note-tint: var(--note-lilas); }
             /* A faixa da data, da marca de fixada e dos botões fica presa no topo; título e texto rolam por baixo dela. Com rolagem,
                a mesma linha fina das folhas (.sheet-bar) aparece sob a faixa (is-scrolled, posto pelo evento de rolagem). */
-            #view-note .note-page-bar { position: sticky; top: 0; z-index: 2; margin: -10px -18px 6px; padding: 10px 18px 6px; background-color: inherit; transition: box-shadow 0.2s; }
-            #view-note.is-scrolled .note-page-bar { box-shadow: 0 1px 0 var(--hairline); }
-            #view-note::after { content: ''; position: sticky; bottom: 0; display: block; flex: none; height: 24px; margin-top: -24px; background: linear-gradient(to bottom, transparent, var(--note-tint, var(--card-bg))); pointer-events: none; }
+            /* A faixa para a 8 px da borda direita: a barra de rolagem do iPhone (fina, a ~3 px da borda) passa livre ao lado dela,
+               em vez de sumir por trás. A linha fica alinhada ao texto (18 px de cada lado). */
+            #view-note .note-page-bar { position: sticky; top: 0; z-index: 2; margin: -10px -10px 6px -18px; padding: 10px 10px 6px 18px; background-color: inherit; }
+            #view-note .note-page-bar::after { content: ''; position: absolute; left: 18px; right: 10px; bottom: 0; height: 1px; background-color: var(--hairline); opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+            #view-note.is-scrolled .note-page-bar::after { opacity: 1; }
+            #view-note::after { content: ''; position: sticky; bottom: 0; display: block; flex: none; height: 24px; margin: -24px 8px 0 0; /* também livre da barra de rolagem */ background: linear-gradient(to bottom, transparent, var(--note-tint, var(--card-bg))); pointer-events: none; }
         }
         @media (min-width: 1024px) {
             #view-notes .notes-bar { margin-top: 0; }
