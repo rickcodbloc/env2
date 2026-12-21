@@ -264,13 +264,15 @@
          * Sem essa classe, o navegador usa suas barras nativas.
          * Os limites de altura, a rolagem e a grade mantêm suas regras existentes.
          */
+        /* 2027.53: a página da nota (#view-note) fica de fora: num texto longo, a barrinha nativa do sistema aparece ao rolar
+           (fina, junto à borda; no iPhone, segurar e arrastar), como nos apps de notas. */
         html.hide-scrollbars,
-        html.hide-scrollbars * {
+        html.hide-scrollbars *:not(#view-note) {
             scrollbar-width: none;
         }
         /* Compatibilidade com navegadores que usam o pseudo-elemento WebKit. */
         html.hide-scrollbars::-webkit-scrollbar,
-        html.hide-scrollbars *::-webkit-scrollbar {
+        html.hide-scrollbars *:not(#view-note)::-webkit-scrollbar {
             display: none;
         }
 
@@ -986,9 +988,12 @@
         .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
             outline: none;
             border-color: var(--primary);
-            /* 2027.44: a linha do campo em uso fica com 1,5 px (1 px de borda + 0,5 px de sombra na mesma cor), um pouco mais
-               presente, sem mexer no tamanho. Buscas, valor e descrição do gasto e seletores de período têm regras próprias. */
-            box-shadow: 0 0 0 0.5px var(--primary);
+            /* 2027.44: a linha do campo em uso fica um pouco mais presente (1 px de borda + um anel), sem mexer no tamanho.
+               2027.53: o anel é de 1 px a 50% da cor, em todas as telas. O de 0,5 px vira 1,5 pixel no iPhone (3x) e meio pixel
+               nas telas 1x; o Safari arredonda cada lado para um lado (medido: 4 e 5 pixels), e a borda ficava mais fina em dois
+               lados. 1 px cai sempre em pixel inteiro, como o anel de 2 px das buscas, e tem o mesmo peso visual.
+               Buscas, valor e descrição do gasto e seletores de período têm regras próprias. */
+            box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 50%, transparent);
         }
 
         .payment-methods-grid {
@@ -3484,12 +3489,10 @@
         @media (pointer: coarse) and (min-height: 700px) { #app-container:not(.menu-collapsed) #options-drawer .drawer-subitem { min-height: 44px; } }
         #options-drawer .drawer-subitem svg { display: none; }
         #options-drawer .drawer-subitem[aria-current="page"] { color: var(--primary); }
-        /* 2027.48 · Menu que se adapta à altura. Quando a lista não cabe, os subitens de Contas (depois os de Mês) se recolhem
-           atrás de uma seta à direita do item; o nome continua abrindo a tela. Com espaço, nada muda: sem seta e tudo aberto. */
-        /* Antes de recolher, o menu aperta os espaços (cerca de 40 px): quando falta pouco, nada some e não sobra vazio. */
-        #app-container #options-drawer.is-tight .drawer-group { gap: 2px; }
-        #app-container #options-drawer.is-tight .drawer-subgroup { gap: 2px; margin-top: 0; margin-bottom: 4px; }
-        #app-container #options-drawer.is-tight .drawer-subitem { min-height: 34px; padding-top: 6px; padding-bottom: 6px; }
+        /* 2027.48 · Menu que se adapta à altura. Quando a lista não cabe, os subitens de um grupo se recolhem atrás de uma seta
+           à direita do item; o nome continua abrindo a tela. Com espaço, nada muda: sem seta e tudo aberto.
+           2027.53: sem apertar os espaços (o tamanho dos itens não muda); recolhe o grupo que esconde menos opções e resolve
+           (fitDrawerGroups). */
         .drawer-parent { position: relative; display: flex; flex-direction: column; }
         .drawer-parent.is-foldable > .drawer-item { padding-right: 44px; }
         .drawer-fold { position: absolute; top: 0; right: 0; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--text-muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -3787,6 +3790,9 @@
         @media (hover: hover) and (pointer: fine) { .envelope-action-icon:hover { background-color: var(--fill-medium); } }
 
         .history-tools { display: flex; align-items: center; gap: 8px; margin: 20px 0 4px; }
+        /* 2027.53: nos históricos do envelope e dos avulsos, uma linha fina separa Registrar gasto (e os botões do envelope)
+           do período e da busca, que ficaram com cantos parecidos desde a 2027.51. */
+        #modal-history .history-tools, #modal-standalone-history .history-tools { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--hairline); }
         /* 2027.51: cantos de 12 px (9 px na opção), como até a 2027.41: a cápsula destoava dos botões e cartões de cantos retos. */
         .history-scope { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 3px; border-radius: 12px; background-color: var(--fill-soft); }
         .history-scope[hidden] { display: none; }
@@ -3798,7 +3804,7 @@
            Aberta, troca o cinza por um único fundo no tom do tema: a camada ::before da v110 (cantos de 8px), que
            sobrava por cima e formava um anel claro com cantos para fora do botão, deixa de ser desenhada. */
         .history-tool-btn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 14px; /* 2027.51: de volta ao quadrado arredondado, como os botões da folha */ background-color: var(--fill-soft); color: var(--text-main); cursor: pointer; }
-        .history-tool-btn[aria-expanded="true"] { background-color: var(--primary-light-bg); color: var(--primary); } /* 2027.52: aberta, mantém os 14 px (era redonda) */
+        .history-tool-btn[aria-expanded="true"] { border-radius: 14px; background-color: var(--primary-light-bg); color: var(--primary); } /* aberta, com os mesmos 14 px de fechada (2027.53: a regra antiga de 8 px valia desde a 2027.52) */
         .history-tool-btn[aria-expanded="true"]::before { content: none; }
         #history-period-container, #standalone-history-period-container { margin: 8px 0 0 !important; }
         #history-period-container:not([style*="none"]) { display: flex !important; align-items: center; gap: 8px; }
@@ -4066,13 +4072,19 @@
         .notes-list > .plan-section-label { grid-column: 1 / -1; margin: 6px 2px 0; }
         .notes-list > .plan-section-label:first-child { margin-top: 0; }
         .notes-list > .plans-empty { grid-column: 1 / -1; }
-        /* Cor: um tom da família misturado ao fundo do cartão, então o escuro sai escuro sem regra à parte. */
+        /* Cor (2027.53): tons fixos por modo, com a mesma claridade entre as cores (OKLCH: claro L 0,955 C 0,045; amarelo
+           0,965/0,07; escuro L 0,275 C 0,045), como os apps de notas fazem (suaves no claro, escuros e apagados no escuro).
+           Texto e cinza do app ficam com contraste de 4,5:1 ou mais em todos (testes_2027_53/paleta_notas.py). Os nomes gravados
+           nos dados (verde, azul, amarelo, rosa, lilas) não mudam. */
+        :root { --note-amarelo: #FFF4BE; --note-verde: #DCF9E1; --note-azul: #DAF3FF; --note-lilas: #F7E9FF; --note-rosa: #FFE7EC; }
+        @media (prefers-color-scheme: dark) { body:not([data-color-mode="light"]) { --note-amarelo: #2F270B; --note-verde: #162E1C; --note-azul: #15293D; --note-lilas: #2D2239; --note-rosa: #3A1E23; } }
+        body[data-color-mode="dark"] { --note-amarelo: #2F270B; --note-verde: #162E1C; --note-azul: #15293D; --note-lilas: #2D2239; --note-rosa: #3A1E23; }
         .note-card { display: block; min-width: 0; padding: 13px 15px 12px; border: 1px solid var(--border-color); border-radius: 18px; background-color: var(--card-bg); box-shadow: var(--card-shadow); }
-        [data-note-color="verde"] { --note-tint: color-mix(in srgb, #34C759 14%, var(--card-bg)); }
-        [data-note-color="azul"] { --note-tint: color-mix(in srgb, #0A84FF 12%, var(--card-bg)); }
-        [data-note-color="amarelo"] { --note-tint: color-mix(in srgb, #FFCC00 22%, var(--card-bg)); }
-        [data-note-color="rosa"] { --note-tint: color-mix(in srgb, #FF2D55 11%, var(--card-bg)); }
-        [data-note-color="lilas"] { --note-tint: color-mix(in srgb, #AF52DE 13%, var(--card-bg)); }
+        [data-note-color="verde"] { --note-tint: var(--note-verde); }
+        [data-note-color="azul"] { --note-tint: var(--note-azul); }
+        [data-note-color="amarelo"] { --note-tint: var(--note-amarelo); }
+        [data-note-color="rosa"] { --note-tint: var(--note-rosa); }
+        [data-note-color="lilas"] { --note-tint: var(--note-lilas); }
         .note-card[data-note-color] { background-color: var(--note-tint, var(--card-bg)); }
         .note-card.row-tappable::after { border-radius: 18px; }
         .note-card > .row-actions { position: absolute; top: 6px; right: 6px; margin: 0 !important; }
@@ -4101,7 +4113,7 @@
         .note-page { display: flex; flex-direction: column; min-height: calc(100dvh - 190px); }
         .note-page[data-note-color] { background-color: var(--note-tint) !important; }
         .note-page-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-        .note-page-meta { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 0.8rem; color: var(--text-muted); }
+        .note-page-meta { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 0.85rem; /* 2027.53: era 0.8rem; o tamanho do subtítulo do histórico */ color: var(--text-muted); }
         .note-page-meta svg { color: var(--primary); }
         .note-page-meta .note-bell { border: 0; padding: 0; background: none; font: inherit; font-weight: 600; cursor: pointer; }
         .note-page-btn { flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 12px; background-color: var(--fill-soft); color: var(--text-main); cursor: pointer; }
@@ -4131,6 +4143,24 @@
         .note-remind-row input { flex: 1; }
         .note-remind-clear { flex: none; border: 0; background: none; color: var(--danger); font: inherit; font-weight: 600; cursor: pointer; }
         #app-container[data-view="nota"] #header-add-btn { display: none !important; }
+        /* 2027.53 · Dentro da nota, a barra inferior sai (como no Keep e nas Notas do iPhone): a seta do topo é a saída, não há
+           toque sem querer e o texto ganha altura. A nota se grava sozinha em qualquer saída (leaveNotePage). */
+        #app-container[data-view="nota"] .tab-bar { display: none; }
+        #app-container[data-view="nota"] { --tab-bar-space: max(24px, env(safe-area-inset-bottom)); } /* sem a barra, sem a reserva dela embaixo (tablet) */
+        /* Na lista de Notas, a seta de voltar (ao Início) só no celular e no tablet; no computador, o menu lateral fica à vista. */
+        #app-container.layout-wide[data-view="notas"] #header-back-btn { display: none !important; }
+        /* No celular, a nota é a tela inteira: sem o cartão, texto a 18 px da borda, e o topo (com a área da barra de status)
+           na cor da nota. No computador continua o cartão centralizado. */
+        @media (max-width: 600px) {
+            #view-note { padding: 0 !important; background-color: var(--card-bg); }
+            #view-note > .note-page { max-width: none; min-height: 100%; margin: 0; padding: 10px 18px max(24px, env(safe-area-inset-bottom)) !important; border: 0; border-radius: 0 !important; box-shadow: none; }
+            #app-container[data-view="nota"]:has(#note-page[data-note-color="verde"]) { --note-tint: var(--note-verde); }
+            #app-container[data-view="nota"]:has(#note-page[data-note-color="azul"]) { --note-tint: var(--note-azul); }
+            #app-container[data-view="nota"]:has(#note-page[data-note-color="amarelo"]) { --note-tint: var(--note-amarelo); }
+            #app-container[data-view="nota"]:has(#note-page[data-note-color="rosa"]) { --note-tint: var(--note-rosa); }
+            #app-container[data-view="nota"]:has(#note-page[data-note-color="lilas"]) { --note-tint: var(--note-lilas); }
+            #app-container[data-view="nota"] > header { background-color: var(--note-tint, var(--card-bg)); }
+        }
         @media (min-width: 1024px) {
             #view-notes .notes-bar { margin-top: 0; }
             .notes-list[data-layout="grid"] { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
@@ -4544,7 +4574,7 @@
         #modal-expense #date-container > div { min-width: 0; }
         #modal-expense #date-container label { display: block; margin: 0 0 10px; font-size: 0.8rem; line-height: 16px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         #modal-expense #date-container input { display: block; width: 100%; height: 44px; min-height: 0; padding: 0 12px; border: 1px solid var(--input-border); border-radius: 12px; background-color: var(--card-bg); font-size: 16px; line-height: 20px; box-shadow: none; }
-        #modal-expense #date-container input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 0.5px var(--primary); /* 2027.44: como os outros campos (.form-group input:focus) */ }
+        #modal-expense #date-container input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 50%, transparent); /* como os outros campos (.form-group input:focus; 2027.53: 1 px a 50%) */ }
         #desc-container textarea { flex: 1; min-width: 0; height: auto; margin: 0; padding: 0; border: 0; background: none; color: var(--text-main); font: inherit; font-size: 16px; font-weight: 500; line-height: 1.35; resize: none; overflow: hidden; }
         #desc-container textarea:focus { outline: none; }
         #desc-container textarea::placeholder { color: var(--text-muted); font-weight: 400; }
@@ -4892,15 +4922,7 @@
         .field-error.is-below { margin: -8px 0 14px; }
         .is-replaced-by-error { display: none !important; }
         .form-group [aria-invalid="true"], #date-container [aria-invalid="true"], .expense-amount-field:has([aria-invalid="true"]) { border-color: var(--danger); }
-        .form-group [aria-invalid="true"]:focus, #date-container [aria-invalid="true"]:focus { border-color: var(--danger); box-shadow: 0 0 0 0.5px var(--danger); }
-        /* 2027.52 · Telas de densidade 1x (monitor externo comum): o anel de 0,5 px vale meio pixel. O Chrome o desenha suave e
-           igual nos 4 lados; o Safari arredonda e engrossa 2 lados (medido no WebKit: 2 px embaixo e à direita, 1 px nos outros).
-           Nessas telas o anel passa a 1 px a 50% da cor, o mesmo efeito que o Chrome mostra, igual nos 4 lados. Telas 2x e 3x
-           (Mac Retina, iPhone) continuam com 0,5 px, que nelas é 1 ou 1,5 pixel e sai igual. */
-        @media (max-resolution: 1.99dppx), (-webkit-max-device-pixel-ratio: 1.99) {
-            .form-group input:focus, .form-group select:focus, .form-group textarea:focus, #modal-expense #date-container input:focus { box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 50%, transparent); }
-            .form-group [aria-invalid="true"]:focus, #modal-expense #date-container [aria-invalid="true"]:focus { box-shadow: 0 0 0 1px color-mix(in srgb, var(--danger) 50%, transparent); }
-        }
+        .form-group [aria-invalid="true"]:focus, #date-container [aria-invalid="true"]:focus { border-color: var(--danger); box-shadow: 0 0 0 1px color-mix(in srgb, var(--danger) 50%, transparent); }
 
         /* 2027.44: nota no fim de Contas › Tudo (mesma aparência de .history-tap-hint). Sem nenhuma conta para marcar, some. */
         /* 2027.47: 20 px do último cartão (antes 14), o mesmo ritmo entre os grupos de Contas. */
@@ -6148,7 +6170,7 @@
                     <div style="width:20px; height:20px; display:flex; align-items:center; justify-content:center; color:var(--danger);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></div>
                     <h2 style="margin:0;">Redefinir aplicativo</h2>
                 </div>
-                <p class="modal-subtitle" style="color: var(--danger); font-weight: 600;">Atenção: Esta ação apagará envelopes, gastos, receitas, despesas fixas, parcelamentos, outros compromissos, planos e históricos, além de redefinir o tema, as ordenações e o cenário da projeção.</p>
+                <p class="modal-subtitle" style="color: var(--danger); font-weight: 600;">Apaga todos os dados deste aparelho: envelopes, gastos, contas, planos, notas e históricos. O tema e as preferências das telas voltam ao padrão. Não dá para desfazer.</p>
                 <div class="modal-buttons">
                     <button class="btn btn-cancel" onclick="closeModal('modal-restore')">Cancelar</button>
                     <button class="btn btn-danger" onclick="confirmRestoreApp()">Redefinir</button>
@@ -6344,7 +6366,7 @@
                     <p>Use o app em uma única aba ou janela por vez, para não perder alterações.</p>
 
                     <div style="border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 4px; font-size: 0.85rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 4px;">
-                        <span><strong>Versão:</strong> 2027.52</span>
+                        <span><strong>Versão:</strong> 2027.53</span>
                         <span>© 2026 Ricardo Soares. Todos os direitos reservados.</span>
                         <span>Uso pessoal gratuito. É proibido reproduzir, adaptar, redistribuir ou vender o código-fonte sem autorização.</span>
                     </div>
@@ -9333,6 +9355,8 @@
                 if (!renderAlertsList().length) closeModal('modal-alerts');
                 return;
             }
+            // 2027.53: Abrir nota leva a uma página, não a outra janela; sem a marca, o menu (se Avisos veio dele) reabria por cima da nota.
+            if (kind.startsWith('note-open:')) skipMenuReturn = true;
             closeModal('modal-alerts');
             if (kind.startsWith('note-open:')) { openNoteForm(decodeURIComponent(kind.slice(10))); return; }
             if (kind === 'cycle') openPendingCycleAction();
@@ -9860,8 +9884,9 @@
         };
 
         // 2027.48 · Menu que se adapta à altura da tela. Mede a lista: se ela não cabe (celular pequeno, Safari com as
-        // barras), primeiro aperta os espaços entre os itens; se ainda não couber, volta aos espaços normais e recolhe os
-        // subitens do grupo com mais subitens (Contas) e, se ainda faltar espaço, os do seguinte (Mês).
+        // barras), recolhe subitens. 2027.53: os espaços não apertam mais; tenta as combinações de grupos da que esconde
+        // menos subitens para a que esconde mais e fica com a primeira que faz caber (hoje: só Mês, só Contas, os dois).
+        // Assim, quando falta pouco, some só o "Histórico e projeção" e as opções de Contas continuam à vista.
         // A seta mostra ou oculta os subitens; tocar no nome continua abrindo a tela. Recalcula ao abrir o menu, ao mudar
         // o tamanho da janela (só antes de a pessoa usar uma seta) e quando Avisos aparece ou some. No menu em ícones, nada muda.
         let drawerFoldTouched = false;
@@ -9877,21 +9902,24 @@
             const folds = Array.from(drawer.querySelectorAll('.drawer-fold'));
             drawerFoldTouched = false;
             folds.forEach(fold => { fold.hidden = true; fold.parentElement.classList.remove('is-foldable'); setDrawerFold(fold, true); });
-            drawer.classList.remove('is-tight');
             if (document.getElementById('app-container').classList.contains('menu-collapsed')) return;
             const fits = () => list.scrollHeight <= list.clientHeight + 1;
             if (fits()) return;
-            drawer.classList.add('is-tight');
-            if (fits()) return;
-            drawer.classList.remove('is-tight');
-            const bySize = folds.map(fold => [fold, document.getElementById(fold.getAttribute('aria-controls')).children.length])
-                .sort((a, b) => b[1] - a[1]);
-            for (const [fold] of bySize) {
-                if (fits()) break;
-                fold.hidden = false;
-                fold.parentElement.classList.add('is-foldable');
-                setDrawerFold(fold, false);
+            const fold = (set, closed) => set.forEach(item => {
+                item.hidden = !closed;
+                item.parentElement.classList.toggle('is-foldable', closed);
+                setDrawerFold(item, !closed);
+            });
+            const hiddenCount = set => set.reduce((sum, item) => sum + document.getElementById(item.getAttribute('aria-controls')).children.length, 0);
+            const sets = [];
+            for (let mask = 1; mask < (1 << folds.length); mask++) sets.push(folds.filter((_, index) => mask & (1 << index)));
+            sets.sort((a, b) => hiddenCount(a) - hiddenCount(b));
+            for (const set of sets) {
+                fold(set, true);
+                if (fits()) return;
+                fold(set, false);
             }
+            fold(sets[sets.length - 1], true); // nem tudo recolhido cabe (telas muito baixas): a lista rola
         };
         const toggleDrawerFold = fold => {
             drawerFoldTouched = true;
@@ -10862,7 +10890,6 @@
                 list.innerHTML = `<div class="plans-empty"><p class="plans-empty-title">Anote o que ainda não é lançamento</p><p>Um lembrete, uma lista de compras, quem te deve ou uma continha. As linhas com valores são somadas.</p><button type="button" class="btn btn-confirm" onclick="openNoteForm()">Nova nota</button></div>`;
                 return;
             }
-            const today = noteTodayKey();
             const items = all.filter(item => notesFilter === 'all' || (notesFilter === 'list' ? isNoteList(item) : notesFilter === 'text' ? !isNoteList(item)
                 : notesFilter === 'pinned' ? item.pinned : Boolean(item.remindOn)))
                 .sort((a, b) => notesFilter === 'reminder' ? a.remindOn.localeCompare(b.remindOn)
@@ -10873,7 +10900,6 @@
             list.innerHTML = pinned.length
                 ? `<p class="plan-section-label">Fixadas</p>${pinned.map(noteCardHtml).join('')}${others.length ? `<p class="plan-section-label">Outras</p>${others.map(noteCardHtml).join('')}` : ''}`
                 : items.map(noteCardHtml).join('');
-            void today;
         };
         const selectNotesLayout = (name) => {
             if (name !== 'list' && name !== 'grid') return;
@@ -11703,7 +11729,7 @@
 
             document.getElementById('home-view').style.display = 'none';
             Object.values(FULL_VIEW_IDS).forEach(id => { document.getElementById(id).style.display = 'none'; });
-            document.getElementById('header-back-btn').style.display = viewName === 'historico-mensal' || viewName === 'nota' ? 'flex' : 'none';
+            document.getElementById('header-back-btn').style.display = ['historico-mensal', 'nota', 'notas'].includes(viewName) ? 'flex' : 'none'; // 2027.53: também na lista de Notas
             document.getElementById(FULL_VIEW_IDS[viewName]).style.display = 'flex';
 
             if (viewName === 'despesas-fixas') openFixedExpensesScreen();
@@ -12170,7 +12196,7 @@
                 : currentView === 'historico-mensal' ? 'Histórico e projeção'
                 : group === 'mes' ? monthLabel : group === 'contas' ? 'Contas' : group === 'notas' ? 'Notas' : 'Planos';
             document.getElementById('header-month-label').textContent = monthLabel;
-            const backLabel = currentView !== 'historico-mensal' ? 'Voltar'
+            const backLabel = currentView === 'notas' ? 'Voltar para Início' : currentView !== 'historico-mensal' ? 'Voltar'
                 : (monthlyReturnView === 'home' ? 'Voltar para Início' : 'Voltar para Mês');
             const backButton = document.getElementById('header-back-btn');
             backButton.setAttribute('aria-label', backLabel);
