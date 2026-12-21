@@ -4168,12 +4168,13 @@
             #app-container[data-view="nota"]:has(#note-page[data-note-color="lilas"]) { --note-tint: var(--note-lilas); }
             /* A faixa da data, da marca de fixada e dos botões fica presa no topo; título e texto rolam por baixo dela. Com rolagem,
                a mesma linha fina das folhas (.sheet-bar) aparece sob a faixa (is-scrolled, posto pelo evento de rolagem). */
-            /* A faixa para a 8 px da borda direita: a barra de rolagem do iPhone (fina, a ~3 px da borda) passa livre ao lado dela,
-               em vez de sumir por trás. A linha fica alinhada ao texto (18 px de cada lado). */
-            #view-note .note-page-bar { position: sticky; top: 0; z-index: 2; margin: -10px -10px 6px -18px; padding: 10px 10px 6px 18px; background-color: inherit; }
-            #view-note .note-page-bar::after { content: ''; position: absolute; left: 18px; right: 10px; bottom: 0; height: 1px; background-color: var(--hairline); opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+            /* A faixa e o esmaecido param onde o texto termina, a 18 px da borda direita: no iPhone eles ficam desenhados por cima
+               da barra de rolagem, que passa livre ao lado deles. Com 8 px bastava para a barra fina, mas segurada ela engrossa e a
+               ponta da faixa e do esmaecido entrava nela. Os botões e a linha não mudam de lugar (já terminavam nos 18 px). */
+            #view-note .note-page-bar { position: sticky; top: 0; z-index: 2; margin: -10px 0 6px -18px; padding: 10px 0 6px 18px; background-color: inherit; }
+            #view-note .note-page-bar::after { content: ''; position: absolute; left: 18px; right: 0; bottom: 0; height: 1px; background-color: var(--hairline); opacity: 0; transition: opacity 0.2s; pointer-events: none; }
             #view-note.is-scrolled .note-page-bar::after { opacity: 1; }
-            #view-note::after { content: ''; position: sticky; bottom: 0; display: block; flex: none; height: 24px; margin: -24px 8px 0 0; /* também livre da barra de rolagem */ background: linear-gradient(to bottom, transparent, var(--note-tint, var(--card-bg))); pointer-events: none; }
+            #view-note::after { content: ''; position: sticky; bottom: 0; display: block; flex: none; height: 24px; margin: -24px 18px 0 0; /* também livre da barra de rolagem */ background: linear-gradient(to bottom, transparent, var(--note-tint, var(--card-bg))); pointer-events: none; }
         }
         @media (min-width: 1024px) {
             #view-notes .notes-bar { margin-top: 0; }
