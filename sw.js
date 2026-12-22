@@ -1,4 +1,4 @@
-// v2027.57 (app 2027.57): Notas: nota acima do teclado (altura visível), texto que não pula, Lista e ⋯ no cabeçalho com Desfazer e Refazer, bolinha Sem cor neutra; Busca: cursor só com a janela parada.
+// v2027.57 (app 2027.57): Notas: nota acima do teclado (altura visível), texto que não pula, Lista e ⋯ no cabeçalho com Desfazer e Refazer, bolinha Sem cor neutra, Enter cria o item da lista também no Android, aviso de outra janela também nas Notas, Texto e Lista só trocam sem cortar nada; Busca: cursor só com a janela parada.
 // Versões anteriores do cache: Documentos/Tecnico/Historico_Cache_Service_Worker.md, na pasta do projeto (fora do site e do cache do app).
 const CACHE_NAME = 'envelopes-cache-v2027-57';
 // A raiz do escopo é o endereço canônico, sem redirecionamento de index.html.

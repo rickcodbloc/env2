@@ -11229,6 +11229,7 @@
             ]);
         });
         const persistNotes = (items) => {
+            if (staleWindow) return false;
             try {
                 saveModuleData('notes', { ...moduleData.notes, items });
             } catch (error) {
@@ -11298,7 +11299,7 @@
             const host = document.getElementById('note-items');
             host.innerHTML = noteDraft.items.map(item => `<div class="note-item${item.done ? ' is-done' : ''}" data-item-id="${sanitizeHtml(item.id)}">
                 <button type="button" class="note-item-check" role="checkbox" aria-checked="${item.done}" aria-label="${item.done ? 'Desmarcar' : 'Marcar'}"></button>
-                <input type="text" class="note-item-text" maxlength="${NOTE_ITEM_MAX}" value="${sanitizeHtml(item.text)}" placeholder="Item" aria-label="Item da lista" autocomplete="off">
+                <input type="text" class="note-item-text" maxlength="${NOTE_ITEM_MAX}" value="${sanitizeHtml(item.text)}" placeholder="Item" aria-label="Item da lista" autocomplete="off" enterkeyhint="enter">
                 <span class="note-item-value"></span></div>`).join('')
                 + `<button type="button" class="note-add-item" data-note-add>${NOTE_ICON('<path d="M12 5v14M5 12h14"></path>', 17)}Adicionar item</button>`;
             updateNoteCalc();
@@ -11353,8 +11354,20 @@
             updateNoteCalc();
             scheduleNoteSave();
         };
+        // O que não cabe do outro lado. Avisa e não troca: os limites cortariam o texto em silêncio.
+        const noteKindProblem = () => {
+            const list = noteDraft.kind === 'list';
+            const lines = (list ? noteDraft.items.map(item => item.text) : document.getElementById('note-body').value.split('\n')).filter(text => text.trim());
+            const size = lines.join('\n').length;
+            if (list) return size > NOTE_BODY_MAX ? `Esta lista tem ${size.toLocaleString('pt-BR')} caracteres, e uma nota de texto aceita até ${NOTE_BODY_MAX.toLocaleString('pt-BR')}. A nota continua como lista.` : '';
+            if (lines.length > NOTE_ITEMS_MAX) return `Este texto tem ${lines.length} linhas, e uma lista aceita até ${NOTE_ITEMS_MAX} itens. A nota continua como texto.`;
+            if (lines.some(text => text.trim().length > NOTE_ITEM_MAX)) return `Uma das linhas tem mais de ${NOTE_ITEM_MAX} caracteres, o máximo de um item da lista. Divida essa linha para trocar. A nota continua como texto.`;
+            return '';
+        };
         // Texto ↔ Lista: cada linha vira um item e cada item volta a ser uma linha (as marcações saem ao voltar a texto).
         const toggleNoteKind = () => {
+            const problem = noteKindProblem();
+            if (problem) { alert(problem); return; }
             if (noteDraft.kind === 'list') {
                 document.getElementById('note-body').value = noteDraft.items.map(item => item.text).filter(text => text.trim()).join('\n');
                 noteDraft.kind = 'text';
@@ -21968,10 +21981,10 @@
 
         // ===== JS · Abertura · Duas janelas =====
         // Duas janelas abertas no mesmo navegador. Quando outra janela grava dados, o navegador avisa esta (evento
-        // storage). A partir daí esta janela não grava mais (commitStoredChanges recusa antes de escrever) e pede para atualizar:
+        // storage). A partir daí esta janela não grava mais (commitStoredChanges e persistNotes recusam antes de escrever) e pede para atualizar:
         // assim ela nunca escreve por cima com dados antigos. Se estiver oculta, atualiza-se sozinha; ao voltar a ser vista, também,
         // antes das rotinas de retorno ao app, que poderiam tentar gravar.
-        const STALE_WINDOW_KEYS = new Set([...FINANCIAL_STORAGE_KEYS, FINANCIAL_RECOVERY_KEY]);
+        const STALE_WINDOW_KEYS = new Set([...FINANCIAL_STORAGE_KEYS, FINANCIAL_RECOVERY_KEY, NOTES_STORAGE_KEY]);
         const markStaleWindow = () => {
             if (staleWindow) return;
             staleWindow = true;
