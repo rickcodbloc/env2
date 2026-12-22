@@ -1,6 +1,6 @@
-// v2027.57 (app 2027.57): Notas: nota acima do teclado (altura visível), texto que não pula, Lista e ⋯ no cabeçalho com Desfazer e Refazer, bolinha Sem cor neutra, Enter cria o item da lista também no Android, aviso de outra janela também nas Notas, Texto e Lista só trocam sem cortar nada; Busca: cursor só com a janela parada.
+// v2027.58 (app 2027.58): Mês › Resumo em três blocos, com a borda suave e a gaveta; Histórico e Projeção com os mesmos cartões em todos os tamanhos; Últimos meses sempre em mil reais; tela certa logo depois de restaurar; aviso de navegador antigo demais.
 // Versões anteriores do cache: Documentos/Tecnico/Historico_Cache_Service_Worker.md, na pasta do projeto (fora do site e do cache do app).
-const CACHE_NAME = 'envelopes-cache-v2027-57';
+const CACHE_NAME = 'envelopes-cache-v2027-58';
 // A raiz do escopo é o endereço canônico, sem redirecionamento de index.html.
 const APP_SHELL_URL = new URL('./', self.registration.scope).href;
 const APP_SHELL_REQUEST = new Request(APP_SHELL_URL, { cache: 'reload', redirect: 'error' });
