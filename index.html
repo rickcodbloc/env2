@@ -224,7 +224,7 @@
 
                 /* Vale também para o cartão de Gastos avulsos do computador, que é um .envelope-card. */
                 body:not([data-color-mode="light"]) .envelope-card {
-                border: 1px solid rgba(255, 255, 255, 0.11) !important;
+                border: 1px solid rgba(255, 255, 255, 0.11);
             }
         }
 
@@ -295,7 +295,7 @@
             background-color: var(--theme-swatch-dark);
         }
         body[data-color-mode="dark"] .envelope-card {
-            border: 1px solid rgba(255, 255, 255, 0.11) !important;
+            border: 1px solid rgba(255, 255, 255, 0.11);
         }
 
         /* ===== CSS · Base · Estrutura ===== */
@@ -616,12 +616,12 @@
 
         /* Garante que todos os títulos das telas cheias fiquem com a cor correta no Dark Mode */
         .full-view-content h2 {
-            color: var(--text-main) !important;
+            color: var(--text-main);
         }
 
         @media (max-width: 600px) {
             .full-view-container {
-                padding: 8px !important;
+                padding: 8px;
             }
         }
 
@@ -705,7 +705,7 @@
             width: var(--section-control-size);
             height: var(--section-control-size);
             flex: 0 0 var(--section-control-size);
-            padding: 0 !important;
+            padding: 0;
             border-radius: 10px;
         }
 
@@ -1548,7 +1548,7 @@
         #view-financial-report .financial-title-copy { min-width: 0; }
         #view-financial-report .financial-title-copy h2 { overflow-wrap: anywhere; }
         #view-financial-report .financial-period { margin-top: 3px; color: var(--text-muted); font-size: 0.82rem; }
-        #view-financial-report #financial-report-body { display: flex; flex-direction: column; min-width: 0; padding-right: 0 !important; gap: 12px; color: var(--text-main); font-size: 0.9rem; }
+        #view-financial-report #financial-report-body { display: flex; flex-direction: column; min-width: 0; padding-right: 0; color: var(--text-main); font-size: 0.9rem; }
         .financial-breakdown-empty { color: var(--text-muted); font-size: 0.85rem; }
         #view-financial-report .financial-overview,
         #view-financial-report .financial-budget { min-width: 0; padding: 16px; background: var(--card-bg); border: 1px solid var(--input-border); border-radius: 12px; }
@@ -1679,13 +1679,6 @@
             overflow-wrap: anywhere;
         }
 
-        /* Mês › Resumo: elimina a borda inferior da última despesa
-        de cada detalhamento, preservando as divisórias entre lançamentos
-        e o contorno externo de cada categoria. */
-        #financial-report-body > details.report-details > div:last-child > div:last-child[style*="border-bottom"] {
-            border-bottom: none !important;
-        }
-
         .credit-group-header {
             font-size: 0.85rem;
             font-weight: 700;
@@ -1812,7 +1805,7 @@
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
             transition: box-shadow 0.15s ease;
         }
-        /* Cor de cada tema na aparência clara e na escura (preenchimento do tema em cada uma). */
+        /* Cor de cada tema na aparência clara e na escura: a do preenchimento. No Neutro escuro é a cor principal, mais clara, para aparecer no fundo escuro. */
         .settings-color-option[data-theme-option="purple"] .settings-color-swatch { --theme-swatch-light: #8A05BE; --theme-swatch-dark: #9825E8; }
         .settings-color-option[data-theme-option="blue"] .settings-color-swatch { --theme-swatch-light: #006CE6; --theme-swatch-dark: #086DE5; }
         .settings-color-option[data-theme-option="pink"] .settings-color-swatch { --theme-swatch-light: #D41F93; --theme-swatch-dark: #D61E61; }
@@ -2508,7 +2501,7 @@
         .donut-legend-label {
             font-size: 0.88rem;
             font-weight: 500;
-            color: var(--text-main) !important;
+            color: var(--text-main);
             /* Nomes completos legíveis, com quebra apenas quando a largura exigir. */
             min-width: 0;
             white-space: normal;
@@ -2517,7 +2510,7 @@
         .donut-legend-value {
             font-size: 0.88rem;
             font-weight: 700;
-            color: var(--text-main) !important;
+            color: var(--text-main);
             display: block;
         }
 
@@ -3773,7 +3766,7 @@
             .history-item:hover .row-more, .row-more:focus-visible, .row-more[aria-expanded="true"], .plan-detail-tools .row-more { opacity: 1; }
             .row-more:hover { background-color: var(--fill-soft); color: var(--text-main); }
         }
-        .row-actions > :not(.row-more) { display: none !important; }
+        .row-actions > :not(.row-more) { display: none; }
         /* Linhas de Contas que respondem ao toque: tocar edita e segurar abre o menu (moduleRowPress).
            Fundo leve enquanto o dedo (ou o botão do mouse) está apertado na linha e enquanto o menu dela está aberto.
            Com mouse também, como no celular (escolha do usuário). Só ao passar o mouse fica sem fundo: a mãozinha e o ⋯ que aparece sobre a linha. */
@@ -3854,7 +3847,7 @@
         .modal-overlay.active-modal { background-color: rgba(0, 0, 0, 0.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
         .modal-overlay:not(#modal-custom-confirm):not(#modal-restore):not(#modal-cycle-required):not(#modal-onboarding) {
             align-items: flex-end;
-            padding: calc(env(safe-area-inset-top) + 10px) 0 0 !important;
+            padding: calc(env(safe-area-inset-top) + 10px) 0 0;
         }
         .modal-overlay:not(#modal-custom-confirm):not(#modal-restore):not(#modal-cycle-required):not(#modal-onboarding) > .modal-content {
             position: relative;
@@ -3912,11 +3905,11 @@
         @media (min-width: 640px) { .sheet-bar { margin: 0 -28px; padding: 24px 28px 10px; } }
         .is-condensed .sheet-bar { box-shadow: 0 1px 0 var(--hairline); }
         .sheet-bar .history-heading { margin-bottom: 0; gap: 10px; }
-        .sheet-bar .history-heading h2 { font-size: 1.3rem !important; line-height: 1.25; }
+        .sheet-bar .history-heading h2 { font-size: 1.3rem; line-height: 1.25; }
         /* Com a lista rolada, o nome volta ao topo ao ser tocado; no computador, o cursor indica isso. */
         .is-condensed > .sheet-bar > .history-heading { cursor: pointer; }
-        #history-icon-wrap, #standalone-history-icon { width: 46px !important; height: 46px !important; flex: none; border-radius: 14px; background-color: var(--icon-tint); color: var(--primary); font-size: 1.35rem; display: grid !important; place-items: center; }
-        #history-title-container { display: flex; align-items: center; flex: 1; min-width: 0; gap: 12px !important; }
+        #history-icon-wrap, #standalone-history-icon { width: 46px; height: 46px; flex: none; border-radius: 14px; background-color: var(--icon-tint); color: var(--primary); font-size: 1.35rem; display: grid; place-items: center; }
+        #history-title-container { display: flex; align-items: center; flex: 1; min-width: 0; gap: 12px; }
         #history-icon-wrap { justify-content: center; }
         #history-title { margin: 0; }
         .history-title-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -3964,9 +3957,9 @@
         .history-tool-btn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 14px; /* quadrado arredondado, como os botões da folha */ background-color: var(--fill-soft); color: var(--text-main); cursor: pointer; }
         .history-tool-btn[aria-expanded="true"] { border-radius: 14px; background-color: var(--primary-light-bg); color: var(--primary); } /* aberta, com os mesmos 14 px de fechada */
         .history-tool-btn[aria-expanded="true"]::before { content: none; }
-        #history-period-container, #standalone-history-period-container { margin: 8px 0 0 !important; }
-        #history-period-container:not([hidden]) { display: flex !important; align-items: center; gap: 8px; }
-        #history-period-container label, #standalone-history-period-container label { display: none !important; margin-bottom: 4px; color: var(--text-muted); font-size: 0.8rem; }
+        #history-period-container, #standalone-history-period-container { margin: 8px 0 0; }
+        #history-period-container:not([hidden]) { display: flex; align-items: center; gap: 8px; }
+        #history-period-container label, #standalone-history-period-container label { display: none; margin-bottom: 4px; color: var(--text-muted); font-size: 0.8rem; }
         /* A lixeira do período arquivado fica embaixo da lupa e ganha o mesmo tamanho e cantos (44px, 14px);
            o seletor ao lado acompanha a altura, como os campos dos formulários (44px, cantos de 12px). */
         /* Cinza, sem borda, cantos de 13 px, sem !important. O respiro à direita e a seta ficam na regra geral de
@@ -4023,8 +4016,8 @@
         /* ===== CSS · Interface · Registrar gasto ===== */
         .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
         .sheet-head h2 { margin: 0; }
-        #expense-envelope-picker { display: none !important; }
-        #expense-envelope-name { margin: 2px 0 8px !important; font-weight: 600 !important; color: var(--primary); }
+        #expense-envelope-picker { display: none; }
+        #expense-envelope-name { margin: 2px 0 8px; font-weight: 600; color: var(--primary); }
         .expense-chips {
             display: flex;
             gap: 8px;
@@ -4053,8 +4046,8 @@
         @media (min-width: 640px) { .expense-chips { margin-left: -28px; margin-right: -28px; padding-left: 28px; padding-right: 28px; } }
         .expense-hint { margin: 8px 0 0; font-size: 0.85rem; color: var(--text-muted); }
         .expense-hint strong { color: var(--text-main); font-weight: 600; }
-        .expense-amount-group { margin: 22px 0 20px !important; text-align: center; }
-        .expense-amount-group > label { margin-bottom: 2px !important; text-align: center; }
+        .expense-amount-group { margin: 22px 0 20px; text-align: center; }
+        .expense-amount-group > label { margin-bottom: 2px; text-align: center; }
         .expense-amount-field { display: inline-flex; align-items: baseline; justify-content: center; gap: 6px; max-width: 100%; padding: 0 4px 2px; }
         .expense-currency { font-size: 1.6rem; font-weight: 600; color: var(--text-muted); }
         .form-group .expense-amount-field input { width: 8ch; min-width: 3.2ch; max-width: 9ch; field-sizing: content; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: 3rem; font-weight: 700; letter-spacing: -1.5px; text-align: left; caret-color: var(--primary); }
@@ -4072,14 +4065,14 @@
         #modal-expense .payment-option.selected, #modal-expense .payment-option[aria-pressed="true"] { background-color: var(--primary-light-bg); color: var(--primary); box-shadow: inset 0 0 0 2px var(--primary); }
         /* Descrição e data numa só caixa. */
         .expense-fields { margin-top: 4px; padding: 0 14px; border-radius: 16px; background-color: var(--fill-soft); }
-        #desc-container.expense-field-row { display: flex !important; }
-        #toggle-desc-btn { display: none !important; }
+        #desc-container.expense-field-row { display: flex; }
+        #toggle-desc-btn { display: none; }
         .expense-field-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
         #desc-container { border-bottom: 1px solid var(--hairline); }
         #desc-container label, .expense-field-label { flex: none; width: 88px; margin: 0; font-size: 0.95rem; font-weight: 400; color: var(--text-muted); }
         #desc-container input { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--text-main); font-size: 16px; font-weight: 500; }
         #desc-container input:focus { outline: none; }
-        #modal-expense .toggle-date.expense-field-row { display: flex !important; cursor: pointer; color: var(--text-main); }
+        #modal-expense .toggle-date.expense-field-row { display: flex; cursor: pointer; color: var(--text-main); }
         .expense-field-value { flex: 1; min-width: 0; font-size: 0.95rem; font-weight: 500; }
         .expense-field-chevron { flex: none; color: var(--text-muted); transition: transform 0.2s; }
         #toggle-date-btn[aria-expanded="true"] .expense-field-chevron { transform: rotate(90deg); }
@@ -4104,9 +4097,9 @@
         #view-financial-report .financial-report-heading,
         #view-graficos > .full-view-content > .module-heading,
         #view-graficos > .full-view-content > .modal-subtitle,
-        #view-monthly-history .monthly-view-header > .section-action-button { display: none !important; }
-        #view-financial-report > .full-view-content { max-width: var(--content-max); padding: 0 !important; border: 0; background: transparent; box-shadow: none; }
-        #financial-report-body { gap: 10px !important; margin-top: 0 !important; }
+        #view-monthly-history .monthly-view-header > .section-action-button { display: none; }
+        #view-financial-report > .full-view-content { max-width: var(--content-max); padding: 0; border: 0; background: transparent; box-shadow: none; }
+        #financial-report-body { gap: 10px; margin-top: 0; }
         .financial-col { display: contents; }
         .financial-composition { display: flex; gap: 3px; height: 10px; margin: 14px 0 4px; }
         .financial-composition > span { min-width: 4px; border-radius: 3px; background-color: var(--primary-chart, var(--primary)); }
@@ -4126,7 +4119,7 @@
         #financial-report-body .report-summary-compact { padding-top: 4px; padding-bottom: 4px; }
         #financial-report-body .report-summary-row + .report-summary-row { margin-top: 4px; }
         @media (min-width: 1024px) {
-            #financial-report-body { display: grid !important; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 16px !important; align-items: start; }
+            #financial-report-body { display: grid !important; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 16px; align-items: start; }
             .financial-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
             #view-graficos > .full-view-content, #view-monthly-history > .full-view-content { max-width: 860px; }
         }
@@ -4198,8 +4191,8 @@
             padding: 4px max(var(--gutter), calc((100% - var(--content-max)) / 2), env(safe-area-inset-right)) var(--tab-bar-space) max(var(--gutter), calc((100% - var(--content-max)) / 2), env(safe-area-inset-left));
         }
         #view-bills > .full-view-content,
-        .full-view-content:has(> .module-side) { max-width: var(--content-max); padding: 0 !important; border: 0; border-radius: 0 !important; background: transparent; box-shadow: none; }
-        .module-add-btn { display: none !important; }
+        .full-view-content:has(> .module-side) { max-width: var(--content-max); padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+        .module-add-btn { display: none; }
         .module-side .module-heading { margin-bottom: 4px; }
         .module-side .modal-subtitle { margin-top: 0; }
         .module-side .section-total { padding: 14px 16px; border: 1px solid var(--border-color); border-radius: 18px; background-color: var(--card-bg); box-shadow: var(--card-shadow); }
@@ -4208,9 +4201,9 @@
         #view-plans .module-title-group { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
         #view-plans .plans-tabs { margin-top: 14px; }
         @media (max-width: 600px) {
-            .full-view-container { padding: 4px max(12px, env(safe-area-inset-right)) var(--tab-bar-space) max(12px, env(safe-area-inset-left)) !important; }
-            .full-view-content { border-radius: 20px !important; padding: 16px !important; }
-            #view-bills > .full-view-content, .full-view-content:has(> .module-side), #view-financial-report > .full-view-content { padding: 0 !important; border-radius: 0 !important; }
+            .full-view-container { padding: 4px max(12px, env(safe-area-inset-right)) var(--tab-bar-space) max(12px, env(safe-area-inset-left)); }
+            .full-view-content { border-radius: 20px; padding: 16px; }
+            #view-bills > .full-view-content, .full-view-content:has(> .module-side), #view-financial-report > .full-view-content { padding: 0; border-radius: 0; }
             .accounts-switcher { margin-left: -12px; margin-right: -12px; padding-left: 12px; padding-right: 12px; }
         }
         @media (min-width: 1024px) {
@@ -4282,7 +4275,7 @@
         #view-note [hidden] { display: none !important; }
         .note-page { display: flex; flex-direction: column; min-height: calc(100dvh - 190px); }
         #view-note > .note-page { flex: 1 0 auto; } /* a página cresce com o texto; #view-note rola */
-        .note-page[data-note-color] { background-color: var(--note-tint) !important; }
+        .note-page[data-note-color] { background-color: var(--note-tint); }
         .note-page-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
         .note-page-meta { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 0.85rem; /* o tamanho do subtítulo do histórico */ color: var(--text-muted); }
         .note-page-meta svg { color: var(--primary); }
@@ -4313,13 +4306,13 @@
         .note-remind-row { display: flex; align-items: center; gap: 10px; }
         .note-remind-row input { flex: 1; }
         .note-remind-clear { flex: none; border: 0; background: none; color: var(--danger); font: inherit; font-weight: 600; cursor: pointer; }
-        #app-container[data-view="nota"] #header-add-btn { display: none !important; }
+        #app-container[data-view="nota"] #header-add-btn { display: none; }
         /* Dentro da nota, a barra inferior sai (como no Keep e nas Notas do iPhone): a seta do topo é a saída, não há
            toque sem querer e o texto ganha altura. A nota se grava sozinha em qualquer saída (leaveNotePage). */
         #app-container[data-view="nota"] .tab-bar { display: none; }
         #app-container[data-view="nota"] { --tab-bar-space: max(24px, env(safe-area-inset-bottom)); } /* sem a barra, sem a reserva dela embaixo (tablet) */
         /* Na lista de Notas, a seta de voltar (ao Início) só no celular e no tablet; no computador, o menu lateral fica à vista. */
-        #app-container.layout-wide[data-view="notas"] #header-back-btn { display: none !important; }
+        #app-container.layout-wide[data-view="notas"] #header-back-btn { display: none; }
         /* No celular, a nota é a tela inteira: sem o cartão e com o texto a 18 px da borda. No computador continua o cartão
            centralizado. O topo fica no fundo do app: no app instalado do iPhone, a faixa da barra de status é do sistema
            (status-bar-style default + theme-color) e não acompanharia a cor da nota.
@@ -4328,8 +4321,8 @@
         @media (max-width: 600px) {
             /* O fundo da área que rola tem a cor da folha: no elástico do iPhone (passar do começo ou do fim), aparece a mesma cor,
                e não um fundo diferente atrás da nota. contain: o elástico fica na nota e não passa para a tela de trás. */
-            #view-note { padding: 0 !important; background-color: var(--note-tint, var(--card-bg)); overscroll-behavior-y: contain; }
-            #view-note > .note-page { max-width: none; min-height: 100%; margin: 0; padding: 10px 18px max(24px, env(safe-area-inset-bottom)) !important; border: 0; border-radius: 0 !important; box-shadow: none; }
+            #view-note { padding: 0; background-color: var(--note-tint, var(--card-bg)); overscroll-behavior-y: contain; }
+            #view-note > .note-page { max-width: none; min-height: 100%; margin: 0; padding: 10px 18px max(24px, env(safe-area-inset-bottom)); border: 0; border-radius: 0; box-shadow: none; }
             #app-container[data-view="nota"]:has(#note-page[data-note-color="verde"]) { --note-tint: var(--note-verde); }
             #app-container[data-view="nota"]:has(#note-page[data-note-color="azul"]) { --note-tint: var(--note-azul); }
             #app-container[data-view="nota"]:has(#note-page[data-note-color="amarelo"]) { --note-tint: var(--note-amarelo); }
@@ -4384,7 +4377,7 @@
         /* No escuro, o brilho da borda do vidro (barra e peça arrastada) fica bem mais fraco. */
         body[data-color-mode="dark"] { --glass-rim: rgba(255, 255, 255, 0.14); }
         @media (prefers-color-scheme: dark) { body:not([data-color-mode="light"]) { --glass-rim: rgba(255, 255, 255, 0.14); } }
-        #app-container.hide-pace .dash-today, #app-container.hide-pace .dash-pace, #app-container.hide-pace .envelope-bar-today, #app-container.hide-pace .envelope-overview-hint { display: none !important; }
+        #app-container.hide-pace .dash-today, #app-container.hide-pace .dash-pace, #app-container.hide-pace .envelope-bar-today, #app-container.hide-pace .envelope-overview-hint { display: none; }
 
         @media (max-width: 360px) {
             .header-month-text { font-size: 1.04rem; letter-spacing: -0.3px; }
@@ -4480,9 +4473,9 @@
         /* ===== CSS · Refinos · Gráficos ===== */
         /* Gráficos em cartões: uma coluna no celular, duas no tablet, três no computador (a rosca ocupa
            duas linhas). O seletor Geral/Envelopes fica oculto: as setas e as bolinhas o substituem. */
-        #chart-view-selector { display: none !important; }
+        #chart-view-selector { display: none; }
         /* Sem a folha branca em volta: os cartões ficam direto sobre o fundo, como no Resumo. */
-        #view-graficos > .full-view-content { max-width: var(--content-max) !important; padding: 0 !important; border: 0; border-radius: 0 !important; background: transparent; box-shadow: none; }
+        #view-graficos > .full-view-content { max-width: var(--content-max); padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
         .chart-dashboard { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; align-items: start; }
         .chart-insights { display: contents; }
         .chart-card { min-width: 0; padding: 16px; border: 1px solid var(--border-color); border-radius: var(--card-radius); background-color: var(--card-bg); box-shadow: var(--card-shadow); }
@@ -4496,7 +4489,7 @@
         @media (hover: hover) and (pointer: fine) { .chart-pager-btn:hover { background-color: var(--fill-soft); color: var(--text-main); } }
         .chart-pager-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 0; }
         #graficos-container { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
-        #graficos-container > div:last-child { gap: 0 !important; padding: 0 4px; }
+        #graficos-container > div:last-child { gap: 0; padding: 0 4px; }
         .chart-card .donut-legend-card { max-width: none; padding: 9px 2px; border: 0; border-bottom: 1px solid var(--hairline); border-radius: 0; background: none; }
         .chart-card .donut-legend-card:last-child { border-bottom: 0; }
         .chart-dots { display: flex; justify-content: center; gap: 7px; margin-top: 8px; }
@@ -4777,7 +4770,7 @@
            375px; assim, cerca de 317px). Contorno, raio e sombra iguais aos dos cartões do Resumo do Mês (1px na cor
            dos campos, raio de 12px, sem sombra). No tablet e no computador, isto não se aplica. */
         @media (max-width: 767px) {
-            #view-monthly-history > .full-view-content { padding: 0 !important; border: 0; border-radius: 0 !important; background: transparent; box-shadow: none; }
+            #view-monthly-history > .full-view-content { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
             #view-monthly-history .monthly-snapshot-card { margin-bottom: 10px; padding: 14px 16px; border: 1px solid var(--input-border); border-radius: 12px; box-shadow: none; }
             #view-monthly-history .monthly-history-intro { margin: 2px 4px 12px; }
             #view-monthly-history .projection-toolbar { padding: 0 4px; }
@@ -5128,7 +5121,7 @@
         /* Aviso do formulário embaixo do campo (showFieldError): vermelho, no tamanho das frases de apoio. */
         .field-error { margin: 6px 0 0; font-size: 0.8rem; line-height: 1.35; color: var(--danger); }
         .field-error.is-below { margin: -8px 0 14px; }
-        .is-replaced-by-error { display: none !important; }
+        .is-replaced-by-error { display: none; }
         .form-group [aria-invalid="true"], #date-container [aria-invalid="true"], .expense-amount-field:has([aria-invalid="true"]) { border-color: var(--danger); }
         .form-group [aria-invalid="true"]:focus, #date-container [aria-invalid="true"]:focus { border-color: var(--danger); box-shadow: 0 0 0 1px color-mix(in srgb, var(--danger) 50%, transparent); }
 
@@ -6594,7 +6587,7 @@
                     <p>Use o app em uma única aba ou janela por vez, para não perder alterações.</p>
 
                     <div class="app-info-legal">
-                        <span><strong>Versão:</strong> 2027.55</span>
+                        <span><strong>Versão:</strong> 2027.56</span>
                         <span>© 2026 Ricardo Soares. Todos os direitos reservados.</span>
                         <span>Uso pessoal gratuito. É proibido reproduzir, adaptar, redistribuir ou vender o código-fonte sem autorização.</span>
                     </div>
