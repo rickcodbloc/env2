@@ -1625,7 +1625,7 @@
         #view-financial-report .financial-overview-income { display: flex; flex-wrap: wrap; gap: 12px 14px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-color); }
         #view-financial-report .financial-overview-income > * { flex: 1 1 calc(50% - 7px); min-width: fit-content; }
         #view-financial-report .financial-overview-income .financial-metric { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
-        #view-financial-report .financial-overview-income .financial-metric-label { font-size: 0.78rem; }
+        #view-financial-report .financial-overview-income .financial-metric-label { font-size: 0.85rem; }
         #view-financial-report .financial-overview-income .financial-money { font-size: 1.05rem; text-align: left; }
         #view-financial-report .financial-income-balance .financial-money { color: var(--success); }
         #view-financial-report .financial-income-balance.is-short .financial-money { color: var(--danger); }
@@ -10846,12 +10846,20 @@
             const cents = Math.round(value * 100);
             return isPlanCents(cents) ? cents : null;
         };
+        const planDateInputKey = (raw) => {
+            const match = String(raw || '').trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+            return match ? `${match[3]}-${match[2]}-${match[1]}` : '';
+        };
         // Data informada em DD/MM/AAAA; aceita somente dias reais entre 2000 e hoje.
         const parsePlanDateInput = (raw) => {
-            const match = String(raw || '').trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-            if (!match) return null;
-            const key = `${match[3]}-${match[2]}-${match[1]}`;
-            return isPlanDateKey(key) && Number(match[3]) >= 2000 && key <= planTodayKey() ? key : null;
+            const key = planDateInputKey(raw);
+            return isPlanDateKey(key) && Number(key.slice(0, 4)) >= 2000 && key <= planTodayKey() ? key : null;
+        };
+        // O aviso para a data que o leitor recusou: incompleta, futura, ou que não existe (ou anterior a 2000).
+        const planDateError = (raw) => {
+            const key = planDateInputKey(raw);
+            if (!key) return 'Informe a data no formato DD/MM/AAAA.';
+            return isPlanDateKey(key) && key > planTodayKey() ? 'Escolha hoje ou uma data passada.' : 'Confira o dia, o mês e o ano.';
         };
         const maskPlanDateInput = (input) => {
             let value = input.value.replace(/\D/g, '').slice(0, 8);
@@ -11504,7 +11512,7 @@
         document.getElementById('note-remind').addEventListener('input', event => {
             const value = parseNoteRemindInput(event.target.value);
             if (value && value >= noteTodayKey()) { toggleNoteRemind(false); clearFieldErrors(document.getElementById('note-page')); changeNoteDraft('remindOn', value); }
-            else if (event.target.value.length === 10) showFieldError(event.target, value ? 'Escolha hoje ou uma data futura.' : 'Informe a data no formato DD/MM/AAAA.');
+            else if (event.target.value.length === 10) showFieldError(event.target, value ? 'Escolha hoje ou uma data futura.' : 'Esse dia não existe. Confira a data.');
         });
         const NOTE_COLOR_LABELS = { '': 'Sem cor', verde: 'Verde', azul: 'Azul', amarelo: 'Amarelo', rosa: 'Rosa', lilas: 'Lilás' };
         document.getElementById('note-page-more').addEventListener('click', event => {
@@ -12029,8 +12037,9 @@
             }
             const cents = parsePlanCentsInput(document.getElementById('plan-entry-amount').value);
             if (cents === null) { showFieldError('plan-entry-amount', 'Informe um valor válido, por exemplo 300,00.'); return; }
-            const date = parsePlanDateInput(document.getElementById('plan-entry-date').value);
-            if (!date) { showFieldError('plan-entry-date', 'Informe uma data válida no formato DD/MM/AAAA, até hoje.'); return; }
+            const dateText = document.getElementById('plan-entry-date').value;
+            const date = parsePlanDateInput(dateText);
+            if (!date) { showFieldError('plan-entry-date', planDateError(dateText)); return; }
             const saved = planSavedCents(plan);
             if (planEntryMode === 'withdraw' && cents > saved) {
                 showFieldError('plan-entry-amount', `O valor retirado não pode ser maior que o guardado (${formatPlanCents(saved)}).`);
