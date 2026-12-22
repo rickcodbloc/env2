@@ -1,6 +1,6 @@
-// v2027.58 (app 2027.58): Mês › Resumo em três blocos, com a borda suave e a gaveta; Histórico e Projeção com os mesmos cartões em todos os tamanhos; Últimos meses sempre em mil reais; tela certa logo depois de restaurar; aviso de navegador antigo demais.
+// v2027.59 (app 2027.59): Borda e sombra dos cartões mais nítidas no modo claro, no app todo; Mês › Resumo: o grupo aberto se solta dos outros, com o conteúdo na cor do cartão, e o Total fica maior; aviso certo nos campos de mês (10/1810, 13/2027). Inclui a 2027.58, que não foi publicada.
 // Versões anteriores do cache: Documentos/Tecnico/Historico_Cache_Service_Worker.md, na pasta do projeto (fora do site e do cache do app).
-const CACHE_NAME = 'envelopes-cache-v2027-58';
+const CACHE_NAME = 'envelopes-cache-v2027-59';
 // A raiz do escopo é o endereço canônico, sem redirecionamento de index.html.
 const APP_SHELL_URL = new URL('./', self.registration.scope).href;
 const APP_SHELL_REQUEST = new Request(APP_SHELL_URL, { cache: 'reload', redirect: 'error' });
