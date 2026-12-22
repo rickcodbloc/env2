@@ -3820,7 +3820,8 @@
         .row-menu-sep { height: 1px; margin: 4px 12px; background-color: var(--hairline); }
         .row-menu-check { margin-left: auto; padding-left: 12px; color: var(--primary); font-weight: 700; }
         .row-menu-swatches { display: flex; gap: 10px; padding: 6px 12px 8px; }
-        .row-menu-item.row-menu-swatch { width: 30px; min-height: 30px; height: 30px; flex: none; padding: 0; border: 1px solid var(--hairline); border-radius: 50%; background-color: var(--note-tint, var(--card-bg)); }
+        .row-menu-item.row-menu-swatch { width: 30px; min-height: 30px; height: 30px; flex: none; padding: 0; border: 1px solid var(--hairline); border-radius: 50%; background-color: var(--card-bg); }
+        .row-menu-swatch[data-note-color] { background-color: var(--note-tint); }
         .row-menu-item.row-menu-swatch[aria-checked="true"] { box-shadow: 0 0 0 2px var(--card-bg), 0 0 0 4px var(--primary); }
         .row-menu-item.is-danger:not(:first-child)::before { content: ""; position: absolute; left: 12px; right: 12px; top: -4px; height: 1px; background-color: var(--hairline); pointer-events: none; }
         .row-menu-icon { display: grid; place-items: center; width: 20px; color: var(--text-muted); }
@@ -4276,14 +4277,24 @@
         .note-page { display: flex; flex-direction: column; min-height: calc(100dvh - 190px); }
         #view-note > .note-page { flex: 1 0 auto; } /* a página cresce com o texto; #view-note rola */
         .note-page[data-note-color] { background-color: var(--note-tint); }
-        .note-page-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .note-page-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+        #app-container.layout-wide .note-page-bar { margin-bottom: 6px; }
         .note-page-meta { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 0.85rem; /* o tamanho do subtítulo do histórico */ color: var(--text-muted); }
         .note-page-meta svg { color: var(--primary); }
         .note-page-meta .note-bell { border: 0; padding: 0; background: none; font: inherit; font-weight: 600; cursor: pointer; }
+        /* Desfazer, Refazer, Lista e ⋯: um conjunto só, no cabeçalho ou, no computador, na folha (applyMenuLayout). Sem caixa própria,
+           o espaço entre os botões é o do lugar onde estão. */
+        .note-tools { display: contents; }
+        #app-container:not([data-view="nota"]) .note-tools { display: none; }
         .note-page-btn { flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 12px; background-color: var(--fill-soft); color: var(--text-main); cursor: pointer; }
+        .note-page-btn[hidden] { display: none; }
+        .note-page-btn[aria-disabled="true"] { opacity: 0.4; cursor: default; }
+        .header-actions .note-page-btn { border-radius: 50%; background-color: transparent; }
+        .header-actions .note-page-btn:not([aria-disabled="true"]):active { background-color: var(--fill-medium); }
         .note-page-btn[aria-pressed="true"], .note-page-btn[aria-expanded="true"] { background-color: var(--primary-light-bg); color: var(--primary); }
         .note-page-title { width: 100%; margin: 4px 0 2px; padding: 4px 0; border: 0; background: none; color: var(--text-main); font: inherit; font-size: 1.45rem; font-weight: 700; letter-spacing: -0.2px; outline: none; }
         .note-page-body { width: 100%; flex: 1 0 auto; /* não encolhe: espremida, rolaria por dentro e esconderia a barra de rolagem */ min-height: 40vh; padding: 6px 0; border: 0; background: none; color: var(--text-main); font: inherit; font-size: 1.02rem; line-height: 1.5; resize: none; outline: none; }
+        .note-page-body.is-probe { position: absolute; visibility: hidden; min-height: 0; } /* cópia que mede a linha do cursor (revealNoteField) */
         .note-page-title::placeholder, .note-page-body::placeholder { color: color-mix(in srgb, var(--text-muted) 75%, transparent); }
         .note-items { margin: 4px 0 8px; }
         .note-item { display: flex; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1px solid var(--hairline); }
@@ -4307,6 +4318,11 @@
         .note-remind-row input { flex: 1; }
         .note-remind-clear { flex: none; border: 0; background: none; color: var(--danger); font: inherit; font-weight: 600; cursor: pointer; }
         #app-container[data-view="nota"] #header-add-btn { display: none; }
+        /* Teclado aberto na nota (fitNoteToKeyboard): o app fica com a altura visível, e a folha termina num espaço em branco. */
+        #app-container[data-view="nota"].has-keyboard { height: var(--visible-height); }
+        .has-keyboard #view-note > .note-page { min-height: 0; padding-bottom: 64px; }
+        .has-keyboard .note-page-body { min-height: 0; }
+        .has-keyboard #view-note { scroll-padding-bottom: 48px; } /* a linha em uso para acima do esmaecido */
         /* Dentro da nota, a barra inferior sai (como no Keep e nas Notas do iPhone): a seta do topo é a saída, não há
            toque sem querer e o texto ganha altura. A nota se grava sozinha em qualquer saída (leaveNotePage). */
         #app-container[data-view="nota"] .tab-bar { display: none; }
@@ -4328,15 +4344,9 @@
             #app-container[data-view="nota"]:has(#note-page[data-note-color="amarelo"]) { --note-tint: var(--note-amarelo); }
             #app-container[data-view="nota"]:has(#note-page[data-note-color="rosa"]) { --note-tint: var(--note-rosa); }
             #app-container[data-view="nota"]:has(#note-page[data-note-color="lilas"]) { --note-tint: var(--note-lilas); }
-            /* A faixa da data, da marca de fixada e dos botões fica presa no topo; título e texto rolam por baixo dela. Com rolagem,
-               a mesma linha fina das folhas (.sheet-bar) aparece sob a faixa (is-scrolled, posto pelo evento de rolagem). */
-            /* A faixa e o esmaecido param onde o texto termina, a 18 px da borda direita: no iPhone eles ficam desenhados por cima
-               da barra de rolagem, que passa livre ao lado deles. Com 8 px bastava para a barra fina, mas segurada ela engrossa e a
-               ponta da faixa e do esmaecido entrava nela. Os botões e a linha não mudam de lugar (já terminavam nos 18 px). */
-            #view-note .note-page-bar { position: sticky; top: 0; z-index: 2; margin: -10px 0 6px -18px; padding: 10px 0 6px 18px; background-color: inherit; }
-            #view-note .note-page-bar::after { content: ''; position: absolute; left: 18px; right: 0; bottom: 0; height: 1px; background-color: var(--hairline); opacity: 0; transition: opacity 0.2s; pointer-events: none; }
-            #view-note.is-scrolled .note-page-bar::after { opacity: 1; }
-            #view-note::after { content: ''; position: sticky; bottom: 0; display: block; flex: none; height: 24px; margin: -24px 18px 0 0; /* também livre da barra de rolagem */ background: linear-gradient(to bottom, transparent, var(--note-tint, var(--card-bg))); pointer-events: none; }
+            /* O esmaecido para onde o texto termina, a 18 px da borda direita: no iPhone ele fica desenhado por cima da barra de
+               rolagem, que passa livre ao lado, mesmo segurada (ela engrossa). */
+            #view-note::after { content: ''; position: sticky; bottom: 0; display: block; flex: none; height: 24px; margin: -24px 18px 0 0; background: linear-gradient(to bottom, transparent, var(--note-tint, var(--card-bg))); pointer-events: none; }
         }
         @media (min-width: 1024px) {
             #view-notes .notes-bar { margin-top: 0; }
@@ -4561,6 +4571,10 @@
         .search-field { display: flex; align-items: center; gap: 8px; min-height: 46px; margin-top: 12px; padding: 0 12px; border-radius: 13px; background-color: var(--fill-soft); color: var(--text-muted); }
         .search-field:focus-within { box-shadow: inset 0 0 0 2px var(--primary); }
         .search-field input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; background: none; color: var(--text-main); font: inherit; font-size: 16px; outline: none; box-shadow: none; }
+        /* O iPhone desenha o cursor à parte, e ele chegava depois da janela, que sobe em 0,36 s. Fica transparente até ela parar;
+           como é uma animação com fim, o cursor sempre volta. */
+        @media (prefers-reduced-motion: no-preference) { #modal-search.active-modal #search-input { animation: search-caret 0.4s; } }
+        @keyframes search-caret { from, to { caret-color: transparent; } }
         .search-filters { display: grid; gap: 7px; margin-top: 12px; }
         .search-filter-label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); margin-top: 4px; }
         .search-chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -4746,7 +4760,7 @@
            tocar no rótulo também foca o campo.
            Descrição e Data: sem margem no topo, o texto de cada linha fica no meio dela, com o mesmo espaço acima e
            abaixo. O texto longo da Descrição quebra a linha; sem caber ao lado do rótulo, passa para baixo dele. */
-        #modal-expense #toggle-date-btn[aria-expanded="true"] { display: none !important; }
+        #modal-expense #toggle-date-btn[aria-expanded="true"] { display: none; }
         #modal-expense #desc-container, #modal-expense #toggle-date-btn { margin-top: 0; }
         #modal-expense #date-container { gap: 10px; margin: 0; padding: 16px 0 14px; align-items: end; }
         #modal-expense #date-container > div { min-width: 0; }
@@ -4964,7 +4978,7 @@
         @media (min-width: 768px) {
             .modal-overlay:not(#modal-custom-confirm):not(#modal-restore):not(#modal-cycle-required):not(#modal-onboarding) {
                 align-items: center;
-                padding: 24px 0 !important;
+                padding: 24px 0;
             }
             .modal-overlay:not(#modal-custom-confirm):not(#modal-restore):not(#modal-cycle-required):not(#modal-onboarding) > .modal-content {
                 max-height: 100%;
@@ -5139,8 +5153,8 @@
         <!-- ===== HTML · Topo e menu · Barra superior ===== -->
         <!-- Sem faixa colorida. Na tela inicial: o mês em destaque (abre os meses), o dia e quanto falta para fechar o
              mês, o olho de Ocultar valores e, nas telas largas, Novo envelope. Nas demais telas: o título da área e as
-             ações dela (+ de Contas e Planos). O topo usa o fundo da tela; nada fica por cima do cabeçalho em repouso
-             (referência técnica, seção 46.1). -->
+             ações dela (+ de Contas e Planos; na nota aberta, os botões dela). O topo usa o fundo da tela; nada fica por
+             cima do cabeçalho em repouso (referência técnica, seção 46.1). -->
         <header>
             <!-- Seta com o traço 1.8 dos outros ícones, mais leve ao lado do título em negrito. -->
             <button class="header-icon-btn" id="header-back-btn" onclick="navigateBack()" title="Voltar" aria-label="Voltar" hidden>
@@ -5160,6 +5174,13 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                     <span>Novo envelope</span>
                 </button>
+                <!-- Botões da nota aberta. No computador, applyMenuLayout os leva para a folha. -->
+                <div class="note-tools" id="note-tools">
+                    <button type="button" class="note-page-btn" id="note-undo" aria-label="Desfazer" title="Desfazer" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg></button>
+                    <button type="button" class="note-page-btn" id="note-redo" aria-label="Refazer" title="Refazer" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"></path><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"></path></svg></button>
+                    <button type="button" class="note-page-btn" id="note-tool-kind" onclick="toggleNoteKind()" aria-pressed="false" aria-label="Lista com marcação" title="Lista com marcação"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4.5" width="5" height="5" rx="1.3"></rect><path d="M12 7h8M12 17h8"></path><rect x="4" y="14.5" width="5" height="5" rx="1.3"></rect></svg></button>
+                    <button type="button" class="note-page-btn" id="note-page-more" aria-haspopup="menu" aria-expanded="false" aria-label="Opções da nota" title="Opções"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18.5" cy="12" r="1.6"></circle></svg></button>
+                </div>
             </div>
             <button class="header-icon-btn" onclick="toggleOptionsDrawer()" title="Menu" id="header-options-btn" aria-label="Menu" aria-controls="options-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg></button>
         </header>
@@ -5532,14 +5553,12 @@
         </div>
         <!-- ===== HTML · Telas · Nota aberta ===== -->
         <!-- A nota abre como página, com a seta de voltar do topo: título e texto direto na folha, sem caixas.
-             À vista só a data, o que foi escolhido (fixada, lembrete) e dois botões: Lista e ⋯ (as demais opções, em grupos).
+             À vista só a data e o que foi escolhido (fixada, lembrete); os botões ficam em #note-tools, no cabeçalho.
              Grava sozinha enquanto se escreve e ao voltar; uma nota nova vazia não é criada. -->
         <div id="view-note" class="full-view-container">
             <div class="full-view-content note-page" id="note-page">
                 <div class="note-page-bar">
                     <div class="note-page-meta" id="note-page-meta"></div>
-                    <button type="button" class="note-page-btn" id="note-tool-kind" onclick="toggleNoteKind()" aria-pressed="false" aria-label="Lista com marcação" title="Lista com marcação"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4.5" width="5" height="5" rx="1.3"></rect><path d="M12 7h8M12 17h8"></path><rect x="4" y="14.5" width="5" height="5" rx="1.3"></rect></svg></button>
-                    <button type="button" class="note-page-btn" id="note-page-more" aria-haspopup="menu" aria-expanded="false" aria-label="Opções da nota" title="Opções"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18.5" cy="12" r="1.6"></circle></svg></button>
                 </div>
                 <div class="form-group note-remind-group" id="note-remind-group" hidden>
                     <label for="note-remind">Lembrar em</label>
@@ -6587,7 +6606,7 @@
                     <p>Use o app em uma única aba ou janela por vez, para não perder alterações.</p>
 
                     <div class="app-info-legal">
-                        <span><strong>Versão:</strong> 2027.56</span>
+                        <span><strong>Versão:</strong> 2027.57</span>
                         <span>© 2026 Ricardo Soares. Todos os direitos reservados.</span>
                         <span>Uso pessoal gratuito. É proibido reproduzir, adaptar, redistribuir ou vender o código-fonte sem autorização.</span>
                     </div>
@@ -11226,8 +11245,9 @@
         };
 
         // ===== JS · Notas · Página da nota =====
-        // Título e texto direto na folha; à vista só a data, o que foi escolhido (fixada, lembrete)
-        // e dois botões: Lista e ⋯. O ⋯ reúne, em grupos, Fixar, Cor, Lembrar, Somar, as ações da lista e Duplicar/Copiar/Excluir.
+        // Título e texto direto na folha; à vista só a data e o que foi escolhido (fixada, lembrete). Os botões ficam no
+        // cabeçalho: Desfazer, Refazer, Lista e ⋯, que reúne, em grupos, Fixar, Cor, Lembrar, Somar, as ações da lista e
+        // Duplicar/Copiar/Excluir.
         // Grava sozinha (pausa de 0,7 s, ao voltar, ao trocar de tela e ao sair do app); uma nota nova vazia não é criada e
         // uma nota que ficou vazia é removida ao sair. Marcar um item grava na hora.
         let noteEditingId = null;
@@ -11245,10 +11265,15 @@
         const draftNoteFromForm = () => ({ kind: noteDraft.kind, calc: noteDraft.calc,
             body: noteDraft.kind === 'list' ? '' : document.getElementById('note-body').value,
             items: noteDraft.kind === 'list' ? noteDraft.items : undefined });
+        // A caixa cresce com o texto. Para encolher, ela precisa ser medida em `auto`, o que encurta a página por um instante e
+        // faria a nota perder a rolagem: isso só acontece quando nada cresceu, e a rolagem volta na mesma hora.
         const growNoteBody = () => {
+            const view = document.getElementById('view-note');
             const body = document.getElementById('note-body');
-            body.style.height = 'auto';
+            const { scrollTop } = view;
+            if (body.scrollHeight <= body.clientHeight) body.style.height = 'auto';
             body.style.height = `${body.scrollHeight}px`;
+            if (view.scrollTop !== scrollTop) view.scrollTop = scrollTop;
         };
         let noteCalcOpen = false;
         const updateNoteCalc = () => {
@@ -11277,7 +11302,11 @@
                 <span class="note-item-value"></span></div>`).join('')
                 + `<button type="button" class="note-add-item" data-note-add>${NOTE_ICON('<path d="M12 5v14M5 12h14"></path>', 17)}Adicionar item</button>`;
             updateNoteCalc();
-            if (focusId) host.querySelector(`[data-item-id="${CSS.escape(focusId)}"] .note-item-text`)?.focus();
+            const field = focusId && getNoteField(focusId);
+            if (!field) return;
+            // Sem preventScroll, o iPhone empurraria a página inteira para centralizar o item, com o teclado já aberto.
+            field.focus({ preventScroll: true });
+            revealNoteField(field);
         };
         const addNoteItem = (afterId = null) => {
             if (noteDraft.items.length >= NOTE_ITEMS_MAX) return;
@@ -11285,6 +11314,8 @@
             const at = afterId ? noteDraft.items.findIndex(entry => entry.id === afterId) + 1 : noteDraft.items.length;
             noteDraft.items.splice(at, 0, item);
             renderNoteItems(item.id);
+            recordNoteStep(getNoteField(item.id));
+            scheduleNoteSave();
         };
         // A linha de cima: data e, se houver, fixada e lembrete (tocar no lembrete abre a data). A cor tinge a página.
         const syncNoteTools = () => {
@@ -11338,6 +11369,7 @@
             syncNoteTools();
             updateNoteCalc();
             if (noteDraft.kind === 'text') { growNoteBody(); document.getElementById('note-body').focus(); }
+            recordNoteStep();
             scheduleNoteSave();
         };
         const clearNoteRemind = () => {
@@ -11361,15 +11393,14 @@
             document.getElementById('note-remind-group').hidden = true;
             clearFieldErrors(document.getElementById('note-page'));
             if (noteDraft.kind === 'list') renderNoteItems(); else document.getElementById('note-items').replaceChildren();
+            startNoteHistory();
             showFullView('nota');
             if (!note) (noteDraft.kind === 'list' ? null : document.getElementById('note-title'))?.focus();
         };
         const renderNotePage = () => {
             if (!noteDraft) { showFullView('notas'); return; }
-            // Cada nota abre do topo, sem a linha de rolagem (só roda ao abrir a página; escrever não passa aqui).
-            const noteView = document.getElementById('view-note');
-            noteView.scrollTop = 0;
-            noteView.classList.remove('is-scrolled');
+            // Cada nota abre do topo (só roda ao abrir a página; escrever não passa aqui).
+            document.getElementById('view-note').scrollTop = 0;
             syncNoteTools();
             updateNoteCalc();
             requestAnimationFrame(growNoteBody);
@@ -11377,6 +11408,7 @@
         // Grava o rascunho. Vazia: não cria (nova) ou, ao sair, remove (existente). Data de lembrete inválida não entra.
         const commitNoteDraft = ({ leaving = false } = {}) => {
             clearTimeout(noteSaveTimer);
+            noteTyping = null;
             if (!noteDraft || moduleReadProblems.has('notes')) return true;
             const title = document.getElementById('note-title').value.trim().replace(/\s+/g, ' ').slice(0, NOTE_TITLE_MAX);
             const list = noteDraft.kind === 'list';
@@ -11403,15 +11435,10 @@
             commitNoteDraft({ leaving: true });
             noteDraft = null;
             noteEditingId = null;
+            noteSteps = [];
             closeRowMenu();
         };
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && currentView === 'nota') commitNoteDraft(); });
-        // Linha fina sob a faixa do topo enquanto a nota está rolada (só troca a classe quando o estado muda).
-        document.getElementById('view-note').addEventListener('scroll', event => {
-            const view = event.currentTarget;
-            const scrolled = view.scrollTop > 2;
-            if (scrolled !== view.classList.contains('is-scrolled')) view.classList.toggle('is-scrolled', scrolled);
-        }, { passive: true });
         // Compatibilidade com os testes e chamadas antigas: salvar = gravar já.
         const saveNote = () => commitNoteDraft();
         document.getElementById('note-title').addEventListener('input', scheduleNoteSave);
@@ -11432,7 +11459,9 @@
         noteItems.addEventListener('click', event => {
             if (event.target.closest('[data-note-add]')) { addNoteItem(); return; }
             const check = event.target.closest('.note-item-check');
-            if (check) setNoteItemDone(check.closest('.note-item').dataset.itemId, check.getAttribute('aria-checked') !== 'true');
+            if (!check) return;
+            setNoteItemDone(check.closest('.note-item').dataset.itemId, check.getAttribute('aria-checked') !== 'true');
+            recordNoteStep();
         });
         noteItems.addEventListener('input', event => {
             const row = event.target.closest('.note-item');
@@ -11448,6 +11477,7 @@
                 const index = noteDraft.items.findIndex(entry => entry.id === row.dataset.itemId);
                 noteDraft.items.splice(index, 1);
                 renderNoteItems(noteDraft.items[Math.max(0, index - 1)].id);
+                recordNoteStep();
                 scheduleNoteSave();
             }
         });
@@ -11459,6 +11489,9 @@
         const NOTE_COLOR_LABELS = { '': 'Sem cor', verde: 'Verde', azul: 'Azul', amarelo: 'Amarelo', rosa: 'Rosa', lilas: 'Lilás' };
         document.getElementById('note-page-more').addEventListener('click', event => {
             event.stopPropagation();
+            // O menu precisa da altura toda para abrir para baixo: sai do teclado antes.
+            document.activeElement?.blur();
+            fitNoteToKeyboard();
             const stored = noteEditingId ? moduleData.notes.items.find(item => item.id === noteEditingId) : null;
             const list = noteDraft.kind === 'list';
             const hasValues = Boolean(noteCalc({ ...draftNoteFromForm(), calc: true }));
@@ -11470,11 +11503,12 @@
                 { heading: 'Cor' },
                 { swatches: ['', ...NOTE_COLORS].map(color => ({ color, label: NOTE_COLOR_LABELS[color], selected: (noteDraft.color || '') === color, run: () => changeNoteDraft('color', color || undefined) })) },
                 ...(list ? [{ heading: 'Lista' },
-                    { label: 'Desmarcar todos', icon: NOTE_ICON(NOTE_PATHS.uncheck, 17), run: () => noteDraft.items.filter(item => item.done).forEach(item => setNoteItemDone(item.id, false)) },
+                    { label: 'Desmarcar todos', icon: NOTE_ICON(NOTE_PATHS.uncheck, 17), run: () => { noteDraft.items.filter(item => item.done).forEach(item => setNoteItemDone(item.id, false)); recordNoteStep(); } },
                     { label: 'Tirar os marcados', icon: NOTE_ICON(NOTE_PATHS.clear, 17), run: () => {
                         noteDraft.items = noteDraft.items.filter(item => !item.done);
                         if (!noteDraft.items.length) noteDraft.items.push({ id: noteItemId(new Set()), text: '', done: false });
                         renderNoteItems();
+                        recordNoteStep();
                         scheduleNoteSave();
                     } }] : []),
                 ...(stored ? [{ separator: true },
@@ -11548,6 +11582,170 @@
             else if (action === 'copy') copyNoteText(id);
             else if (action === 'delete') deleteNote(id);
         });
+
+        // ===== JS · Notas · Desfazer e Refazer =====
+        // Histórico do conteúdo da nota aberta (título, texto, itens, marcações e a troca Texto ↔ Lista), só na memória: some ao
+        // sair da nota. Cada passo guarda o conteúdo depois da mudança e onde ficou o cursor. Digitação seguida no mesmo campo é
+        // um passo só, até a pausa da gravação automática (commitNoteDraft); quebra de linha e colar abrem um passo novo.
+        const NOTE_STEPS_MAX = 50;
+        const NOTE_FIELDS = '#view-note input, #view-note textarea';
+        let noteSteps = [];
+        let noteStepAt = 0;
+        let noteTyping = null; // chave do campo em digitação
+        // Chave de um campo: o id do título e do texto, ou o do item da lista.
+        const getNoteField = key => document.querySelector(`#note-items [data-item-id="${CSS.escape(key)}"] .note-item-text`) || document.getElementById(key);
+        const readNoteContent = () => JSON.stringify({ kind: noteDraft.kind, title: document.getElementById('note-title').value,
+            body: noteDraft.kind === 'text' ? document.getElementById('note-body').value : '', items: noteDraft.kind === 'list' ? noteDraft.items : [] });
+        const syncNoteHistory = (shown) => {
+            [['note-undo', noteStepAt > 0], ['note-redo', noteStepAt < noteSteps.length - 1]].forEach(([id, usable]) => {
+                const button = document.getElementById(id);
+                button.hidden = !shown;
+                // aria-disabled, e não disabled: um toque num botão desligado tiraria o foco do texto e fecharia o teclado.
+                button.setAttribute('aria-disabled', String(!usable));
+            });
+        };
+        const startNoteHistory = () => {
+            noteSteps = [{ content: readNoteContent(), key: null, caret: 0 }];
+            noteStepAt = 0;
+            noteTyping = null;
+            syncNoteHistory(false);
+        };
+        const recordNoteStep = (field = null, inputType = '') => {
+            const content = readNoteContent();
+            if (content === noteSteps[noteStepAt].content) return;
+            const key = field ? field.closest('.note-item')?.dataset.itemId || field.id : null;
+            const joins = key !== null && key === noteTyping && !/^insert(LineBreak|Paragraph|From)/.test(inputType);
+            noteSteps.length = noteStepAt + 1;
+            if (!joins) noteStepAt += 1;
+            noteSteps[noteStepAt] = { content, key, caret: field ? field.selectionEnd : 0 };
+            noteTyping = /^insertFrom/.test(inputType) ? null : key;
+            if (joins && noteSteps[noteStepAt - 1].content === content) {
+                // O que foi digitado já foi apagado: sem mudança, sem passo.
+                noteSteps.pop();
+                noteStepAt -= 1;
+                noteTyping = null;
+            } else if (noteSteps.length > NOTE_STEPS_MAX + 1) {
+                noteSteps.shift();
+                noteStepAt -= 1;
+            }
+            syncNoteHistory(true);
+        };
+        // O campo que muda de um conteúdo para o outro. Se um item saiu, o de cima.
+        const findChangedNoteField = (before, after) => {
+            if (before.title !== after.title) return 'note-title';
+            if (after.kind === 'text') return 'note-body';
+            const changed = after.items.find(item => {
+                const old = before.items.find(({ id }) => id === item.id);
+                return !old || old.text !== item.text || old.done !== item.done;
+            });
+            const gone = before.items.findIndex(({ id }) => !after.items.some(item => item.id === id));
+            return (changed || after.items[Math.max(0, gone - 1)])?.id || 'note-title';
+        };
+        // Traz o ponto da mudança para a parte visível. No texto, a linha do cursor é medida numa cópia da caixa.
+        const revealNoteField = (field, caret, behavior = 'auto') => {
+            const view = document.getElementById('view-note');
+            const area = view.getBoundingClientRect();
+            let { top, bottom } = field.getBoundingClientRect();
+            if (field.id === 'note-body') {
+                const probe = field.cloneNode();
+                probe.removeAttribute('id');
+                probe.placeholder = '';
+                probe.classList.add('is-probe');
+                probe.style.width = `${field.offsetWidth}px`;
+                probe.style.height = '0';
+                probe.value = field.value.slice(0, caret);
+                field.after(probe);
+                bottom = top + probe.scrollHeight;
+                top = bottom - 36;
+                probe.remove();
+            }
+            const below = bottom + 40 - area.bottom;
+            const above = top - 8 - area.top;
+            if (below > 0 || above < 0) view.scrollBy({ top: below > 0 ? below : above, behavior });
+        };
+        const moveNoteStep = (direction) => {
+            if (!noteDraft || !noteSteps[noteStepAt + direction]) return;
+            const typing = Boolean(document.activeElement?.matches(NOTE_FIELDS));
+            const change = noteSteps[direction < 0 ? noteStepAt : noteStepAt + 1];
+            const before = JSON.parse(noteSteps[noteStepAt].content);
+            noteStepAt += direction;
+            const after = JSON.parse(noteSteps[noteStepAt].content);
+            document.getElementById('note-title').value = after.title;
+            noteDraft.kind = after.kind;
+            if (after.kind === 'list') { noteDraft.items = after.items; renderNoteItems(); }
+            else document.getElementById('note-body').value = after.body;
+            syncNoteTools();
+            updateNoteCalc();
+            growNoteBody();
+            syncNoteHistory(true);
+            noteTyping = null;
+            scheduleNoteSave();
+            const key = findChangedNoteField(before, after);
+            const field = getNoteField(key);
+            // Ao desfazer, o que vinha depois do cursor é igual nos dois textos: a distância até o fim dá o lugar dele.
+            const old = key === 'note-title' ? before.title : key === 'note-body' ? before.body : before.items.find(({ id }) => id === key)?.text;
+            const caret = change.key !== key ? field.value.length
+                : direction > 0 ? change.caret : Math.max(0, field.value.length - old.length + change.caret);
+            // Sem o teclado aberto, desfazer não o abre.
+            if (typing) { field.focus({ preventScroll: true }); field.setSelectionRange(caret, caret); }
+            if (before.kind === after.kind) revealNoteField(field, caret);
+        };
+        [['note-undo', -1], ['note-redo', 1]].forEach(([id, direction]) => {
+            const button = document.getElementById(id);
+            button.addEventListener('mousedown', event => event.preventDefault()); // o foco fica no texto, e o teclado, aberto
+            button.addEventListener('click', () => moveNoteStep(direction));
+        });
+        document.getElementById('view-note').addEventListener('input', event => {
+            if (event.target.matches('#note-title, #note-body, .note-item-text')) recordNoteStep(event.target, event.inputType);
+        });
+        // ⌘Z e ⇧⌘Z (Ctrl no Windows) e o desfazer do sistema (sacudir ou gesto no iPhone) usam este histórico: o do navegador
+        // não conhece as listas. Na data do lembrete, vale o do navegador.
+        document.addEventListener('keydown', event => {
+            if (event.key?.toLowerCase() !== 'z' || !(event.metaKey || event.ctrlKey) || event.altKey) return;
+            if (currentView !== 'nota' || getTopModal() || event.target.id === 'note-remind') return;
+            event.preventDefault();
+            moveNoteStep(event.shiftKey ? 1 : -1);
+        });
+        document.getElementById('view-note').addEventListener('beforeinput', event => {
+            if (!/^history(Undo|Redo)$/.test(event.inputType) || event.target.id === 'note-remind') return;
+            event.preventDefault();
+            moveNoteStep(event.inputType === 'historyUndo' ? -1 : 1);
+        });
+
+        // ===== JS · Notas · Teclado aberto =====
+        // O teclado do celular cobre a página sem encolhê-la: o cabeçalho sairia pelo topo, e o fim da nota ficaria atrás dele.
+        // Enquanto se escreve na nota, o app passa a ter a altura visível, e a nota desliza até a linha do cursor. Com a página
+        // ampliada, ou sem altura para o cabeçalho e algumas linhas (celular deitado), fica como o navegador faz.
+        let notePushTimer = 0;
+        const fitNoteToKeyboard = () => {
+            const viewport = window.visualViewport;
+            if (!viewport) return;
+            const app = document.getElementById('app-container');
+            const field = currentView === 'nota' && document.activeElement?.matches(NOTE_FIELDS) ? document.activeElement : null;
+            const open = Boolean(field) && viewport.scale < 1.01 && viewport.height > 200
+                && document.documentElement.clientHeight - viewport.height > 120;
+            const height = open ? `${Math.round(viewport.height)}px` : '';
+            if (open && viewport.pageTop > 1) {
+                // As setas do teclado do iPhone ainda empurram a página, e ele pode repetir o empurrão no fim da animação dele.
+                // Nesse caso, a rolagem já consta como 0, e só um valor diferente (1) traz a página de volta.
+                window.scrollTo(0, 0);
+                clearTimeout(notePushTimer);
+                notePushTimer = setTimeout(() => { if (viewport.pageTop > 1) window.scrollTo(0, 1); }, 350);
+            }
+            if (app.style.getPropertyValue('--visible-height') === height) return;
+            app.style.setProperty('--visible-height', height);
+            app.classList.toggle('has-keyboard', open);
+            growNoteBody();
+            if (open) revealNoteField(field, field.selectionEnd, uiMotionPreference.matches ? 'auto' : 'smooth');
+        };
+        ['resize', 'scroll'].forEach(type => window.visualViewport?.addEventListener(type, fitNoteToKeyboard));
+        window.addEventListener('resize', () => { if (currentView === 'nota') growNoteBody(); }); // ao girar, o texto ocupa outra altura
+        // Com o foco dado aqui, sem rolagem, o iPhone não empurra a página para centralizar o campo tocado.
+        document.getElementById('view-note').addEventListener('mousedown', event => {
+            if (event.target.matches(NOTE_FIELDS)) event.target.focus({ preventScroll: true });
+        });
+        // O foco pode passar de um campo para outro, ou para uma janela, sem o teclado mudar de altura.
+        ['focusin', 'focusout'].forEach(type => document.getElementById('view-note').addEventListener(type, () => requestAnimationFrame(fitNoteToKeyboard)));
 
         // ===== JS · Planos · Detalhe, formulário e conclusão =====
         // Saída para dados ilegíveis de Planos (por exemplo, de uma versão de teste): apaga só a chave
@@ -12734,6 +12932,10 @@
             }
             app.classList.toggle('layout-wide', wide);
             app.classList.toggle('menu-pinned', pinned);
+            // Os botões da nota são um conjunto só: no cabeçalho ou, no computador, na folha.
+            const noteTools = document.getElementById('note-tools');
+            const noteToolsHost = document.querySelector(wide ? '.note-page-bar' : '.header-actions');
+            if (noteTools.parentElement !== noteToolsHost) noteToolsHost.append(noteTools);
             app.classList.toggle('menu-collapsed', pinned && menuCollapsed);
             const available = pinned || drawer.classList.contains('active');
             drawer.setAttribute('aria-hidden', String(!available));
