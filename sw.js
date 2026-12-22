@@ -1,6 +1,6 @@
-// v2027.53 (app 2027.53): Notas como página inteira (sem barra inferior, faixa do topo presa com linha ao rolar, rolagem da página com barra nativa e esmaecido no pé, cores próprias do claro e do escuro, seta na lista); anel do campo em uso de 1 px a 50% em todas as telas (iPhone); menu com seta em Mês e Contas, recolhe o menor grupo sem apertar; linha no histórico; Redefinir mais curto; lupa aberta com 14 px; Abrir nota pelos Avisos sem o menu.
-// Versões anteriores do cache: Historico_Cache_Service_Worker.md (consulta; fora do cache do app).
-const CACHE_NAME = 'envelopes-cache-v2027-53';
+// v2027.55 (app 2027.55): limpeza técnica dos estilos: os que ficavam escritos no elemento (style="…" no HTML e no JavaScript) viram classes do CSS; nada muda na tela.
+// Versões anteriores do cache: Documentos/Tecnico/Historico_Cache_Service_Worker.md, na pasta do projeto (fora do site e do cache do app).
+const CACHE_NAME = 'envelopes-cache-v2027-55';
 // A raiz do escopo é o endereço canônico, sem redirecionamento de index.html.
 const APP_SHELL_URL = new URL('./', self.registration.scope).href;
 const APP_SHELL_REQUEST = new Request(APP_SHELL_URL, { cache: 'reload', redirect: 'error' });
@@ -10,7 +10,7 @@ const MANUAL_PAGE_URL = new URL('manual/', APP_SHELL_URL).href;
 const MANUAL_WEB_PATH = new URL(MANUAL_PAGE_URL).pathname;
 const MANUAL_FILE_PATH = new URL('index.html', MANUAL_PAGE_URL).pathname;
 const MANUAL_IMAGE_PATH = new URL('img/', MANUAL_PAGE_URL).pathname;
-// Texto, estilos e busca do manual (v100). São guardados na instalação, mas não a bloqueiam:
+// Texto, estilos e busca do manual. São guardados na instalação, mas não a bloqueiam:
 // se algum faltar, o aplicativo instala normalmente e o arquivo é buscado na próxima conexão.
 // O endereço canônico da página é a pasta manual/, sem o redirecionamento de index.html.
 const MANUAL_PAGE_REQUEST = new Request(MANUAL_PAGE_URL, { cache: 'reload', redirect: 'error' });
