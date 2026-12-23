@@ -165,6 +165,8 @@
             --card-shadow: 0 1px 2px rgba(38, 38, 84, 0.08), 0 4px 10px rgba(38, 38, 84, 0.05);
             /* Fundo discreto de botões, trilhos e etiquetas. Separado de --border-color: a borda muda sem escurecer os fundos. */
             --fill-neutral: rgba(0, 0, 0, 0.06);
+            /* Força da linha do topo (--bar-line). No escuro é o dobro: com 10%, ela some no fundo preto. */
+            --bar-line-mix: 10%;
         }
 
         /* ===== CSS · Base · Modo escuro ===== */
@@ -232,6 +234,7 @@
                 --action-divider: rgba(255, 255, 255, 0.25);
                 --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
                 --fill-neutral: rgba(255, 255, 255, 0.1);
+                --bar-line-mix: 20%;
                 /* O texto que só herda a cor segue o tema, e os controles do navegador (caixas de seleção, listas,
                    barras de rolagem) são desenhados no escuro. */
                 color: var(--text-main);
@@ -282,6 +285,7 @@
             --action-divider: rgba(255, 255, 255, 0.25);
             --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
             --fill-neutral: rgba(255, 255, 255, 0.1);
+            --bar-line-mix: 20%;
             /* Mesma regra do escuro automático: texto herdado e controles do navegador no escuro. */
             color: var(--text-main);
             color-scheme: dark;
@@ -348,6 +352,12 @@
             display: none;
         }
 
+        /* No toque, a barra de rolagem segue o modo do app. Sem isto, o iPhone usa o modo do sistema: com o app no escuro e
+           o iPhone no claro, ela some no fundo. A espessura continua a do sistema (fina; engrossa quando segurada). */
+        @media (pointer: coarse) {
+            body { scrollbar-color: color-mix(in srgb, var(--text-main) 45%, transparent) transparent; }
+        }
+
         html, body {
         height: 100%;
         height: 100dvh;
@@ -379,7 +389,7 @@
             transition: padding-left 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        /* Faixa da hora do iPhone (repaintStatusBar): na cor do cabeçalho, por meio segundo. */
+        /* Faixa da hora do iPhone (repaintStatusBar): na cor do cabeçalho, por um instante. */
         #status-bar-strip { position: fixed; z-index: 99999; top: 0; left: 0; right: 0; height: 8px; pointer-events: none; }
 
         /* Abertura sem "fantasma". O script fica no fim da página; sem esta regra, o navegador desenharia antes dele o
@@ -2975,6 +2985,8 @@
             --gutter: 16px;
             --content-max: 1180px;
             --hairline: color-mix(in srgb, var(--text-main) 10%, transparent);
+            /* Linha do topo, por baixo da qual o conteúdo passa ao rolar (cabeçalho e barra fixa das folhas). */
+            --bar-line: color-mix(in srgb, var(--text-main) var(--bar-line-mix), transparent);
             --fill-soft: color-mix(in srgb, var(--text-main) 6%, transparent);
             --fill-medium: color-mix(in srgb, var(--text-main) 10%, transparent);
             --icon-tint: color-mix(in srgb, var(--primary) 9%, transparent);
@@ -3024,7 +3036,7 @@
             border-bottom: 1px solid transparent;
             transition: border-color 0.2s ease;
         }
-        #app-container.is-scrolled header { border-bottom-color: var(--hairline); }
+        #app-container.is-scrolled header { border-bottom-color: var(--bar-line); }
         .header-title {
             white-space: nowrap;
             overflow: hidden;
@@ -3947,7 +3959,7 @@
             width: 100%;
             max-width: none;
             max-height: 100%;
-            padding: 26px 20px max(22px, calc(env(safe-area-inset-bottom) + 14px));
+            padding: 26px 20px max(22px, calc(env(safe-area-inset-bottom) + 14px), calc(var(--keyboard, 0px) + 16px));
             border-bottom: 0;
             border-radius: 26px 26px 0 0;
             box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.18);
@@ -3958,6 +3970,12 @@
         .modal-overlay.active-modal:not(#modal-custom-confirm):not(#modal-restore):not(#modal-cycle-required):not(#modal-onboarding) > .modal-content { transform: translateY(0); }
         .modal-overlay:not(.active-modal) > .modal-content { transition-duration: 0.16s; transition-timing-function: ease-in; }
         .modal-content.is-dragging { transition: none !important; }
+        /* Teclado do celular aberto (fitSheetToKeyboard): a folha ganha embaixo a altura dele (--keyboard) e rola por dentro.
+           Continua presa à base: atrás do teclado fica ela mesma, não o fundo escurecido. Os blocos não encolhem para caber.
+           touch-action: arrastar o que não rola não leva a página junto. Uma folha que cabe inteira (is-typing-short) não rola. */
+        .modal-overlay.is-typing, .is-typing-short > .modal-content, #projection-scenario.is-typing-short { touch-action: none; }
+        .is-typing > .modal-content, #projection-scenario.is-typing { overscroll-behavior: contain; }
+        .is-typing > .modal-content > * { flex-shrink: 0; }
         @media (min-width: 640px) {
             .modal-overlay:not(#modal-custom-confirm):not(#modal-restore):not(#modal-cycle-required):not(#modal-onboarding) > .modal-content {
                 max-width: 600px;
@@ -3996,7 +4014,7 @@
         #modal-history #history-list, #modal-standalone-history #standalone-history-list { overflow: visible; flex: none; }
         .sheet-bar { position: sticky; top: 0; z-index: 3; margin: 0 -20px; padding: 24px 20px 10px; background-color: var(--card-bg); transition: box-shadow 0.2s; }
         @media (min-width: 640px) { .sheet-bar { margin: 0 -28px; padding: 24px 28px 10px; } }
-        .is-condensed .sheet-bar { box-shadow: 0 1px 0 var(--hairline); }
+        .is-condensed .sheet-bar { box-shadow: 0 1px 0 var(--bar-line); }
         .sheet-bar .history-heading { margin-bottom: 0; gap: 10px; }
         .sheet-bar .history-heading h2 { font-size: 1.3rem; line-height: 1.25; }
         /* Com a lista rolada, o nome volta ao topo ao ser tocado; no computador, o cursor indica isso. */
@@ -4005,11 +4023,13 @@
         #history-title-container { display: flex; align-items: center; flex: 1; min-width: 0; gap: 12px; }
         #history-icon-wrap { justify-content: center; }
         #history-title { margin: 0; }
-        .history-title-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-        .history-subtitle { font-size: 0.85rem; color: var(--text-muted); }
-        .history-compact-value { display: none; font-size: 0.85rem; color: var(--text-muted); }
-        .is-condensed .history-compact-value { display: block; }
-        .is-condensed .history-title-copy .history-subtitle { display: none; }
+        /* O orçamento e, com a lista rolada, o restante dividem a mesma linha da grade: a barra não muda de altura, e a lista não
+           dá um tranco. Em Gastos avulsos não há troca, e a linha fica. */
+        .history-title-copy { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+        .history-subtitle, .history-compact-value { grid-area: 2 / 1; font-size: 0.85rem; color: var(--text-muted); }
+        .history-compact-value { visibility: hidden; }
+        .is-condensed .history-compact-value { visibility: visible; }
+        .is-condensed .history-subtitle:has(+ .history-compact-value) { visibility: hidden; }
         .envelope-overview { padding: 12px 0 2px; }
         .envelope-overview-label { font-size: 0.9rem; font-weight: 500; color: var(--text-muted); }
         .envelope-overview-value { font-size: 2.3rem; font-weight: 700; letter-spacing: -1.2px; line-height: 1.12; color: var(--text-main); }
@@ -4431,7 +4451,12 @@
             /* O fundo da área que rola tem a cor da folha: no elástico do iPhone (passar do começo ou do fim), aparece a mesma cor,
                e não um fundo diferente atrás da nota. contain: o elástico fica na nota e não passa para a tela de trás. */
             #view-note { padding: 0; background-color: var(--note-tint, var(--card-bg)); overscroll-behavior-y: contain; }
-            #app-container[data-view="nota"] > header { background-color: var(--note-tint, var(--bg)); }
+            #app-container[data-view="nota"] > header { position: relative; background-color: var(--note-tint, var(--bg)); }
+            /* Nota colorida: o cabeçalho e a folha têm a mesma cor, e só a linha mostra onde o texto passa por baixo. Ela vai de
+               margem a margem do texto e não encosta nem na borda nem na barra de rolagem. */
+            #app-container[data-view="nota"]:has(#note-page[data-note-color]) > header { border-bottom-color: transparent; }
+            #app-container[data-view="nota"]:has(#note-page[data-note-color]) > header::after { content: ""; position: absolute; left: 18px; right: 18px; bottom: -1px; height: 1px; background-color: var(--bar-line); opacity: 0; transition: opacity 0.2s ease; }
+            #app-container.is-scrolled[data-view="nota"]:has(#note-page[data-note-color]) > header::after { opacity: 1; }
             #view-note > .note-page { max-width: none; min-height: 100%; margin: 0; padding: 10px 18px max(24px, env(safe-area-inset-bottom)); border: 0; border-radius: 0; box-shadow: none; }
             #app-container[data-view="nota"]:has(#note-page[data-note-color="verde"]) { --note-tint: var(--note-verde); }
             #app-container[data-view="nota"]:has(#note-page[data-note-color="azul"]) { --note-tint: var(--note-azul); }
@@ -4447,8 +4472,10 @@
             #view-note > .note-page { padding-top: calc(70px + env(safe-area-inset-top)); }
             #app-container[data-view="nota"] > header { position: absolute; top: 0; left: 0; right: 0; transition: transform 0.3s ease, border-color 0.2s ease; }
             #app-container[data-view="nota"].tab-bar-hidden:not(.has-keyboard) > header:not(:has(:focus-visible)) { transform: translateY(-101%); }
-            /* Na nota colorida, a folha tem a mesma cor: os 8 px da direita ficam livres, e a barrinha passa ao lado do cabeçalho. */
-            #app-container[data-view="nota"]:has(#note-page[data-note-color]) > header { clip-path: inset(0 8px 0 0); }
+            /* Na nota colorida, o cabeçalho que sai deixa a linha à vista, embaixo da hora. E os 12 px da direita ficam livres para a
+               barra de rolagem passar ao lado: parada, ela ocupa 6 px da borda; segurada, 11. */
+            #app-container[data-view="nota"].tab-bar-hidden:not(.has-keyboard):has(#note-page[data-note-color]) > header:not(:has(:focus-visible)) { transform: translateY(calc(-100% + 1px)); }
+            #app-container[data-view="nota"]:has(#note-page[data-note-color]) > header { clip-path: inset(0 12px 0 0); }
         }
         @media (min-width: 1024px) {
             #view-notes .notes-bar { margin-top: 0; }
@@ -5030,7 +5057,7 @@
         @media (min-width: 768px) {
             .modal-overlay:not(#modal-custom-confirm):not(#modal-restore):not(#modal-cycle-required):not(#modal-onboarding) {
                 align-items: center;
-                padding: 24px 0;
+                padding: 24px 0 calc(var(--keyboard, 0px) + 24px);
             }
             .modal-overlay:not(#modal-custom-confirm):not(#modal-restore):not(#modal-cycle-required):not(#modal-onboarding) > .modal-content {
                 max-height: 100%;
@@ -5047,13 +5074,13 @@
            <dialog> nativo aberto com showModal(): a camada superior, o foco preso, o Esc, a volta do foco ao botão e o fechamento
            pelo aviso de outra janela (referência técnica, seção 62.2) continuam os do diálogo. Celular: largura total, presa à base; 640 a 767 px: até
            600 px na base; a partir de 768 px: no centro, como as outras. A saída (0,16 s) é feita em closeProjectionScenario.
-           O teclado do celular fica por conta do navegador, como nas outras folhas (subir a janela foi testado e descartado). Com "Reduzir movimento", abre e fecha sem animação. */
+           Com o teclado do celular aberto, vale a regra das outras folhas (.is-typing). Com "Reduzir movimento", abre e fecha sem animação. */
         #projection-scenario {
             width: 100%;
             max-width: none;
             max-height: calc(100% - env(safe-area-inset-top) - 10px);
             margin: auto 0 0;
-            padding: 26px 20px max(22px, calc(env(safe-area-inset-bottom) + 14px));
+            padding: 26px 20px max(22px, calc(env(safe-area-inset-bottom) + 14px), calc(var(--keyboard, 0px) + 16px));
             border-bottom: 0;
             border-radius: 26px 26px 0 0;
             box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.18);
@@ -5071,7 +5098,8 @@
         }
         @media (min-width: 768px) {
             #projection-scenario {
-                max-height: calc(100% - 48px);
+                bottom: var(--keyboard, 0px);
+                max-height: calc(100% - 48px - var(--keyboard, 0px));
                 margin: auto;
                 padding-bottom: 24px;
                 border-bottom: 1px solid var(--border-color);
@@ -6674,7 +6702,7 @@
                     <p>Use o app em uma única aba ou janela por vez, para não perder alterações.</p>
 
                     <div class="app-info-legal">
-                        <span><strong>Versão:</strong> 2027.60</span>
+                        <span><strong>Versão:</strong> 2027.61</span>
                         <span>© 2026 Ricardo Soares. Todos os direitos reservados.</span>
                         <span>Uso pessoal gratuito. É proibido reproduzir, adaptar, redistribuir ou vender o código-fonte sem autorização.</span>
                     </div>
@@ -7998,7 +8026,7 @@
             input.setAttribute('aria-invalid', 'true');
             input.addEventListener('input', () => { if (note.isConnected) clearFieldError(note); }, { once: true });
             input.addEventListener('change', () => { if (note.isConnected) clearFieldError(note); }, { once: true });
-            input.focus();
+            focusSheetField(input);
         };
         const readValidWholeNumber = (id, max) => {
             const value = document.getElementById(id).value.trim();
@@ -8378,6 +8406,9 @@
         // No app instalado, o iPhone só lê a cor da faixa da hora ao abrir. Um elemento fixo no topo, com a cor nova, por um instante,
         // faz o sistema ler de novo; a cor fica depois que ele sai. Medido no iOS 26: com 6 px de altura funciona, com 4 px não.
         // Não é documentado pela Apple: se um dia deixar de valer, a faixa volta a mudar só ao reabrir o app, sem outro efeito.
+        // Com uma janela aberta, o elemento apareceria no vão acima dela: fica só 3 quadros, o bastante para o sistema ler, e
+        // repete, por garantia, quando a janela fecha (closeModal), já sem ser visto.
+        let repaintAfterModal = false;
         const repaintStatusBar = (color) => {
             if (navigator.standalone !== true) return;
             document.getElementById('status-bar-strip')?.remove();
@@ -8385,7 +8416,11 @@
             strip.id = 'status-bar-strip';
             strip.style.backgroundColor = color;
             document.body.append(strip);
-            setTimeout(() => strip.remove(), 500);
+            repaintAfterModal = Boolean(getTopModal());
+            if (!repaintAfterModal) { setTimeout(() => strip.remove(), 500); return; }
+            let frames = 3;
+            const wait = () => { if (frames--) requestAnimationFrame(wait); else strip.remove(); };
+            wait();
         };
         // Cor do topo: sempre a do cabeçalho (o fundo do app ou, no celular, a cor da nota aberta). Vai para a barra do Android e do
         // navegador (theme-color) e para a faixa da hora do iPhone. Só age quando a cor muda.
@@ -11835,22 +11870,35 @@
         // O teclado do celular cobre a página sem encolhê-la: o cabeçalho sairia pelo topo, e o fim da nota ficaria atrás dele.
         // Enquanto se escreve na nota, o app passa a ter a altura visível, e a nota desliza até a linha do cursor. Com a página
         // ampliada, ou sem altura para o cabeçalho e algumas linhas (celular deitado), fica como o navegador faz.
-        let notePushTimer = 0;
+        // Altura do teclado, usada também pelas folhas. É 0 sem ele, com a página ampliada ou sem altura para escrever. Com um
+        // teclado físico, o iPhone mostra só a barra das setas (69 px), que também conta.
+        const getKeyboardHeight = () => {
+            const viewport = window.visualViewport;
+            if (!viewport || viewport.scale > 1.01 || viewport.height <= 200) return 0;
+            const height = Math.round(document.documentElement.clientHeight - viewport.height);
+            return height > 40 ? height : 0;
+        };
+        // As setas do teclado do iPhone ainda empurram a página, e ele pode repetir o empurrão no fim da animação dele.
+        // Nesse caso, a rolagem já consta como 0, e só um valor diferente (1) traz a página de volta.
+        let pagePushTimer = 0;
+        const undoKeyboardPush = () => {
+            if (window.visualViewport.pageTop <= 1) return;
+            window.scrollTo(0, 0);
+            clearTimeout(pagePushTimer);
+            pagePushTimer = setTimeout(() => {
+                if (window.visualViewport.pageTop <= 1) return;
+                window.scrollTo(0, 1);
+                requestAnimationFrame(() => window.scrollTo(0, 0));
+            }, 350);
+        };
         const fitNoteToKeyboard = () => {
             const viewport = window.visualViewport;
             if (!viewport) return;
             const app = document.getElementById('app-container');
             const field = currentView === 'nota' && document.activeElement?.matches(NOTE_FIELDS) ? document.activeElement : null;
-            const open = Boolean(field) && viewport.scale < 1.01 && viewport.height > 200
-                && document.documentElement.clientHeight - viewport.height > 120;
+            const open = Boolean(field) && getKeyboardHeight() > 0;
             const height = open ? `${Math.round(viewport.height)}px` : '';
-            if (open && viewport.pageTop > 1) {
-                // As setas do teclado do iPhone ainda empurram a página, e ele pode repetir o empurrão no fim da animação dele.
-                // Nesse caso, a rolagem já consta como 0, e só um valor diferente (1) traz a página de volta.
-                window.scrollTo(0, 0);
-                clearTimeout(notePushTimer);
-                notePushTimer = setTimeout(() => { if (viewport.pageTop > 1) window.scrollTo(0, 1); }, 350);
-            }
+            if (open) undoKeyboardPush();
             if (app.style.getPropertyValue('--visible-height') === height) return;
             app.style.setProperty('--visible-height', height);
             app.classList.toggle('has-keyboard', open);
@@ -12014,7 +12062,7 @@
             toggle.hidden = true;
             toggle.setAttribute('aria-expanded', 'true');
             if (focusField) {
-                document.getElementById('plan-notes').focus();
+                focusSheetField(document.getElementById('plan-notes'));
                 animateOptionalFieldReveal(container, true);
             }
         };
@@ -14989,7 +15037,7 @@
             trigger.hidden = visible;
             trigger.setAttribute('aria-expanded', String(visible));
             container.hidden = !visible;
-            if (visible && focusField) document.getElementById(`${section}-item-first-month`).focus();
+            if (visible && focusField) focusSheetField(document.getElementById(`${section}-item-first-month`));
             animateOptionalFieldReveal(container, visible && focusField);
         };
 
@@ -15626,7 +15674,7 @@
             document.getElementById('other-first-month-toggle').textContent = visible ? '+ Definir primeira parcela' : '+ Definir mês da cobrança';
             document.getElementById('other-first-month-label').textContent = visible ? 'Primeira parcela prevista (opcional)' : 'Mês da cobrança (opcional)';
             document.getElementById('other-first-month-hint').textContent = visible ? 'Mês/ano da primeira cobrança.' : 'Mês/ano em que vence.';
-            if (visible && focusField) document.getElementById('other-item-current').focus();
+            if (visible && focusField) focusSheetField(document.getElementById('other-item-current'));
             animateOptionalFieldReveal(fields, visible && focusField);
         };
 
@@ -15912,7 +15960,7 @@
             if (!!currentText !== !!totalText) {
                 // Na caixa do sistema: embaixo do campo, passaria de 2 linhas em 320 px.
                 alert('Informe a parcela atual e o total de parcelas, ou deixe os dois campos vazios para uma cobrança única.');
-                (currentText ? totalField : currentField).focus();
+                focusSheetField(currentText ? totalField : currentField);
                 return;
             }
             const singlePayment = !currentText && !totalText;
@@ -16509,23 +16557,23 @@
                 const item = drafts[Number(button.dataset.index)];
                 if (!item || !saveCurrent()) return;
                 showEditor(drafts.indexOf(item));
-                description.focus();
+                focusSheetField(description);
             });
             add.addEventListener('click', () => {
                 if (editing === drafts.length && !amount.value.trim()) {
-                    amount.focus();
+                    focusSheetField(amount);
                     return;
                 }
                 if (!saveCurrent()) return;
                 showEditor(drafts.length);
-                description.focus();
+                focusSheetField(description);
             });
             remove.addEventListener('click', () => {
                 if (editing === null || editing >= drafts.length) return;
                 drafts.splice(editing, 1);
                 showEditor(drafts.length ? null : 0);
                 if (drafts.length) add.focus();
-                else description.focus();
+                else focusSheetField(description);
             });
 
             return {
@@ -17605,9 +17653,17 @@
             && getComputedStyle(element).visibility !== 'hidden';
         const focusModalTitle = modal => (modal.querySelector('h2') || modal).focus({ preventScroll: true });
 
+        // No toque, a folha se ajusta ao teclado e traz o campo à vista (fitSheetToKeyboard). Com o celular deitado ou a página
+        // ampliada, não há espaço para isso, e o navegador cuida.
+        const sheetFitsKeyboard = () => scrollbarTouchQuery.matches && document.documentElement.clientHeight > 500
+            && (window.visualViewport?.scale ?? 2) <= 1.01;
+        // Foco dado pelo app num campo de uma folha. Quando a folha se ajusta, sem a rolagem do navegador: com o teclado, o iPhone
+        // empurraria a página inteira por um instante.
+        const focusSheetField = field => field.focus({ preventScroll: sheetFitsKeyboard() });
+
         const focusModalInput = input => {
             const top = getTopModal();
-            if (top && top.contains(input) && document.activeElement === top.querySelector('h2')) input.focus();
+            if (top && top.contains(input) && document.activeElement === top.querySelector('h2')) focusSheetField(input);
         };
 
         const syncModalAccessibility = () => {
@@ -17686,6 +17742,7 @@
                 if (!el.classList.contains('active-modal')) {
                     el.classList.remove('is-open');
                 }
+                if (repaintAfterModal && !getTopModal()) repaintStatusBar(topColor);
             }, 160);
         };
 
@@ -18078,6 +18135,118 @@
                 dy => closeProjectionScenario(true, dy));
         })();
 
+        // ===== JS · Folhas · Teclado aberto =====
+        // O iPhone não encolhe a página quando o teclado abre: ele a empurra inteira, o fundo mexe junto com a folha e, puxada de
+        // volta, a folha às vezes fica sem o pé desenhado. Enquanto se escreve numa folha, ela ganha embaixo a altura do teclado
+        // (--keyboard) e rola por dentro, com a página parada. Sem visualViewport, fica como o navegador faz.
+        (() => {
+            if (!window.visualViewport) return;
+            const FIELDS = 'textarea, input[type="text"], input[type="search"]';
+            const SLIDE = { duration: 300, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', composite: 'add' };
+            const centeredSheets = window.matchMedia('(min-width: 768px)');
+            let host = null; // a janela (ou o diálogo Ajustar cenário) com o teclado aberto
+            let lastField = null;
+            let leaving = null; // a volta em andamento: { cancel }
+            const getHost = field => field.closest('.modal-overlay.active-modal, #projection-scenario');
+            const getSheet = (owner = host) => owner.matches('dialog') ? owner : owner.querySelector(':scope > .modal-content');
+            // Uma folha que cabe inteira não rola. Se ela cresce com o teclado aberto (um campo opcional, um aviso), volta a rolar.
+            const markShort = () => {
+                if (!host) return;
+                const sheet = getSheet();
+                host.classList.toggle('is-typing-short', host.classList.contains('is-typing') && sheet.scrollHeight <= sheet.clientHeight);
+            };
+            const sheetSize = new ResizeObserver(markShort);
+            const setKeyboard = (height) => {
+                const sheet = getSheet();
+                host.classList.toggle('is-typing', height > 0);
+                if (height) host.style.setProperty('--keyboard', `${height}px`);
+                else host.style.removeProperty('--keyboard');
+                markShort();
+                if (height) sheetSize.observe(sheet);
+                else sheetSize.unobserve(sheet);
+            };
+            const release = () => {
+                leaving?.cancel();
+                leaving = null;
+                if (host) setKeyboard(0);
+                host = lastField = null;
+            };
+            // Traz o campo à vista: acima do teclado, abaixo da barra fixa da folha e com o rótulo em cima.
+            const revealField = (field, owner, height) => {
+                const sheet = getSheet(owner);
+                const area = sheet.getBoundingClientRect();
+                const line = field.getBoundingClientRect();
+                const bar = sheet.querySelector(':scope > .sheet-bar')?.offsetHeight || 0;
+                const below = line.bottom + 16 - (area.bottom - (centeredSheets.matches ? 0 : height));
+                const above = line.top - 44 - (area.top + bar);
+                const move = below > 0 ? below : Math.min(0, above);
+                if (move) sheet.scrollBy({ top: move, behavior: uiMotionPreference.matches ? 'auto' : 'smooth' });
+            };
+            // Sem o teclado, a folha desce até a altura dela e só então perde o espaço. Se ela mesma está fechando, espera sair.
+            const settle = () => {
+                const sheet = getSheet();
+                if (!host.matches('.active-modal, [open]:not(.is-closing)')) {
+                    const timer = setTimeout(release, 180);
+                    leaving = { cancel: () => clearTimeout(timer) };
+                    return;
+                }
+                const height = parseInt(host.style.getPropertyValue('--keyboard'), 10);
+                const { scrollTop } = sheet;
+                const top = sheet.getBoundingClientRect().top;
+                setKeyboard(0);
+                const fall = sheet.getBoundingClientRect().top - top;
+                const restTop = sheet.scrollTop;
+                if (uiMotionPreference.matches || fall < 1) { release(); return; }
+                setKeyboard(height);
+                sheet.scrollTop = scrollTop;
+                sheet.scrollTo({ top: restTop, behavior: 'smooth' });
+                leaving = sheet.animate([{ transform: 'none' }, { transform: `translateY(${fall}px)` }], { ...SLIDE, fill: 'forwards' });
+                leaving.finished.then(release, () => {});
+            };
+            const fitSheetToKeyboard = () => {
+                const field = document.activeElement?.matches(FIELDS) ? document.activeElement : null;
+                const next = field && getHost(field);
+                const height = next ? getKeyboardHeight() : 0;
+                if (!height) {
+                    if (host) { if (!leaving) settle(); return; }
+                    // Foco sem teclado (focusSheetField, no toque): só traz o campo à vista.
+                    if (next && field !== lastField && sheetFitsKeyboard()) revealField(field, next, 0);
+                    lastField = next && field;
+                    return;
+                }
+                undoKeyboardPush();
+                if (host && (host !== next || leaving)) release();
+                const changed = next.style.getPropertyValue('--keyboard') !== `${height}px`;
+                if (!changed && field === lastField) return;
+                host = next;
+                if (changed) {
+                    const sheet = getSheet();
+                    const { top } = sheet.getBoundingClientRect();
+                    setKeyboard(height);
+                    const rise = top - sheet.getBoundingClientRect().top;
+                    if (!uiMotionPreference.matches && Math.abs(rise) >= 1) sheet.animate([{ transform: `translateY(${rise}px)` }, { transform: 'none' }], SLIDE);
+                }
+                lastField = field;
+                revealField(field, host, height);
+            };
+            ['resize', 'scroll'].forEach(type => window.visualViewport.addEventListener(type, fitSheetToKeyboard));
+            // Ao deitar o celular com o teclado aberto, o campo sobe para o topo da folha, a parte que ainda se vê.
+            window.addEventListener('orientationchange', () => setTimeout(() => {
+                const field = document.activeElement;
+                if (field?.matches(FIELDS) && getHost(field) && !sheetFitsKeyboard()) field.scrollIntoView({ block: 'start' });
+            }, 600));
+            // O foco pode passar de um campo para outro sem o teclado mudar de altura.
+            ['focusin', 'focusout'].forEach(type => document.addEventListener(type, () => requestAnimationFrame(fitSheetToKeyboard)));
+            // Com o foco dado aqui, sem rolagem, o iPhone não empurra a página. Um campo já em foco sem teclado (o app o escolhe ao
+            // abrir a folha) sai e volta, senão o empurrão viria do toque.
+            document.addEventListener('mousedown', event => {
+                const field = event.target;
+                if (!field.matches(FIELDS) || !getHost(field) || !sheetFitsKeyboard()) return;
+                if (field === document.activeElement && !getKeyboardHeight()) field.blur();
+                field.focus({ preventScroll: true });
+            });
+        })();
+
         // ===== JS · Menu ⋯ e toque · Menu das linhas =====
         // Um botão discreto por linha abre Editar e Excluir num pequeno menu, perto do próprio botão. Nas listas dos
         // módulos e no detalhe do plano, o menu usa os botões originais (lápis e lixeira), que continuam no HTML,
@@ -18290,7 +18459,7 @@
             if (forceShow || !container.classList.contains('is-open')) {
                 btn.setAttribute('aria-expanded', 'true');
                 container.classList.add('is-open');
-                if (!forceShow) document.getElementById('expense-date').focus();
+                if (!forceShow) focusSheetField(document.getElementById('expense-date'));
             } else {
                 container.classList.remove('is-open');
                 btn.setAttribute('aria-expanded', 'false');
@@ -18304,7 +18473,7 @@
             const btn = document.getElementById('toggle-desc-btn');
             if (forceShow || btn.getAttribute('aria-expanded') !== 'true') {
                 btn.setAttribute('aria-expanded', 'true');
-                if (!forceShow) document.getElementById('expense-desc').focus();
+                if (!forceShow) focusSheetField(document.getElementById('expense-desc'));
             } else {
                 btn.setAttribute('aria-expanded', 'false');
             }
