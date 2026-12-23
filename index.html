@@ -1597,19 +1597,19 @@
         #view-financial-report .financial-col-details { display: block; }
         #view-financial-report .financial-section { clip-path: inset(-24px); }
         #view-financial-report .financial-section + .financial-section { margin-top: var(--report-gap); }
-        #view-financial-report .financial-section:is(:not([open]), .is-closing):has(+ .financial-section:is(:not([open]), .is-closing)) { border-bottom-width: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-        #view-financial-report .financial-section:is(:not([open]), .is-closing) + .financial-section:is(:not([open]), .is-closing) { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; clip-path: inset(0 -24px -24px); }
-        /* Movimento: a altura vai pelo JavaScript (o Safari não anima o fechar de um <details> só com CSS), junto com o vão. Ao
-           fechar (.is-closing já vale como fechado), os cantos ficam retos nos primeiros 50 ms: não se veem pontas arredondadas encostando. */
+        #view-financial-report .financial-section:not([open]):has(+ .financial-section:not([open])) { --lower-corners: 0s; border-bottom-width: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+        #view-financial-report .financial-section:not([open]) + .financial-section:not([open]) { --upper-corners: 0s; margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; clip-path: inset(0 -24px -24px); }
         @media (prefers-reduced-motion: no-preference) {
-            #view-financial-report .financial-section { transition: margin 0.26s cubic-bezier(0.3, 0, 0.2, 1), border-radius 0.2s ease; }
-            #view-financial-report .financial-section:is(:not([open]), .is-closing) { transition: margin 0.26s cubic-bezier(0.3, 0, 0.2, 1), border-radius 0.05s linear; }
-            #view-financial-report .financial-section-content { transition: opacity 0.2s ease; }
-            #view-financial-report .is-closing > .financial-section-content { opacity: 0; }
-            #view-financial-report .financial-section[open]:not(.is-closing) > .financial-section-content { animation: financial-content-in 0.2s ease-out; }
+            /* Ao abrir, o vão e os cantos mudam juntos. Ao fechar, os cantos que vão se encostar ficam retos na hora
+               (--upper-corners e --lower-corners em 0 s, nas regras acima) e só o vão se fecha: sem pontas à vista no encontro. */
+            #view-financial-report .financial-section {
+                transition: margin 0.24s ease,
+                    border-top-left-radius var(--upper-corners, 0.24s) ease, border-top-right-radius var(--upper-corners, 0.24s) ease,
+                    border-bottom-left-radius var(--lower-corners, 0.24s) ease, border-bottom-right-radius var(--lower-corners, 0.24s) ease;
+            }
+            #view-financial-report .financial-section[open] > .financial-section-content { animation: financial-content-in 0.24s ease-out; }
         }
         @keyframes financial-content-in { from { opacity: 0; } }
-        #view-financial-report .financial-section.is-resizing { overflow: clip; }
         #view-financial-report .financial-section > summary { min-height: 68px; padding: 16px var(--report-pad); gap: 6px; }
         #view-financial-report .financial-section .report-summary-row { gap: 10px; }
         #view-financial-report .financial-section .report-summary-count { font-size: 0.85rem; }
@@ -1668,7 +1668,7 @@
             flex-shrink: 0;
         }
 
-        .report-details[open]:not(.is-closing) .report-chevron {
+        .report-details[open] .report-chevron {
             transform: rotate(180deg);
             color: var(--primary);
         }
@@ -1866,28 +1866,29 @@
         .settings-color-option[aria-pressed="true"] .settings-color-swatch {
             box-shadow: 0 0 0 2px var(--card-bg), 0 0 0 4px var(--primary);
         }
-        /* Envelopes: três opções desenhadas, no molde das amostras de Tema. Cada uma tem 44 px de toque, com 8 px entre os desenhos. */
-        .settings-envelope-use { margin-top: 10px; }
-        .settings-use-options { display: flex; gap: 2px; margin-right: -3px; }
+        /* Envelopes: três opções desenhadas, no molde das amostras de Tema. Cada uma tem 44 px de toque, com 14 px entre os desenhos. */
+        .settings-envelope-use { margin-top: 10px; column-gap: 8px; }
+        .settings-use-options { display: flex; gap: 10px; margin-right: -2px; }
         .settings-use-option { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--text-muted); cursor: pointer; }
-        .settings-use-option > span { display: grid; place-items: center; width: 38px; height: 34px; border: 1px solid var(--border-color); border-radius: 10px; }
+        .settings-use-option > span { display: grid; place-items: center; width: 40px; height: 38px; border: 1px solid var(--border-color); border-radius: 10px; }
         .settings-use-option[aria-pressed="true"] { color: var(--primary); }
         .settings-use-option[aria-pressed="true"] > span { border-color: transparent; background-color: var(--primary-light-bg); }
         .settings-use-option:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
         .settings-mode-title { margin-top: 10px; }
+        /* Modo e Menu lateral: 38 px à vista, a altura de Exportar e Importar, com 44 px de toque (::after). */
         .settings-mode-options {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
             margin-top: 8px;
             border: 1px solid var(--input-border);
             border-radius: 11px;
-            overflow: hidden;
             background: var(--card-bg);
         }
-        .theme-mode-btn {
+        .settings-mode-options > button {
+            position: relative;
             min-width: 0;
-            min-height: 44px;
-            padding: 8px 4px;
+            min-height: 36px;
+            padding: 6px 4px;
             border: 0;
             background: transparent;
             color: var(--text-main);
@@ -1896,9 +1897,12 @@
             cursor: pointer;
             transition: background-color 0.15s ease, color 0.15s ease;
         }
-        .theme-mode-btn + .theme-mode-btn { border-left: 1px solid var(--border-color); }
-        .theme-mode-btn[aria-pressed="true"] { background: var(--primary-light-bg); color: var(--primary); }
-        .theme-mode-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: -3px; }
+        .settings-mode-options > button::after { content: ""; position: absolute; inset: -4px 0; }
+        .settings-mode-options > button:first-child { border-radius: 10px 0 0 10px; }
+        .settings-mode-options > button:last-child { border-radius: 0 10px 10px 0; }
+        .settings-mode-options > button + button { border-left: 1px solid var(--border-color); }
+        .settings-mode-options > button[aria-pressed="true"] { background: var(--primary-light-bg); color: var(--primary); }
+        .settings-mode-options > button:focus-visible { outline: 2px solid var(--primary); outline-offset: -3px; }
 
         /* Indicador preventivo dos dados locais; não confundir com o cache offline do PWA. */
         /* Contorno no cinza dos campos, o mesmo do seletor Modo logo acima. */
@@ -3190,7 +3194,8 @@
         .dash-progress-wrap { position: relative; margin-top: 28px; }
         .dash-progress-modern { background-color: var(--primary-light-bg); overflow: hidden; width: 100%; max-width: none; height: 8px; margin: 0; border-radius: 4px; }
         .dash-progress-fill-modern { width: 0%; height: 100%; border-radius: 4px; background-color: var(--primary-progress, var(--primary)); }
-        @media (max-width: 1023px) { #dashboard .dash-progress-modern { height: 6px; } }
+        /* Mais fina no celular e no tablet, como a do topo do envelope aberto (.envelope-overview-bar). */
+        @media (max-width: 1023px) { .dash-progress-modern { height: 6px; } }
         .dash-progress-fill-modern.is-warn { background-color: var(--warn); }
         .dash-progress-fill-modern.is-over { background-color: var(--danger); }
         .dash-today { position: absolute; top: -19px; bottom: -4px; left: var(--today, 50%); width: 0; pointer-events: none; }
@@ -3410,21 +3415,25 @@
         .envelope-card.is-over .envelope-meter > span { border-radius: 0; }
         #envelope-list.is-intro .envelope-meter > span, #envelope-list.is-intro .envelope-bar-fill { animation: envelope-meter-in 0.9s var(--ease-out) both; }
         @keyframes envelope-meter-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-        /* Ajustes › Envelopes (data-envelope-use), no celular e no tablet: anel em volta do ícone ou nada, na mesma altura de cartão.
-           No computador, o cartão tem espaço e a barra fica. */
+        /* Ajustes › Envelopes (data-envelope-use): anel em volta do ícone ou nada, no lugar da barra. No celular e no tablet, o cartão
+           mantém a altura; no computador, a linha de baixo sobe para o lugar da barra (e da marca de hoje, que é dela). */
+        #app-container:is([data-envelope-use="ring"], [data-envelope-use="none"]) :is(.envelope-meter, .envelope-bar) { display: none; }
+        #app-container[data-envelope-use="ring"] .envelope-card[data-used] .envelope-icon-wrap { position: relative; width: 44px; height: 44px; margin: -2px; border-radius: 50%; background: none; }
+        #app-container[data-envelope-use="ring"] .envelope-card[data-used] .envelope-icon-wrap::before {
+            content: ''; position: absolute; inset: 0; border-radius: 50%;
+            background: conic-gradient(var(--ring, var(--primary-progress, var(--primary))) var(--used, 0%), color-mix(in srgb, var(--primary) 12%, transparent) 0);
+            -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+            mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+        }
+        #app-container[data-envelope-use="ring"] .envelope-card.is-warn { --ring: var(--warn-mark); }
+        #app-container[data-envelope-use="ring"] .envelope-card.is-over { --ring: var(--over-mark); }
+        #envelope-list.is-intro .envelope-icon-wrap::before { animation: envelope-ring-in 0.9s var(--ease-out) both; }
         @media (max-width: 1023px) {
-            #app-container:is([data-envelope-use="ring"], [data-envelope-use="none"]) .envelope-meter { display: none; }
             #app-container:is([data-envelope-use="ring"], [data-envelope-use="none"]) .envelope-open { padding-block: 13px; }
-            #app-container[data-envelope-use="ring"] .envelope-card .envelope-icon-wrap { position: relative; width: 44px; height: 44px; margin: -2px; border-radius: 50%; background: none; }
-            #app-container[data-envelope-use="ring"] .envelope-card .envelope-icon-wrap::before {
-                content: ''; position: absolute; inset: 0; border-radius: 50%;
-                background: conic-gradient(var(--ring, var(--primary-progress, var(--primary))) var(--used, 0%), color-mix(in srgb, var(--primary) 12%, transparent) 0);
-                -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
-                mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
-            }
-            #app-container[data-envelope-use="ring"] .envelope-card.is-warn { --ring: var(--warn-mark); }
-            #app-container[data-envelope-use="ring"] .envelope-card.is-over { --ring: var(--over-mark); }
-            #envelope-list.is-intro .envelope-icon-wrap::before { animation: envelope-ring-in 0.9s var(--ease-out) both; }
+        }
+        @media (min-width: 1024px) {
+            #app-container[data-envelope-use="ring"] .envelope-card[data-used] .envelope-icon-wrap { width: 42px; height: 42px; margin: -3px; }
+            #app-container:is([data-envelope-use="ring"], [data-envelope-use="none"]) :is(.envelope-caption, .envelope-percent) { margin-top: 8px; }
         }
         @keyframes envelope-ring-in { from { --used: 0%; } }
         @media (hover: hover) and (pointer: fine) {
@@ -4008,6 +4017,7 @@
         .envelope-overview-value.danger .money-symbol { color: inherit; }
         .envelope-overview .dash-progress-wrap { margin-top: 26px; }
         .envelope-overview-bar { height: 8px; border-radius: 4px; overflow: hidden; background-color: var(--primary-light-bg); }
+        @media (max-width: 1023px) { .envelope-overview-bar { height: 6px; } }
         .envelope-overview-bar > span { display: block; height: 100%; width: 0; border-radius: 4px; background-color: var(--primary-progress, var(--primary)); transition: width 0.7s var(--ease-out); }
         .envelope-overview-bar > span.is-warn { background-color: var(--warn); }
         .envelope-overview-bar > span.is-over { background-color: var(--danger); }
@@ -4462,10 +4472,6 @@
         /* Importar substitui os dados; fica neutro para se distinguir de Exportar, a ação recomendada. */
         .settings-backup-buttons .settings-backup-import { color: var(--text-main); }
         .settings-backup-buttons .settings-backup-import::before { background: var(--fill-soft); border-color: var(--border-color); }
-        .menu-mode-btn { min-width: 0; min-height: 44px; padding: 8px 4px; border: 0; background: transparent; color: var(--text-main); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
-        .menu-mode-btn + .menu-mode-btn { border-left: 1px solid var(--border-color); }
-        .menu-mode-btn[aria-pressed="true"] { background: var(--primary-light-bg); color: var(--primary); }
-        .menu-mode-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: -3px; }
 
         /* ===== CSS · Interface · Vidro, previsão do mês e preferências ===== */
         @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -6506,13 +6512,13 @@
                         <button type="button" class="theme-mode-btn" data-mode="light" onclick="setAppColorMode('light')" aria-pressed="false">Claro</button>
                         <button type="button" class="theme-mode-btn" data-mode="dark" onclick="setAppColorMode('dark')" aria-pressed="false">Escuro</button>
                     </div>
-                    <!-- Uso nos cartões do Início, só no celular e no tablet; no computador, a barra fica. -->
-                    <div class="settings-appearance-row settings-envelope-use settings-compact-only">
+                    <!-- Como o Início mostra o uso de cada envelope. -->
+                    <div class="settings-appearance-row settings-envelope-use">
                         <span class="settings-appearance-name">Envelopes <span class="settings-theme-current" id="settings-envelope-use-current">· Barra</span></span>
                         <div class="settings-use-options" role="group" aria-label="Uso do orçamento nos envelopes">
-                            <button type="button" class="settings-use-option" data-envelope-use-option="bar" onclick="setEnvelopeUse('bar')" aria-pressed="true" aria-label="Barra" title="Barra"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3" stroke-width="1.6" opacity="0.45"/><path d="M4.5 17.6h9" stroke-width="2.6"/></svg></span></button>
-                            <button type="button" class="settings-use-option" data-envelope-use-option="ring" onclick="setEnvelopeUse('ring')" aria-pressed="false" aria-label="Anel" title="Anel"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-width="2.4" opacity="0.3"/><path d="M12 4a8 8 0 0 1 5.7 13.6" stroke-width="2.4"/></svg></span></button>
-                            <button type="button" class="settings-use-option" data-envelope-use-option="none" onclick="setEnvelopeUse('none')" aria-pressed="false" aria-label="Nenhum" title="Nenhum"><span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><g stroke-width="2" opacity="0.6"><circle cx="12" cy="12" r="8"/><path d="M6.4 17.6 17.6 6.4"/></g></svg></span></button>
+                            <button type="button" class="settings-use-option" data-envelope-use-option="bar" onclick="setEnvelopeUse('bar')" aria-pressed="true" aria-label="Barra" title="Barra"><span><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3" stroke-width="1.6" opacity="0.45"/><path d="M4.5 17.6h9" stroke-width="2.6"/></svg></span></button>
+                            <button type="button" class="settings-use-option" data-envelope-use-option="ring" onclick="setEnvelopeUse('ring')" aria-pressed="false" aria-label="Anel" title="Anel"><span><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-width="2.4" opacity="0.3"/><path d="M12 4a8 8 0 0 1 5.7 13.6" stroke-width="2.4"/></svg></span></button>
+                            <button type="button" class="settings-use-option" data-envelope-use-option="none" onclick="setEnvelopeUse('none')" aria-pressed="false" aria-label="Nenhum" title="Nenhum"><span><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><g stroke-width="2" opacity="0.6"><circle cx="12" cy="12" r="8"/><path d="M6.4 17.6 17.6 6.4"/></g></svg></span></button>
                         </div>
                     </div>
                 </div>
@@ -12460,7 +12466,7 @@
         const SEARCH_HELP_SETTINGS = [
             { title: 'Tema', section: 'Aparência', words: 'tema cor cores roxo azul rosa neutro', row: '.settings-appearance-row' },
             { title: 'Modo claro ou escuro', section: 'Aparência', words: 'modo claro escuro automatico noturno noite', row: '.settings-appearance > .settings-mode-options' },
-            { title: 'Envelopes: barra, anel ou nenhum', section: 'Aparência', words: 'envelopes barra anel circulo progresso uso linha', row: '.settings-envelope-use', layout: 'compact' },
+            { title: 'Envelopes: barra, anel ou nenhum', section: 'Aparência', words: 'envelopes barra anel circulo progresso uso linha', row: '.settings-envelope-use' },
             { title: 'Menu lateral', section: 'Navegação e telas', words: 'menu lateral fixo recolher abrir clicar', row: '.settings-menu-row', layout: 'wide' },
             { title: 'Esconder a barra ao rolar', section: 'Navegação e telas', words: 'esconder barra inferior rolar sumir ocultar', row: '.settings-label-group:has(#tabbar-autohide-input)', layout: 'compact' },
             { title: 'Ritmo do mês', section: 'Navegação e telas', words: 'ritmo marca hoje valor dia barras', row: '.settings-label-group:has(#pace-toggle-input)' },
@@ -12997,7 +13003,7 @@
             });
             applyEnvelopeUse();
         };
-        // Envelopes: como o Início mostra o uso de cada um (barra, anel ou nenhum), no celular e no tablet. Sem valor gravado, barra.
+        // Envelopes: como o Início mostra o uso de cada um (barra, anel ou nenhum). Sem valor gravado, barra.
         const ENVELOPE_USE_LABELS = { bar: 'Barra', ring: 'Anel', none: 'Nenhum' };
         const applyEnvelopeUse = () => {
             const saved = readStoredValue(ENVELOPE_USE_KEY);
@@ -17174,27 +17180,6 @@
             `;
             applyCalculatedStyles(container);
         };
-
-        // Abrir e fechar um grupo do Resumo com movimento. O grupo só fecha de fato (open) no fim; tocar no meio volta do ponto
-        // onde está. Sem animação disponível, ou com movimento reduzido, vale o abrir e fechar do próprio navegador.
-        document.getElementById('financial-report-body').addEventListener('click', event => {
-            const summary = event.target.closest('.financial-section > summary');
-            const group = summary?.parentElement;
-            if (!group || uiMotionPreference.matches || typeof group.animate !== 'function') return;
-            event.preventDefault();
-            const from = group.offsetHeight;
-            const closing = group.open && !group.classList.contains('is-closing');
-            group.motion?.cancel();
-            group.classList.toggle('is-closing', closing);
-            group.classList.add('is-resizing');
-            group.open = true;
-            const to = closing ? summary.offsetHeight + group.offsetHeight - group.clientHeight : group.offsetHeight;
-            group.motion = group.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: 260, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' });
-            group.motion.onfinish = () => {
-                if (closing) group.open = false;
-                group.classList.remove('is-closing', 'is-resizing');
-            };
-        });
 
         const openAppInfoModal = () => openModal('modal-app-info');
 
