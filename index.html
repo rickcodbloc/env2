@@ -379,8 +379,12 @@
             transition: padding-left 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        /* Faixa da hora do iPhone (repaintStatusBar): na cor do cabeçalho, por meio segundo. */
-        #status-bar-strip { position: fixed; z-index: 99999; top: 0; left: 0; right: 0; height: 8px; pointer-events: none; }
+        /* Faixa da hora do iPhone (repaintStatusBar): na cor do topo. Fica por cima do fundo escurecido e por baixo do menu aberto.
+           Num <dialog>, o elemento só aparece depois que a folha sobe (0,36 s): antes, viajaria com ela. */
+        #status-bar-strip { position: fixed; z-index: 299; top: 0; left: 0; right: 0; height: 8px; pointer-events: none; }
+        .modal-overlay.active-modal ~ #status-bar-strip { z-index: 99999; }
+        dialog > #status-bar-strip { animation: status-bar-strip-wait 0.36s step-end; }
+        @keyframes status-bar-strip-wait { from { visibility: hidden; } }
 
         /* Abertura sem "fantasma". O script fica no fim da página; sem esta regra, o navegador desenharia antes dele o
            HTML cru (o layout do celular, com a barra inferior, e o resumo com saldo zero) por ~10 a 40 ms. Enquanto
@@ -1875,7 +1879,7 @@
         .settings-use-option[aria-pressed="true"] > span { border-color: transparent; background-color: var(--primary-light-bg); }
         .settings-use-option:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
         .settings-mode-title { margin-top: 10px; }
-        /* Modo e Menu lateral: 38 px à vista, a altura de Exportar e Importar, com 44 px de toque (::after). */
+        /* Modo e Menu lateral: 42 px à vista, como Exportar, Importar e Redefinir, com 44 px de toque (::after). */
         .settings-mode-options {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1887,7 +1891,7 @@
         .settings-mode-options > button {
             position: relative;
             min-width: 0;
-            min-height: 36px;
+            min-height: 40px;
             padding: 6px 4px;
             border: 0;
             background: transparent;
@@ -1897,7 +1901,7 @@
             cursor: pointer;
             transition: background-color 0.15s ease, color 0.15s ease;
         }
-        .settings-mode-options > button::after { content: ""; position: absolute; inset: -4px 0; }
+        .settings-mode-options > button::after { content: ""; position: absolute; inset: -2px 0; }
         .settings-mode-options > button:first-child { border-radius: 10px 0 0 10px; }
         .settings-mode-options > button:last-child { border-radius: 0 10px 10px 0; }
         .settings-mode-options > button + button { border-left: 1px solid var(--border-color); }
@@ -2018,11 +2022,11 @@
             font-weight: 600;
             cursor: pointer;
         }
-        /* O recuo vertical de 2px deixa 40px de fundo na altura mínima de toque de 44px. */
+        /* O recuo vertical de 1px deixa 42px de fundo na altura mínima de toque de 44px. */
         .settings-backup-action::before {
             content: '';
             position: absolute;
-            inset: 2px 0;
+            inset: 1px 0;
             border: 1px solid var(--primary-light-bg);
             border-radius: inherit;
             background: var(--primary-light-bg);
@@ -2065,7 +2069,7 @@
             align-items: center;
             justify-content: flex-start;
             gap: 8px;
-            min-height: 40px;
+            min-height: 42px;
             padding: 8px 10px;
             border: 1px solid var(--input-border);
             border-radius: 9px;
@@ -2079,7 +2083,7 @@
             outline: 2px solid var(--danger);
             outline-offset: 2px;
         }
-        .settings-danger-action::after { content: ""; position: absolute; inset: -3px 0; }
+        .settings-danger-action::after { content: ""; position: absolute; inset: -2px 0; }
 
         #modal-settings .modal-buttons, #modal-app-info .modal-buttons { margin-top: 20px; }
         /* Informações do app: o texto e, embaixo, a versão e os direitos. */
@@ -4463,11 +4467,9 @@
         #app-container.layout-wide .settings-compact-only { display: none; }
         .settings-interface .settings-label-group + .settings-label-group { margin-top: 12px; }
         /* Exportar e Importar ficam num grupo com espaço fixo: 10px lado a lado e 13px visíveis quando um fica embaixo
-           do outro. O fundo de cada botão fica um pouco menor (38px visíveis), mas a área de toque continua com 44px de
-           altura. */
-        .settings-backup-buttons { display: flex; flex-wrap: wrap; gap: 7px 10px; margin-top: 12px; }
+           do outro. */
+        .settings-backup-buttons { display: flex; flex-wrap: wrap; gap: 11px 10px; margin-top: 12px; }
         .settings-backup-buttons .settings-backup-action { margin-top: 0; padding: 9px 12px; gap: 7px; font-size: 0.85rem; }
-        .settings-backup-buttons .settings-backup-action::before { inset: 3px 0; }
         .settings-backup-buttons .settings-backup-action svg { width: 16px; height: 16px; }
         /* Importar substitui os dados; fica neutro para se distinguir de Exportar, a ação recomendada. */
         .settings-backup-buttons .settings-backup-import { color: var(--text-main); }
@@ -8377,28 +8379,38 @@
         // Consulta somente propriedades visuais; as definições no CSS são a fonte das cores efetivas.
         const getThemeVisualColor = (property, fallback = '') => getComputedStyle(document.body).getPropertyValue(property).trim() || fallback;
 
-        // No app instalado, o iPhone só lê a cor da faixa da hora ao abrir. Um elemento fixo no topo, com a cor nova, por um instante,
-        // faz o sistema ler de novo; a cor fica depois que ele sai. Medido no iOS 26: com 6 px de altura funciona, com 4 px não.
+        // Faixa da hora do iPhone. No app instalado, o sistema só lê a cor dela ao abrir; um elemento fixo no topo, com a cor nova, faz
+        // ler de novo. Medido no iOS 26: com 6 px de altura funciona, com 4 px não. Com a tela normal, a cor fica depois que ele sai;
+        // com a tela escurecida, volta à do fundo, e por isso ele permanece até a janela fechar.
         // Não é documentado pela Apple: se um dia deixar de valer, a faixa volta a mudar só ao reabrir o app, sem outro efeito.
-        const repaintStatusBar = (color) => {
+        const repaintStatusBar = (color, dimmed, dialog) => {
             if (navigator.standalone !== true) return;
             document.getElementById('status-bar-strip')?.remove();
             const strip = document.createElement('div');
             strip.id = 'status-bar-strip';
             strip.style.backgroundColor = color;
-            document.body.append(strip);
-            setTimeout(() => strip.remove(), 500);
+            // Com um <dialog> aberto, o sistema ignora o resto da página: o elemento vai dentro dele.
+            (dialog || document.getElementById('app-container')).append(strip);
+            if (!dimmed) setTimeout(() => strip.remove(), 500);
         };
-        // Cor do topo: sempre a do cabeçalho (o fundo do app ou, no celular, a cor da nota aberta). Vai para a barra do Android e do
-        // navegador (theme-color) e para a faixa da hora do iPhone. Só age quando a cor muda.
+        // Cor do topo: a do cabeçalho (o fundo do app ou, no celular, a cor da nota aberta), escurecida como o resto da página a cada
+        // camada aberta por cima. Vai para a barra do Android e do navegador (theme-color) e para a faixa da hora do iPhone.
+        // Só age quando a cor muda.
+        const DIMMING_LAYERS = '.modal-overlay.active-modal, #options-drawer-backdrop.active, #projection-scenario[open]:not(.is-closing)';
+        const DIMMED_LIGHT = 0.58; // o que resta da cor sob o fundo rgba(0, 0, 0, 0.42) dessas camadas
         let topColor = '';
+        let topDialog = null;
         const updateThemeColorMeta = () => {
-            const color = getComputedStyle(document.querySelector('#app-container > header')).backgroundColor;
-            if (color === topColor) return;
+            const layers = [...document.querySelectorAll(DIMMING_LAYERS)];
+            const dialog = layers.find(layer => layer.matches('dialog')) || null;
+            const color = getComputedStyle(document.querySelector('#app-container > header')).backgroundColor
+                .replace(/[\d.]+/g, value => layers.length ? +(value * DIMMED_LIGHT ** layers.length).toFixed(3) : value);
+            if (color === topColor && dialog === topDialog) return;
             const opening = !topColor;
             topColor = color;
+            topDialog = dialog;
             document.querySelector('meta[name="theme-color"]').setAttribute('content', color);
-            if (!opening) repaintStatusBar(color);
+            if (!opening) repaintStatusBar(color, layers.length > 0, dialog);
         };
 
         let savedColorMode = readStoredValue('myColorMode') || 'auto';
@@ -8409,6 +8421,10 @@
         // Aplica a cor correta na barra de status logo no carregamento inicial
         // Aguarda a preferência claro/escuro para não aplicar um tom de outra aparência.
         updateThemeColorMeta();
+        // Regra única: abrir ou fechar qualquer camada que escurece a tela atualiza a cor do topo. Uma janela nova já entra nela.
+        const dimmingObserver = new MutationObserver(updateThemeColorMeta);
+        document.querySelectorAll('.modal-overlay, #options-drawer-backdrop, #projection-scenario').forEach(layer =>
+            dimmingObserver.observe(layer, { attributes: true, attributeFilter: ['class', 'open'] }));
 
         const updateThemeAppearance = () => {
             updateThemeColorMeta();
