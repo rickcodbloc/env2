@@ -379,14 +379,8 @@
             transition: padding-left 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        /* Faixa da hora do iPhone (repaintStatusBar): na cor do topo, atrás da janela (-1) ou do menu (299; o menu é 300). */
-        #status-bar-strip { position: fixed; z-index: 299; top: 0; left: 0; right: 0; height: 8px; pointer-events: none; }
-        .modal-overlay > #status-bar-strip { z-index: -1; }
-        /* App instalado no iPhone. A faixa tem uma cor lisa: sem a sombra da janela e do menu, o fundo escuro também tem, e um continua
-           o outro. O menu começa 10 px abaixo do topo, como as janelas: encostado, cobriria o ponto que o sistema lê, e a faixa
-           ficaria clara como ele. */
-        .is-ios-app { --panel-shadow: none; }
-        .is-ios-app #app-container:not(.layout-wide) #options-drawer { top: 10px; }
+        /* Faixa da hora do iPhone (repaintStatusBar): na cor do cabeçalho, por meio segundo. */
+        #status-bar-strip { position: fixed; z-index: 99999; top: 0; left: 0; right: 0; height: 8px; pointer-events: none; }
 
         /* Abertura sem "fantasma". O script fica no fim da página; sem esta regra, o navegador desenharia antes dele o
            HTML cru (o layout do celular, com a barra inferior, e o resumo com saldo zero) por ~10 a 40 ms. Enquanto
@@ -444,7 +438,7 @@
             background-color: var(--card-bg);
             border-left: 1px solid var(--border-color);
             border-radius: 18px 0 0 18px;
-            box-shadow: var(--panel-shadow, -12px 0 32px rgba(0, 0, 0, 0.22));
+            box-shadow: -12px 0 32px rgba(0, 0, 0, 0.22);
             padding-top: env(safe-area-inset-top);
             padding-right: env(safe-area-inset-right);
             padding-bottom: env(safe-area-inset-bottom);
@@ -3956,7 +3950,7 @@
             padding: 26px 20px max(22px, calc(env(safe-area-inset-bottom) + 14px));
             border-bottom: 0;
             border-radius: 26px 26px 0 0;
-            box-shadow: var(--panel-shadow, 0 -10px 40px rgba(0, 0, 0, 0.18));
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.18);
             opacity: 1;
             transform: translateY(100%);
             transition: transform 0.36s cubic-bezier(0.32, 0.72, 0, 1);
@@ -5062,7 +5056,7 @@
             padding: 26px 20px max(22px, calc(env(safe-area-inset-bottom) + 14px));
             border-bottom: 0;
             border-radius: 26px 26px 0 0;
-            box-shadow: var(--panel-shadow, 0 -10px 40px rgba(0, 0, 0, 0.18));
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.18);
             transition: transform 0.36s cubic-bezier(0.32, 0.72, 0, 1);
         }
         #projection-scenario[open] { animation: scenario-sheet-in 0.36s cubic-bezier(0.32, 0.72, 0, 1); }
@@ -8381,50 +8375,28 @@
         // Consulta somente propriedades visuais; as definições no CSS são a fonte das cores efetivas.
         const getThemeVisualColor = (property, fallback = '') => getComputedStyle(document.body).getPropertyValue(property).trim() || fallback;
 
-        // Faixa da hora do iPhone. No app instalado, o sistema pinta a faixa com a cor de um elemento fixo e opaco no topo, e só a lê
-        // quando ele entra na página (medido no iOS 26: com 6 px de altura funciona, com 4 px não). Com a tela normal, a cor fica depois
-        // que ele sai; com a tela escurecida, volta à do fundo, e por isso ele permanece até a camada fechar.
-        // Nada pode aparecer na tela por causa dele: entra com a camada já parada, na cor exata do que está atrás, por baixo da janela
-        // ou do menu, e sai no instante em que ela começa a fechar.
+        // No app instalado, o iPhone só lê a cor da faixa da hora ao abrir. Um elemento fixo no topo, com a cor nova, por um instante,
+        // faz o sistema ler de novo; a cor fica depois que ele sai. Medido no iOS 26: com 6 px de altura funciona, com 4 px não.
         // Não é documentado pela Apple: se um dia deixar de valer, a faixa volta a mudar só ao reabrir o app, sem outro efeito.
-        document.body.classList.toggle('is-ios-app', navigator.standalone === true);
-        let statusBarTurn = 0;
-        const repaintStatusBar = (color, layer, previousLayer) => {
+        const repaintStatusBar = (color) => {
             if (navigator.standalone !== true) return;
-            const turn = ++statusBarTurn;
-            const place = () => {
-                if (turn !== statusBarTurn) return;
-                document.getElementById('status-bar-strip')?.remove();
-                const strip = document.createElement('div');
-                strip.id = 'status-bar-strip';
-                strip.style.backgroundColor = color;
-                // O menu é irmão do fundo que escurece; janela e Ajustar cenário contêm o elemento.
-                (layer?.matches('.modal-overlay, dialog') ? layer : document.getElementById('app-container')).append(strip);
-                if (!layer) setTimeout(() => strip.remove(), 500);
-            };
-            if (layer === previousLayer) { place(); return; }
-            if (!layer) document.getElementById('status-bar-strip')?.remove();
-            Promise.allSettled((layer || previousLayer).getAnimations().map(animation => animation.finished)).then(place);
+            document.getElementById('status-bar-strip')?.remove();
+            const strip = document.createElement('div');
+            strip.id = 'status-bar-strip';
+            strip.style.backgroundColor = color;
+            document.body.append(strip);
+            setTimeout(() => strip.remove(), 500);
         };
-        // Cor do topo: a do cabeçalho (o fundo do app ou, no celular, a cor da nota aberta), escurecida como o resto da página a cada
-        // camada aberta por cima. Vai para a barra do Android e do navegador (theme-color) e para a faixa da hora do iPhone.
-        // Só age quando a cor ou a camada de cima muda.
-        const DIMMING_LAYERS = '.modal-overlay.active-modal, #options-drawer-backdrop.active, #projection-scenario[open]:not(.is-closing)';
-        const DIMMED_LIGHT = 0.58; // o que resta da cor sob o fundo rgba(0, 0, 0, 0.42) dessas camadas
+        // Cor do topo: sempre a do cabeçalho (o fundo do app ou, no celular, a cor da nota aberta). Vai para a barra do Android e do
+        // navegador (theme-color) e para a faixa da hora do iPhone. Só age quando a cor muda.
         let topColor = '';
-        let topLayer = null;
         const updateThemeColorMeta = () => {
-            const layers = [...document.querySelectorAll(DIMMING_LAYERS)].sort((a, b) => (Number(a.style.zIndex) || 0) - (Number(b.style.zIndex) || 0));
-            const layer = layers.at(-1) || null;
-            const color = getComputedStyle(document.querySelector('#app-container > header')).backgroundColor
-                .replace(/[\d.]+/g, value => layers.length ? +(value * DIMMED_LIGHT ** layers.length).toFixed(3) : value);
-            if (color === topColor && layer === topLayer) return;
+            const color = getComputedStyle(document.querySelector('#app-container > header')).backgroundColor;
+            if (color === topColor) return;
             const opening = !topColor;
-            const previousLayer = topLayer;
             topColor = color;
-            topLayer = layer;
             document.querySelector('meta[name="theme-color"]').setAttribute('content', color);
-            if (!opening) repaintStatusBar(color, layer, previousLayer);
+            if (!opening) repaintStatusBar(color);
         };
 
         let savedColorMode = readStoredValue('myColorMode') || 'auto';
@@ -8435,10 +8407,6 @@
         // Aplica a cor correta na barra de status logo no carregamento inicial
         // Aguarda a preferência claro/escuro para não aplicar um tom de outra aparência.
         updateThemeColorMeta();
-        // Regra única: abrir ou fechar qualquer camada que escurece a tela atualiza a cor do topo. Uma janela nova já entra nela.
-        const dimmingObserver = new MutationObserver(updateThemeColorMeta);
-        document.querySelectorAll('.modal-overlay, #options-drawer-backdrop, #projection-scenario').forEach(layer =>
-            dimmingObserver.observe(layer, { attributes: true, attributeFilter: ['class', 'open'] }));
 
         const updateThemeAppearance = () => {
             updateThemeColorMeta();
