@@ -165,8 +165,10 @@
             --card-shadow: 0 1px 2px rgba(38, 38, 84, 0.08), 0 4px 10px rgba(38, 38, 84, 0.05);
             /* Fundo discreto de botões, trilhos e etiquetas. Separado de --border-color: a borda muda sem escurecer os fundos. */
             --fill-neutral: rgba(0, 0, 0, 0.06);
-            /* Força da linha do topo (--bar-line). No escuro é o dobro: com 10%, ela some no fundo preto. */
+            /* Força da linha do topo (--bar-line). No escuro ela é maior, porque com 10% some no fundo preto. Sobre o cinza das
+               janelas e as cores das notas (raised), 16% têm a mesma força que 20% no preto (contraste de 1,6). */
             --bar-line-mix: 10%;
+            --bar-line-raised-mix: 10%;
         }
 
         /* ===== CSS · Base · Modo escuro ===== */
@@ -235,6 +237,7 @@
                 --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
                 --fill-neutral: rgba(255, 255, 255, 0.1);
                 --bar-line-mix: 20%;
+                --bar-line-raised-mix: 16%;
                 /* O texto que só herda a cor segue o tema, e os controles do navegador (caixas de seleção, listas,
                    barras de rolagem) são desenhados no escuro. */
                 color: var(--text-main);
@@ -286,6 +289,7 @@
             --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
             --fill-neutral: rgba(255, 255, 255, 0.1);
             --bar-line-mix: 20%;
+            --bar-line-raised-mix: 16%;
             /* Mesma regra do escuro automático: texto herdado e controles do navegador no escuro. */
             color: var(--text-main);
             color-scheme: dark;
@@ -1541,15 +1545,6 @@
         }
 
         /* ===== CSS · Telas · Mês: Consolidado ===== */
-        /* .report-details > dá a força para o outline: none vencer summary:focus-visible. */
-        .report-details > .report-summary { color: var(--text-main); font-size: 0.9rem; font-weight: 600; cursor: pointer; outline: none; }
-        .report-details > .report-summary.is-row { display: flex; justify-content: space-between; align-items: center; }
-        /* Resumo em duas linhas no Consolidado: quantidade e total visíveis sem expandir, inclusive no iPhone. */
-        .report-summary-compact { display: flex; flex-direction: column; gap: 5px; }
-        .report-summary-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-width: 0; }
-        .report-summary-count { color: var(--text-muted); font-size: 0.78rem; font-weight: 400; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .report-summary-total { color: var(--text-main); font-size: 0.95rem; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
-
         /* Agendados e concluídos: divisor centralizado e mais espaço ao recolher. */
         .financial-status-section {
             margin-top: 14px;
@@ -1576,10 +1571,10 @@
         }
 
         /* CONSOLIDADO (Mês › Resumo), em três blocos: o mês (total, composição, Receitas e Sobra), o orçamento dos
-           envelopes (com o aviso na primeira linha) e os detalhes (os cinco grupos). Cada bloco é um cartão com a
+           envelopes (com o aviso na primeira linha) e os detalhes (uma linha por assunto). Cada bloco é um cartão com a
            mesma receita dos outros do app: contorno --border-color, sombra --card-shadow e canto --card-radius.
            --report-pad é o recuo do texto, igual em todos, para tudo ficar no mesmo prumo; --report-gap é a distância entre
-           os blocos e em volta de um grupo aberto (12px a partir de 1024px, em "CSS · Interface · Mês").
+           os blocos (12px a partir de 1024px, em "CSS · Interface · Mês").
            is-wide é reservado a quantias acima de 16 caracteres já formatados em BRL. */
         #view-financial-report .financial-title-copy { min-width: 0; }
         #view-financial-report .financial-title-copy h2 { overflow-wrap: anywhere; }
@@ -1587,7 +1582,7 @@
         #view-financial-report #financial-report-body { display: flex; flex-direction: column; min-width: 0; padding-right: 0; color: var(--text-main); font-size: 0.9rem; }
         .financial-breakdown-empty { color: var(--text-muted); font-size: 0.85rem; }
         #view-financial-report { --report-pad: 16px; --report-gap: 10px; }
-        #view-financial-report :is(.financial-overview, .financial-budget, .financial-section) { min-width: 0; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--card-radius); box-shadow: var(--card-shadow); }
+        #view-financial-report :is(.financial-overview, .financial-budget, .financial-details) { min-width: 0; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--card-radius); box-shadow: var(--card-shadow); }
         #view-financial-report :is(.financial-overview, .financial-budget) { padding: var(--report-pad); }
         #view-financial-report .financial-kicker { color: var(--text-muted); font-size: 0.85rem; font-weight: 600; }
         #view-financial-report .financial-total { display: block; margin-top: 6px; max-width: 100%; font-size: clamp(1.4rem, 6.7vw, 1.65rem); line-height: 1.25; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -1595,50 +1590,49 @@
         #view-financial-report .financial-metric { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) fit-content(70%); align-items: baseline; gap: 12px; font-size: 0.9rem; line-height: 1.4; }
         #view-financial-report .financial-metric-label { position: relative; min-width: 0; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         #view-financial-report .financial-label-short { display: none; }
-        #view-financial-report .financial-money { min-width: 0; max-width: 100%; overflow-wrap: anywhere; text-align: right; font-variant-numeric: tabular-nums; }
+        :is(#view-financial-report, #month-detail-list) .financial-money { min-width: 0; max-width: 100%; overflow-wrap: anywhere; text-align: right; font-variant-numeric: tabular-nums; }
         #view-financial-report .financial-budget { display: grid; gap: 10px; }
         #view-financial-report .financial-budget h3 { margin: 0 0 2px; font-size: 0.95rem; font-weight: 600; }
         #view-financial-report .financial-budget-remaining { padding-top: 10px; border-top: 1px solid var(--border-color); }
         #view-financial-report .financial-budget-over .financial-money { color: var(--danger); }
-        /* Detalhes: cada grupo é um cartão. Dois vizinhos fechados se juntam, separados só pela linha fina (a borda de cima do
-           segundo); o aberto se solta, à distância dos outros blocos. O clip-path deixa a sombra livre e, num grupo junto, corta
-           a parte que cairia sobre o vizinho de cima. O título é a área de toque, de ponta a ponta.
-           Foco e conteúdo aberto: regra comum com o Histórico e a Projeção, logo abaixo. */
-        #view-financial-report .financial-col-details { display: block; }
-        #view-financial-report .financial-section { clip-path: inset(-24px); }
-        #view-financial-report .financial-section + .financial-section { margin-top: var(--report-gap); }
-        #view-financial-report .financial-section:not([open]):has(+ .financial-section:not([open])) { --lower-corners: 0s; border-bottom-width: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-        #view-financial-report .financial-section:not([open]) + .financial-section:not([open]) { --upper-corners: 0s; margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; clip-path: inset(0 -24px -24px); }
-        @media (prefers-reduced-motion: no-preference) {
-            /* Ao abrir, o vão e os cantos mudam juntos. Ao fechar, os cantos que vão se encostar ficam retos na hora
-               (--upper-corners e --lower-corners em 0 s, nas regras acima) e só o vão se fecha: sem pontas à vista no encontro. */
-            #view-financial-report .financial-section {
-                transition: margin 0.24s ease,
-                    border-top-left-radius var(--upper-corners, 0.24s) ease, border-top-right-radius var(--upper-corners, 0.24s) ease,
-                    border-bottom-left-radius var(--lower-corners, 0.24s) ease, border-bottom-right-radius var(--lower-corners, 0.24s) ease;
-            }
-            #view-financial-report .financial-section[open] > .financial-section-content { animation: financial-content-in 0.24s ease-out; }
-        }
-        @keyframes financial-content-in { from { opacity: 0; } }
-        #view-financial-report .financial-section > summary { min-height: 68px; padding: 16px var(--report-pad); gap: 6px; }
-        #view-financial-report .financial-section .report-summary-row { gap: 10px; }
-        #view-financial-report .financial-section .report-summary-count { font-size: 0.85rem; }
-        /* Sem espaço para os dois, o total desce inteiro para a linha de baixo, em vez de quebrar no meio do número. */
-        #view-financial-report .financial-section .report-summary-row + .report-summary-row { flex-wrap: wrap; gap: 2px 10px; margin-top: 4px; }
-        #view-financial-report .financial-section .report-summary-total { max-width: 100%; margin-left: auto; white-space: normal; font-size: 0.95rem; }
-        #view-financial-report .financial-section-content { min-width: 0; margin: 0 var(--report-pad); padding: 8px 0; display: grid; gap: 4px; }
-        #view-financial-report .financial-section-content > :is(.financial-breakdown-empty, .financial-caption) { padding: 8px 0; }
-        /* Os itens dos grupos abertos têm 0.9rem, o tamanho das linhas do Histórico. */
-        #view-financial-report .financial-item-row { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) fit-content(70%); align-items: start; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border-color); font-size: 0.9rem; line-height: 1.4; }
-        #view-financial-report .financial-item-row:last-child,
-        #view-financial-report .financial-group-last { border-bottom: 0; }
-        #view-financial-report .financial-item-name { min-width: 0; overflow-wrap: anywhere; }
-        #view-financial-report .financial-item-values { min-width: 0; display: grid; gap: 2px; text-align: right; }
-        #view-financial-report .financial-envelope-name { min-width: 0; display: flex; align-items: flex-start; gap: 6px; }
-        #view-financial-report .financial-envelope-name .envelope-icon-wrap { width: 18px; height: 18px; flex: 0 0 18px; }
-        #view-financial-report .financial-caption { display: block; margin: 0; color: var(--text-muted); font-size: 0.8rem; font-weight: 400; line-height: 1.45; overflow-wrap: anywhere; }
+        /* Detalhes: um cartão só, com uma linha por assunto, no padrão de Vencimentos e dos Planos. Tocar abre os itens numa janela
+           (openMonthDetail); o cartão nunca muda de forma. O ícone é cinza de propósito: a cor do tema fica para a barra do mês.
+           O realce do toque tem cantos arredondados, como nos gastos. Se o nome e o total não couberem lado a lado, o total desce
+           inteiro, em vez de quebrar no meio do número; até 359px, o ícone sai para dar lugar ao texto. */
+        #view-financial-report .financial-details { padding: 4px; }
+        .month-row { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px calc(var(--report-pad) - 4px); border: 0; border-radius: 14px; background: none; color: inherit; font: inherit; line-height: 1.35; text-align: left; cursor: pointer; }
+        .month-row + .month-row::before { content: ""; position: absolute; top: 0; left: calc(var(--report-pad) - 4px); right: calc(var(--report-pad) - 4px); height: 1px; background-color: var(--border-color); }
+        .month-row:active { background-color: var(--row-press); }
+        @media (hover: hover) and (pointer: fine) { .month-row:hover { background-color: var(--row-press); } }
+        .month-row:focus-visible { outline-offset: -2px; }
+        .month-row-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background-color: var(--fill-soft); color: var(--text-muted); }
+        .month-row-text { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
+        .month-row-copy { flex: 1 1 7.2rem; min-width: 0; overflow-wrap: anywhere; }
+        .month-row-copy > * { display: block; }
+        .month-row strong { font-size: 0.95rem; font-weight: 600; }
+        .month-row small { color: var(--text-muted); font-size: 0.82rem; }
+        .month-row .month-row-total { max-width: 100%; margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+        .month-row-chevron { flex: none; color: var(--text-muted); }
+        @media (max-width: 359px) { .month-row-icon { display: none; } }
+
+        /* Janela com os itens de uma linha. Com letra muito grande, os dois botões passam um para baixo do outro. */
+        #modal-month-detail .modal-buttons { flex-wrap: wrap; }
+        #month-detail-total, #month-detail-list { color: var(--text-main); }
+        #month-detail-total { display: block; margin: -4px 0 12px; font-size: 1.5rem; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+        #month-detail-total[hidden] { display: none; }
+        #month-detail-list { display: grid; gap: 4px; min-width: 0; padding: 8px 0; border-top: 1px solid var(--border-color); }
+        #month-detail-list > :is(.financial-breakdown-empty, .financial-caption) { padding: 8px 0; }
+        /* Os itens têm 0.9rem, o tamanho das linhas do Histórico. */
+        #month-detail-list .financial-item-row { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) fit-content(70%); align-items: start; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border-color); font-size: 0.9rem; line-height: 1.4; }
+        #month-detail-list .financial-item-row:last-child,
+        #month-detail-list .financial-group-last { border-bottom: 0; }
+        #month-detail-list .financial-item-name { min-width: 0; overflow-wrap: anywhere; }
+        #month-detail-list .financial-item-values { min-width: 0; display: grid; gap: 2px; text-align: right; }
+        #month-detail-list .financial-envelope-name { min-width: 0; display: flex; align-items: flex-start; gap: 6px; }
+        #month-detail-list .financial-envelope-name .envelope-icon-wrap { width: 18px; height: 18px; flex: 0 0 18px; }
+        #month-detail-list .financial-caption { display: block; margin: 0; color: var(--text-muted); font-size: 0.8rem; font-weight: 400; line-height: 1.45; overflow-wrap: anywhere; }
         /* Só o nome do banco, em cinza, como no Histórico e na Projeção. */
-        #view-financial-report .financial-bank-heading { margin: 8px 0 0; padding: 6px 0; color: var(--text-muted); font-size: 0.85rem; font-weight: 600; overflow-wrap: anywhere; }
+        #month-detail-list .financial-bank-heading { margin: 8px 0 0; padding: 6px 0; color: var(--text-muted); font-size: 0.85rem; font-weight: 600; overflow-wrap: anywhere; }
         /* Receitas e Sobra (ou Falta), no fim do bloco do mês, nas mesmas duas colunas da legenda. Se uma quantia não
            couber na metade (tela estreita, valor grande), as duas passam a uma embaixo da outra, sem cortar o número. */
         #view-financial-report .financial-overview-income { display: flex; flex-wrap: wrap; gap: 12px 14px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-color); }
@@ -1653,9 +1647,8 @@
         /* Para números excepcionais, a linha se torna vertical de forma intencional.
            Evita cortar a quantia ou reduzir progressivamente a fonte para fazê-la caber. */
         #view-financial-report .financial-metric.is-wide,
-        #view-financial-report .financial-item-row.is-wide { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-        #view-financial-report .is-wide .financial-money,
-        #view-financial-report .financial-money.is-wide,
+        #month-detail-list .financial-item-row.is-wide { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+        :is(#view-financial-report, #month-detail-list) .is-wide .financial-money,
         #view-financial-report .financial-total.is-wide { white-space: normal; overflow-wrap: anywhere; }
         @media (max-width: 380px) {
             #view-financial-report .financial-metric { gap: 8px; font-size: 0.85rem; }
@@ -1664,11 +1657,11 @@
             #view-financial-report { --report-pad: 14px; }
         }
 
-        /* Cartões que abrem: os grupos do Resumo e os meses do Histórico e da Projeção. A área de toque é o título inteiro; o
+        /* Cartões que abrem: os meses do Histórico e da Projeção. A área de toque é o título inteiro; o
            contorno do foco fica para dentro e acompanha o canto (o do cartão menos a borda de 1 px). O conteúdo aberto
            fica na cor do cartão, abaixo de uma linha fina na margem do texto. */
-        :is(.financial-section, .monthly-snapshot-card) > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: -3px; border-radius: calc(var(--card-radius) - 1px); }
-        :is(.financial-section-content, .monthly-snapshot-content) { border-top: 1px solid var(--border-color); }
+        .monthly-snapshot-card > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: -3px; border-radius: calc(var(--card-radius) - 1px); }
+        .monthly-snapshot-content { border-top: 1px solid var(--border-color); }
 
         .report-details summary::-webkit-details-marker { display: none; }
 
@@ -2987,6 +2980,7 @@
             --hairline: color-mix(in srgb, var(--text-main) 10%, transparent);
             /* Linha do topo, por baixo da qual o conteúdo passa ao rolar (cabeçalho e barra fixa das folhas). */
             --bar-line: color-mix(in srgb, var(--text-main) var(--bar-line-mix), transparent);
+            --bar-line-raised: color-mix(in srgb, var(--text-main) var(--bar-line-raised-mix), transparent);
             --fill-soft: color-mix(in srgb, var(--text-main) 6%, transparent);
             --fill-medium: color-mix(in srgb, var(--text-main) 10%, transparent);
             --icon-tint: color-mix(in srgb, var(--primary) 9%, transparent);
@@ -3973,7 +3967,7 @@
         /* Teclado do celular aberto (fitSheetToKeyboard): a folha ganha embaixo a altura dele (--keyboard) e rola por dentro.
            Continua presa à base: atrás do teclado fica ela mesma, não o fundo escurecido. Os blocos não encolhem para caber.
            touch-action: arrastar o que não rola não leva a página junto. Uma folha que cabe inteira (is-typing-short) não rola. */
-        .modal-overlay.is-typing, .is-typing-short > .modal-content, #projection-scenario.is-typing-short { touch-action: none; }
+        .modal-overlay.is-typing, .is-typing-short > .modal-content, .is-typing-short #expense-desc, #projection-scenario.is-typing-short { touch-action: none; }
         .is-typing > .modal-content, #projection-scenario.is-typing { overscroll-behavior: contain; }
         .is-typing > .modal-content > * { flex-shrink: 0; }
         @media (min-width: 640px) {
@@ -4014,7 +4008,7 @@
         #modal-history #history-list, #modal-standalone-history #standalone-history-list { overflow: visible; flex: none; }
         .sheet-bar { position: sticky; top: 0; z-index: 3; margin: 0 -20px; padding: 24px 20px 10px; background-color: var(--card-bg); transition: box-shadow 0.2s; }
         @media (min-width: 640px) { .sheet-bar { margin: 0 -28px; padding: 24px 28px 10px; } }
-        .is-condensed .sheet-bar { box-shadow: 0 1px 0 var(--bar-line); }
+        .is-condensed .sheet-bar { box-shadow: 0 1px 0 var(--bar-line-raised); }
         .sheet-bar .history-heading { margin-bottom: 0; gap: 10px; }
         .sheet-bar .history-heading h2 { font-size: 1.3rem; line-height: 1.25; }
         /* Com a lista rolada, o nome volta ao topo ao ser tocado; no computador, o cursor indica isso. */
@@ -4438,6 +4432,9 @@
         .has-keyboard #view-note > .note-page { min-height: 0; padding-bottom: 64px; }
         .has-keyboard .note-page-body { min-height: 0; }
         .has-keyboard #view-note { scroll-padding-bottom: 48px; } /* a linha em uso fica com folga acima do teclado */
+        /* Arrastar o que não rola não leva a página junto, como nas folhas (.is-typing): o cabeçalho e a nota que cabe inteira
+           (is-short). O campo de texto entra à parte: ele tem rolagem própria e não recebe a regra da nota. */
+        #app-container[data-view="nota"].has-keyboard > header, .has-keyboard #view-note.is-short, .has-keyboard #view-note.is-short textarea { touch-action: none; }
         /* Dentro da nota, a barra inferior sai (como no Keep e nas Notas do iPhone): a seta do topo é a saída, não há
            toque sem querer e o texto ganha altura. A nota se grava sozinha em qualquer saída (leaveNotePage). */
         #app-container[data-view="nota"] .tab-bar { display: none; }
@@ -4455,7 +4452,7 @@
             /* Nota colorida: o cabeçalho e a folha têm a mesma cor, e só a linha mostra onde o texto passa por baixo. Ela vai de
                margem a margem do texto e não encosta nem na borda nem na barra de rolagem. */
             #app-container[data-view="nota"]:has(#note-page[data-note-color]) > header { border-bottom-color: transparent; }
-            #app-container[data-view="nota"]:has(#note-page[data-note-color]) > header::after { content: ""; position: absolute; left: 18px; right: 18px; bottom: -1px; height: 1px; background-color: var(--bar-line); opacity: 0; transition: opacity 0.2s ease; }
+            #app-container[data-view="nota"]:has(#note-page[data-note-color]) > header::after { content: ""; position: absolute; left: 18px; right: 18px; bottom: -1px; height: 1px; background-color: var(--bar-line-raised); opacity: 0; transition: opacity 0.2s ease; }
             #app-container.is-scrolled[data-view="nota"]:has(#note-page[data-note-color]) > header::after { opacity: 1; }
             #view-note > .note-page { max-width: none; min-height: 100%; margin: 0; padding: 10px 18px max(24px, env(safe-area-inset-bottom)); border: 0; border-radius: 0; box-shadow: none; }
             #app-container[data-view="nota"]:has(#note-page[data-note-color="verde"]) { --note-tint: var(--note-verde); }
@@ -6166,6 +6163,21 @@
             </div>
         </div>
 
+        <!-- ===== HTML · Janelas · Itens do mês ===== -->
+        <!-- Os itens de uma linha dos detalhes do Mês, aberta por openMonthDetail(). -->
+        <div id="modal-month-detail" class="modal-overlay">
+            <div class="modal-content">
+                <h2 id="month-detail-title"></h2>
+                <p class="modal-subtitle" id="month-detail-note"></p>
+                <strong id="month-detail-total"></strong>
+                <div id="month-detail-list"></div>
+                <div class="modal-buttons">
+                    <button type="button" class="btn btn-cancel" id="month-detail-link"></button>
+                    <button type="button" class="btn btn-confirm" onclick="closeModal('modal-month-detail')">Fechar</button>
+                </div>
+            </div>
+        </div>
+
         <!-- ===== HTML · Janelas · Parcelamento ===== -->
         <div id="modal-credit-installment" class="modal-overlay">
             <div class="modal-content">
@@ -6702,7 +6714,7 @@
                     <p>Use o app em uma única aba ou janela por vez, para não perder alterações.</p>
 
                     <div class="app-info-legal">
-                        <span><strong>Versão:</strong> 2027.61</span>
+                        <span><strong>Versão:</strong> 2027.62</span>
                         <span>© 2026 Ricardo Soares. Todos os direitos reservados.</span>
                         <span>Uso pessoal gratuito. É proibido reproduzir, adaptar, redistribuir ou vender o código-fonte sem autorização.</span>
                     </div>
@@ -11906,6 +11918,12 @@
             if (open) revealNoteField(field, field.selectionEnd, uiMotionPreference.matches ? 'auto' : 'smooth');
         };
         ['resize', 'scroll'].forEach(type => window.visualViewport?.addEventListener(type, fitNoteToKeyboard));
+        // Uma nota que cabe inteira não rola (is-short). Quando o texto cresce ou o teclado abre, a conta é refeita.
+        const noteSize = new ResizeObserver(() => {
+            const view = document.getElementById('view-note');
+            view.classList.toggle('is-short', view.scrollHeight <= view.clientHeight);
+        });
+        ['view-note', 'note-page'].forEach(id => noteSize.observe(document.getElementById(id)));
         window.addEventListener('resize', () => { if (currentView === 'nota') { growNoteBody(); updateThemeColorMeta(); } }); // ao girar, o texto ocupa outra altura
         // Com o foco dado aqui, sem rolagem, o iPhone não empurra a página para centralizar o campo tocado.
         document.getElementById('view-note').addEventListener('mousedown', event => {
@@ -16921,6 +16939,15 @@
         };
 
         // ===== JS · Mês · Consolidado =====
+        // Ícones das linhas dos detalhes. Fixas, Parcelamentos e Outros usam os do menu.
+        const MONTH_DETAIL_ICONS = {
+            variable: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7.5 9 6 9-6"/>',
+            fixed: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/>',
+            credit: '<rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/>',
+            other: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+            payment: '<path d="M4 7.5h13a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-10a2 2 0 0 1 2-2h11"/><path d="M16.5 13.5h.01"/>'
+        };
+        let monthDetails = []; // os assuntos da última montagem, na ordem das linhas: { icon, title, count, total, items, link, go, note }
         const renderFinancialReport = () => {
             updateOpenMonthlySnapshot();
             const container = document.getElementById('financial-report-body');
@@ -17132,6 +17159,32 @@
                     <ul class="financial-composition-legend">${compositionParts.map(([name, label, value]) =>
                         `<li class="${name}"><i aria-hidden="true"></i><div><span>${label}</span><strong class="financial-money">${formatCurrency(value)}</strong></div></li>`).join('')}</ul>` : '';
 
+            // Detalhes: uma linha por assunto. Os itens e o atalho para a tela deles ficam guardados para a janela.
+            const countText = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+            const usedMethods = Object.keys(paymentTotals).filter(method => paymentTotals[method] > 0);
+            monthDetails = [
+                { icon: 'variable', title: 'Despesas variáveis', total: totalSpentCurrent,
+                    count: countText(totalVariableCount, 'envelope', 'envelopes') + (currentStandalone.length ? ` · ${countText(currentStandalone.length, 'avulso', 'avulsos')}` : ''),
+                    items: envelopesBreakdownHtml + standaloneBreakdownHtml || '<span class="financial-breakdown-empty">Nenhum envelope ou gasto avulso neste mês.</span>',
+                    link: 'Ver envelopes', go: () => goHome() },
+                { icon: 'fixed', title: 'Despesas fixas', total: totalFixed, count: countText(totalFixedCount, 'compromisso', 'compromissos'),
+                    items: fixedBreakdownHtml, link: 'Ver contas', go: () => showFullView('despesas-fixas') },
+                { icon: 'credit', title: 'Parcelamentos', total: activeCreditTotal, count: countText(totalCreditCount, 'parcelamento', 'parcelamentos'),
+                    items: creditBreakdownHtml, link: 'Ver contas', go: () => showFullView('parcelamentos') },
+                { icon: 'other', title: 'Outros compromissos', total: totalOther, count: countText(totalOtherCount, 'compromisso', 'compromissos'),
+                    items: otherBreakdownHtml, link: 'Ver contas', go: () => showFullView('outros-compromissos') },
+                { icon: 'payment', title: 'Formas de pagamento', count: usedMethods.join(', ') || 'Nenhuma registrada', note: 'Gastos dos envelopes e avulsos.',
+                    items: paymentHtml, link: 'Ver gráficos', go: () => showFullView('graficos') }
+            ];
+            const detailRowHtml = ({ icon, title, count, total }, index) => `<button type="button" class="month-row" aria-haspopup="dialog" onclick="openMonthDetail(${index})">
+                        <span class="month-row-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${MONTH_DETAIL_ICONS[icon]}</svg></span>
+                        <span class="month-row-text">
+                            <span class="month-row-copy"><strong>${title}</strong><small>${count}</small></span>
+                            ${total === undefined ? '' : `<strong class="month-row-total">${formatCurrency(total)}</strong>`}
+                        </span>
+                        <svg class="month-row-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+                    </button>`;
+
             container.innerHTML = `
                 <div class="financial-col financial-col-main">
                 <section class="financial-overview" aria-label="Resumo do mês">
@@ -17151,86 +17204,26 @@
                     <div class="financial-budget-remaining${variableRemaining < 0 ? ' financial-budget-over' : ''}">${metric(variableRemaining < 0 ? 'Excedido' : 'Restante', Math.abs(variableRemaining))}</div>
                 </section>` : ''}
                 </div>
-                <div class="financial-col financial-col-details">
-
-                <details class="report-details financial-section">
-                    <summary class="report-summary-compact report-summary">
-                        <div class="report-summary-row">
-                            <span>Despesas variáveis</span>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="report-chevron"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                        </div>
-                        <div class="report-summary-row">
-                            <span class="report-summary-count">${totalVariableCount} ${totalVariableCount === 1 ? 'envelope' : 'envelopes'}${currentStandalone.length ? ` · ${currentStandalone.length} ${currentStandalone.length === 1 ? 'avulso' : 'avulsos'}` : ''}</span>
-                            <strong class="report-summary-total financial-money${wideValue(totalSpentCurrent)}">${formatCurrency(totalSpentCurrent)}</strong>
-                        </div>
-                    </summary>
-                    <div class="financial-section-content">
-                        ${envelopesBreakdownHtml}
-                        ${standaloneBreakdownHtml}
-                    </div>
-                </details>     
-
-                <details class="report-details financial-section">
-                    <summary class="report-summary-compact report-summary">
-                        <div class="report-summary-row">
-                            <span>Despesas fixas</span>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="report-chevron"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                        </div>
-                        <div class="report-summary-row">
-                            <span class="report-summary-count">${totalFixedCount} ${totalFixedCount === 1 ? 'compromisso' : 'compromissos'}</span>
-                            <strong class="report-summary-total financial-money${wideValue(totalFixed)}" >${formatCurrency(totalFixed)}</strong>
-                        </div>
-                    </summary>
-                    <div class="financial-section-content">
-                        ${fixedBreakdownHtml}
-                    </div>
-                </details>
-
-                <details class="report-details financial-section">
-                    <summary class="report-summary-compact report-summary">
-                        <div class="report-summary-row">
-                            <span>Parcelamentos</span>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="report-chevron"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                        </div>
-                        <div class="report-summary-row">
-                            <span class="report-summary-count">${totalCreditCount} ${totalCreditCount === 1 ? 'parcelamento' : 'parcelamentos'}</span>
-                            <strong class="report-summary-total financial-money${wideValue(activeCreditTotal)}" >${formatCurrency(activeCreditTotal)}</strong>
-                        </div>
-                    </summary>
-                    <div class="financial-section-content">
-                        ${creditBreakdownHtml}
-                    </div>
-                </details>
-
-                <details class="report-details financial-section">
-                <summary class="report-summary-compact report-summary">
-                    <div class="report-summary-row">
-                        <span>Outros compromissos</span>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="report-chevron"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                    </div>
-                    <div class="report-summary-row">
-                        <span class="report-summary-count">${totalOtherCount} ${totalOtherCount === 1 ? 'compromisso' : 'compromissos'}</span>
-                        <strong class="report-summary-total financial-money${wideValue(totalOther)}" >${formatCurrency(totalOther)}</strong>
-                    </div>
-                </summary>
-                <div class="financial-section-content">
-                    ${otherBreakdownHtml}
-                </div>
-                </details>
-
-                <details class="report-details financial-section">
-                    <summary class="report-summary is-row">
-                        <span>Formas de pagamento</span>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="report-chevron"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                    </summary>
-                    <div class="financial-section-content">
-                        <p class="financial-caption">Gastos dos envelopes e avulsos.</p>
-                        ${paymentHtml}
-                    </div>
-                </details>
+                <div class="financial-col">
+                    <section class="financial-details" aria-label="Detalhes do mês">${monthDetails.map(detailRowHtml).join('')}</section>
                 </div>
             `;
             applyCalculatedStyles(container);
+        };
+
+        const openMonthDetail = (index) => {
+            const { title, count, total, note, items, link, go } = monthDetails[index];
+            const totalText = document.getElementById('month-detail-total');
+            const linkButton = document.getElementById('month-detail-link');
+            document.getElementById('month-detail-title').textContent = title;
+            document.getElementById('month-detail-note').textContent = note || count;
+            totalText.hidden = total === undefined;
+            totalText.textContent = total === undefined ? '' : formatCurrency(total);
+            document.getElementById('month-detail-list').innerHTML = items;
+            linkButton.textContent = link;
+            linkButton.onclick = () => { closeModal('modal-month-detail'); go(); };
+            openModal('modal-month-detail');
+            document.querySelector('#modal-month-detail > .modal-content').scrollTop = 0;
         };
 
         const openAppInfoModal = () => openModal('modal-app-info');
@@ -18165,10 +18158,15 @@
                 if (height) sheetSize.observe(sheet);
                 else sheetSize.unobserve(sheet);
             };
+            // Com a folha ainda deslizando do dedo, o iPhone não ajusta a rolagem ao conteúdo que encolheu, e ela ficaria presa no alto.
+            const clampScroll = (sheet) => {
+                const end = Math.max(0, sheet.scrollHeight - sheet.clientHeight);
+                if (sheet.scrollTop > end) sheet.scrollTop = end;
+            };
             const release = () => {
                 leaving?.cancel();
                 leaving = null;
-                if (host) setKeyboard(0);
+                if (host) { setKeyboard(0); clampScroll(getSheet()); }
                 host = lastField = null;
             };
             // Traz o campo à vista: acima do teclado, abaixo da barra fixa da folha e com o rótulo em cima.
@@ -18195,6 +18193,7 @@
                 const top = sheet.getBoundingClientRect().top;
                 setKeyboard(0);
                 const fall = sheet.getBoundingClientRect().top - top;
+                clampScroll(sheet);
                 const restTop = sheet.scrollTop;
                 if (uiMotionPreference.matches || fall < 1) { release(); return; }
                 setKeyboard(height);

@@ -1,6 +1,6 @@
-// v2027.61 (app 2027.61): No celular, com o teclado aberto numa janela, a página fica parada e a janela rola por dentro (em Notas já era assim); linha do topo mais forte no escuro e, na nota colorida, com a mesma distância dos dois lados e à vista também sem o cabeçalho; barra de rolagem na cor do modo do app; no iPhone instalado, trocar claro e escuro em Ajustes não mostra mais a tirinha no topo; barra do envelope aberto e dos Gastos avulsos sem mudar de altura ao rolar. Dados e backup não mudam.
+// v2027.62 (app 2027.62): Mês › Resumo: os detalhes viram um cartão com uma linha por assunto, e tocar abre uma janela com os itens e o atalho para a tela deles; no iPhone, a janela não fica mais presa no alto ao tocar no ✓ do teclado, e a nota curta não treme ao arrastar com o teclado aberto. Dados e backup não mudam.
 // Versões anteriores do cache: Documentos/Tecnico/Historico_Cache_Service_Worker.md, na pasta do projeto (fora do site e do cache do app).
-const CACHE_NAME = 'envelopes-cache-v2027-61';
+const CACHE_NAME = 'envelopes-cache-v2027-62';
 // A raiz do escopo é o endereço canônico, sem redirecionamento de index.html.
 const APP_SHELL_URL = new URL('./', self.registration.scope).href;
 const APP_SHELL_REQUEST = new Request(APP_SHELL_URL, { cache: 'reload', redirect: 'error' });
