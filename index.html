@@ -379,12 +379,14 @@
             transition: padding-left 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        /* Faixa da hora do iPhone (repaintStatusBar): na cor do topo. Fica por cima do fundo escurecido e por baixo do menu aberto.
-           Num <dialog>, o elemento só aparece depois que a folha sobe (0,36 s): antes, viajaria com ela. */
+        /* Faixa da hora do iPhone (repaintStatusBar): na cor do topo, atrás da janela (-1) ou do menu (299; o menu é 300). */
         #status-bar-strip { position: fixed; z-index: 299; top: 0; left: 0; right: 0; height: 8px; pointer-events: none; }
-        .modal-overlay.active-modal ~ #status-bar-strip { z-index: 99999; }
-        dialog > #status-bar-strip { animation: status-bar-strip-wait 0.36s step-end; }
-        @keyframes status-bar-strip-wait { from { visibility: hidden; } }
+        .modal-overlay > #status-bar-strip { z-index: -1; }
+        /* App instalado no iPhone. A faixa tem uma cor lisa: sem a sombra da janela e do menu, o fundo escuro também tem, e um continua
+           o outro. O menu começa 10 px abaixo do topo, como as janelas: encostado, cobriria o ponto que o sistema lê, e a faixa
+           ficaria clara como ele. */
+        .is-ios-app { --panel-shadow: none; }
+        .is-ios-app #app-container:not(.layout-wide) #options-drawer { top: 10px; }
 
         /* Abertura sem "fantasma". O script fica no fim da página; sem esta regra, o navegador desenharia antes dele o
            HTML cru (o layout do celular, com a barra inferior, e o resumo com saldo zero) por ~10 a 40 ms. Enquanto
@@ -442,7 +444,7 @@
             background-color: var(--card-bg);
             border-left: 1px solid var(--border-color);
             border-radius: 18px 0 0 18px;
-            box-shadow: -12px 0 32px rgba(0, 0, 0, 0.22);
+            box-shadow: var(--panel-shadow, -12px 0 32px rgba(0, 0, 0, 0.22));
             padding-top: env(safe-area-inset-top);
             padding-right: env(safe-area-inset-right);
             padding-bottom: env(safe-area-inset-bottom);
@@ -3954,7 +3956,7 @@
             padding: 26px 20px max(22px, calc(env(safe-area-inset-bottom) + 14px));
             border-bottom: 0;
             border-radius: 26px 26px 0 0;
-            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.18);
+            box-shadow: var(--panel-shadow, 0 -10px 40px rgba(0, 0, 0, 0.18));
             opacity: 1;
             transform: translateY(100%);
             transition: transform 0.36s cubic-bezier(0.32, 0.72, 0, 1);
@@ -4498,7 +4500,7 @@
         }
         @media (prefers-reduced-motion: reduce) {
             .tab-bar, #app-container, .modal-overlay > .modal-content, .envelope-overview-bar > span, #options-drawer, .row-menu { transition: none !important; animation: none !important; }
-            #envelope-list.is-intro .envelope-meter > span, #envelope-list.is-intro .envelope-bar-fill { animation: none; }
+            #envelope-list.is-intro :is(.envelope-meter > span, .envelope-bar-fill), #envelope-list.is-intro .envelope-icon-wrap::before { animation: none; }
         }
 
         /* ===== CSS · Refinos · Menu ===== */
@@ -5060,7 +5062,7 @@
             padding: 26px 20px max(22px, calc(env(safe-area-inset-bottom) + 14px));
             border-bottom: 0;
             border-radius: 26px 26px 0 0;
-            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.18);
+            box-shadow: var(--panel-shadow, 0 -10px 40px rgba(0, 0, 0, 0.18));
             transition: transform 0.36s cubic-bezier(0.32, 0.72, 0, 1);
         }
         #projection-scenario[open] { animation: scenario-sheet-in 0.36s cubic-bezier(0.32, 0.72, 0, 1); }
@@ -8379,38 +8381,50 @@
         // Consulta somente propriedades visuais; as definições no CSS são a fonte das cores efetivas.
         const getThemeVisualColor = (property, fallback = '') => getComputedStyle(document.body).getPropertyValue(property).trim() || fallback;
 
-        // Faixa da hora do iPhone. No app instalado, o sistema só lê a cor dela ao abrir; um elemento fixo no topo, com a cor nova, faz
-        // ler de novo. Medido no iOS 26: com 6 px de altura funciona, com 4 px não. Com a tela normal, a cor fica depois que ele sai;
-        // com a tela escurecida, volta à do fundo, e por isso ele permanece até a janela fechar.
+        // Faixa da hora do iPhone. No app instalado, o sistema pinta a faixa com a cor de um elemento fixo e opaco no topo, e só a lê
+        // quando ele entra na página (medido no iOS 26: com 6 px de altura funciona, com 4 px não). Com a tela normal, a cor fica depois
+        // que ele sai; com a tela escurecida, volta à do fundo, e por isso ele permanece até a camada fechar.
+        // Nada pode aparecer na tela por causa dele: entra com a camada já parada, na cor exata do que está atrás, por baixo da janela
+        // ou do menu, e sai no instante em que ela começa a fechar.
         // Não é documentado pela Apple: se um dia deixar de valer, a faixa volta a mudar só ao reabrir o app, sem outro efeito.
-        const repaintStatusBar = (color, dimmed, dialog) => {
+        document.body.classList.toggle('is-ios-app', navigator.standalone === true);
+        let statusBarTurn = 0;
+        const repaintStatusBar = (color, layer, previousLayer) => {
             if (navigator.standalone !== true) return;
-            document.getElementById('status-bar-strip')?.remove();
-            const strip = document.createElement('div');
-            strip.id = 'status-bar-strip';
-            strip.style.backgroundColor = color;
-            // Com um <dialog> aberto, o sistema ignora o resto da página: o elemento vai dentro dele.
-            (dialog || document.getElementById('app-container')).append(strip);
-            if (!dimmed) setTimeout(() => strip.remove(), 500);
+            const turn = ++statusBarTurn;
+            const place = () => {
+                if (turn !== statusBarTurn) return;
+                document.getElementById('status-bar-strip')?.remove();
+                const strip = document.createElement('div');
+                strip.id = 'status-bar-strip';
+                strip.style.backgroundColor = color;
+                // O menu é irmão do fundo que escurece; janela e Ajustar cenário contêm o elemento.
+                (layer?.matches('.modal-overlay, dialog') ? layer : document.getElementById('app-container')).append(strip);
+                if (!layer) setTimeout(() => strip.remove(), 500);
+            };
+            if (layer === previousLayer) { place(); return; }
+            if (!layer) document.getElementById('status-bar-strip')?.remove();
+            Promise.allSettled((layer || previousLayer).getAnimations().map(animation => animation.finished)).then(place);
         };
         // Cor do topo: a do cabeçalho (o fundo do app ou, no celular, a cor da nota aberta), escurecida como o resto da página a cada
         // camada aberta por cima. Vai para a barra do Android e do navegador (theme-color) e para a faixa da hora do iPhone.
-        // Só age quando a cor muda.
+        // Só age quando a cor ou a camada de cima muda.
         const DIMMING_LAYERS = '.modal-overlay.active-modal, #options-drawer-backdrop.active, #projection-scenario[open]:not(.is-closing)';
         const DIMMED_LIGHT = 0.58; // o que resta da cor sob o fundo rgba(0, 0, 0, 0.42) dessas camadas
         let topColor = '';
-        let topDialog = null;
+        let topLayer = null;
         const updateThemeColorMeta = () => {
-            const layers = [...document.querySelectorAll(DIMMING_LAYERS)];
-            const dialog = layers.find(layer => layer.matches('dialog')) || null;
+            const layers = [...document.querySelectorAll(DIMMING_LAYERS)].sort((a, b) => (Number(a.style.zIndex) || 0) - (Number(b.style.zIndex) || 0));
+            const layer = layers.at(-1) || null;
             const color = getComputedStyle(document.querySelector('#app-container > header')).backgroundColor
                 .replace(/[\d.]+/g, value => layers.length ? +(value * DIMMED_LIGHT ** layers.length).toFixed(3) : value);
-            if (color === topColor && dialog === topDialog) return;
+            if (color === topColor && layer === topLayer) return;
             const opening = !topColor;
+            const previousLayer = topLayer;
             topColor = color;
-            topDialog = dialog;
+            topLayer = layer;
             document.querySelector('meta[name="theme-color"]').setAttribute('content', color);
-            if (!opening) repaintStatusBar(color, layers.length > 0, dialog);
+            if (!opening) repaintStatusBar(color, layer, previousLayer);
         };
 
         let savedColorMode = readStoredValue('myColorMode') || 'auto';
@@ -14194,6 +14208,10 @@
                 removeStoredValue(NOTES_LAYOUT_KEY);
                 removeStoredValue(NOTES_SORT_KEY);
                 removeStoredValue(DRAWER_FOLDS_KEY); // menu com todos os grupos abertos
+                // Esconder a barra, ritmo do mês, vidro, envelopes em barra e o modo automático.
+                [...Object.values(INTERFACE_PREFS).map(pref => pref.key), ENVELOPE_USE_KEY].forEach(key => removeStoredValue(key));
+                applyInterfacePreferences();
+                setAppColorMode('auto');
                 notesLayout = 'list';
                 notesSort = 'recent';
                 updatePrivacyToggle();
@@ -14202,6 +14220,8 @@
                 preferencesReset = false;
                 console.warn('Não foi possível redefinir todas as preferências:', error);
             }
+            // Com uma nota aberta (telas largas), sair dela gravaria o rascunho de volta, depois de tudo apagado.
+            noteDraft = null;
             goHome();
             // A restauração efetiva fecha também Ajustes, que ficou sob a confirmação.
             closeModal('modal-settings');
@@ -21739,6 +21759,11 @@
                     moduleReadProblems.delete(id);
                 });
                 planDetailId = null;
+                // Com uma nota aberta (telas largas), o texto na tela é o de antes: gravá-lo ao sair desfaria parte da restauração.
+                if (restoredModules.notes && currentView === 'nota') {
+                    noteDraft = null;
+                    showFullView('notas');
+                }
                 // updateApp() desenhou a tela antes de os módulos (contas pagas, planos, notas) entrarem na memória.
                 renderCurrentView();
                 clearEnvelopeUndo();
