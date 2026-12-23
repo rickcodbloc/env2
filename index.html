@@ -1597,12 +1597,12 @@
         #view-financial-report .financial-budget-over .financial-money { color: var(--danger); }
         /* Detalhes: um cartão só, com uma linha por assunto, no padrão de Vencimentos e dos Planos. Tocar abre os itens numa janela
            (openMonthDetail); o cartão nunca muda de forma. O ícone é cinza de propósito: a cor do tema fica para a barra do mês.
-           O realce do toque tem cantos arredondados, como nos gastos. Se o nome e o total não couberem lado a lado, o total desce
-           inteiro, em vez de quebrar no meio do número; até 359px, o ícone sai para dar lugar ao texto. */
+           Realce só com mouse: no iPhone, a linha fica "pressionada" enquanto o dedo rola a página e acenderia à toa; no toque, a
+           resposta é a janela que sobe. Se o nome e o total não couberem lado a lado, o total desce inteiro, em vez de quebrar no
+           meio do número; até 359px, o ícone sai para dar lugar ao texto. */
         #view-financial-report .financial-details { padding: 4px; }
         .month-row { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px calc(var(--report-pad) - 4px); border: 0; border-radius: 14px; background: none; color: inherit; font: inherit; line-height: 1.35; text-align: left; cursor: pointer; }
         .month-row + .month-row::before { content: ""; position: absolute; top: 0; left: calc(var(--report-pad) - 4px); right: calc(var(--report-pad) - 4px); height: 1px; background-color: var(--border-color); }
-        .month-row:active { background-color: var(--row-press); }
         @media (hover: hover) and (pointer: fine) { .month-row:hover { background-color: var(--row-press); } }
         .month-row:focus-visible { outline-offset: -2px; }
         .month-row-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background-color: var(--fill-soft); color: var(--text-muted); }
@@ -4448,6 +4448,9 @@
             /* O fundo da área que rola tem a cor da folha: no elástico do iPhone (passar do começo ou do fim), aparece a mesma cor,
                e não um fundo diferente atrás da nota. contain: o elástico fica na nota e não passa para a tela de trás. */
             #view-note { padding: 0; background-color: var(--note-tint, var(--card-bg)); overscroll-behavior-y: contain; }
+            /* Com o teclado aberto, a nota termina acima dele, e o fundo da página aparece em volta da barra do ✓: na cor da folha.
+               O fundo de cima (html) acompanha o cabeçalho (updateThemeColorMeta). */
+            body:has(#app-container[data-view="nota"]) { background-color: var(--note-tint, var(--card-bg)); }
             #app-container[data-view="nota"] > header { position: relative; background-color: var(--note-tint, var(--bg)); }
             /* Nota colorida: o cabeçalho e a folha têm a mesma cor, e só a linha mostra onde o texto passa por baixo. Ela vai de
                margem a margem do texto e não encosta nem na borda nem na barra de rolagem. */
@@ -4455,11 +4458,11 @@
             #app-container[data-view="nota"]:has(#note-page[data-note-color]) > header::after { content: ""; position: absolute; left: 18px; right: 18px; bottom: -1px; height: 1px; background-color: var(--bar-line-raised); opacity: 0; transition: opacity 0.2s ease; }
             #app-container.is-scrolled[data-view="nota"]:has(#note-page[data-note-color]) > header::after { opacity: 1; }
             #view-note > .note-page { max-width: none; min-height: 100%; margin: 0; padding: 10px 18px max(24px, env(safe-area-inset-bottom)); border: 0; border-radius: 0; box-shadow: none; }
-            #app-container[data-view="nota"]:has(#note-page[data-note-color="verde"]) { --note-tint: var(--note-verde); }
-            #app-container[data-view="nota"]:has(#note-page[data-note-color="azul"]) { --note-tint: var(--note-azul); }
-            #app-container[data-view="nota"]:has(#note-page[data-note-color="amarelo"]) { --note-tint: var(--note-amarelo); }
-            #app-container[data-view="nota"]:has(#note-page[data-note-color="rosa"]) { --note-tint: var(--note-rosa); }
-            #app-container[data-view="nota"]:has(#note-page[data-note-color="lilas"]) { --note-tint: var(--note-lilas); }
+            body:has(#app-container[data-view="nota"] #note-page[data-note-color="verde"]) { --note-tint: var(--note-verde); }
+            body:has(#app-container[data-view="nota"] #note-page[data-note-color="azul"]) { --note-tint: var(--note-azul); }
+            body:has(#app-container[data-view="nota"] #note-page[data-note-color="amarelo"]) { --note-tint: var(--note-amarelo); }
+            body:has(#app-container[data-view="nota"] #note-page[data-note-color="rosa"]) { --note-tint: var(--note-rosa); }
+            body:has(#app-container[data-view="nota"] #note-page[data-note-color="lilas"]) { --note-tint: var(--note-lilas); }
         }
         /* No toque, o cabeçalho fica por cima da folha: sai ao rolar para baixo e volta ao rolar para cima, pela mesma classe da barra
            inferior (tab-bar-hidden, que respeita Ajustes › Esconder a barra ao rolar). Com o teclado aberto, fica. Com mouse, numa
@@ -8439,6 +8442,8 @@
         let topColor = '';
         const updateThemeColorMeta = () => {
             const color = getComputedStyle(document.querySelector('#app-container > header')).backgroundColor;
+            // Ao abrir o teclado, o iPhone pode deslocar a página por um instante e mostrar o fundo acima do cabeçalho: na nota, na cor dele.
+            document.documentElement.style.backgroundColor = currentView === 'nota' ? color : '';
             if (color === topColor) return;
             const opening = !topColor;
             topColor = color;
