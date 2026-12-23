@@ -1,6 +1,6 @@
-// v2027.59 (app 2027.59): Borda e sombra dos cartões mais nítidas no modo claro, no app todo; Mês › Resumo: o grupo aberto se solta dos outros, com o conteúdo na cor do cartão, e os valores e textos do primeiro cartão têm tamanhos novos; aviso certo nos campos de mês (10/1810, 13/2027) e de data (lembrete das Notas e valor guardado num plano). Inclui a 2027.58, que não foi publicada.
+// v2027.60 (app 2027.60): Uso dos envelopes em barra fina, anel ou nada (Ajustes › Envelopes), que anda até o valor novo e aparece na Busca › Ajuda; nota no celular com o cabeçalho na cor dela, que sai ao rolar para baixo (no toque); grupos do Mês que recolhem com movimento; no iPhone instalado, a faixa da hora acompanha a cor do topo; telas começam no topo; frases de data mais curtas e limite de 50 anos; quatro ícones novos. Dados e backup não mudam.
 // Versões anteriores do cache: Documentos/Tecnico/Historico_Cache_Service_Worker.md, na pasta do projeto (fora do site e do cache do app).
-const CACHE_NAME = 'envelopes-cache-v2027-59';
+const CACHE_NAME = 'envelopes-cache-v2027-60';
 // A raiz do escopo é o endereço canônico, sem redirecionamento de index.html.
 const APP_SHELL_URL = new URL('./', self.registration.scope).href;
 const APP_SHELL_REQUEST = new Request(APP_SHELL_URL, { cache: 'reload', redirect: 'error' });
