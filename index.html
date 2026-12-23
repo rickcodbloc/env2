@@ -1597,12 +1597,12 @@
         #view-financial-report .financial-budget-over .financial-money { color: var(--danger); }
         /* Detalhes: um cartão só, com uma linha por assunto, no padrão de Vencimentos e dos Planos. Tocar abre os itens numa janela
            (openMonthDetail); o cartão nunca muda de forma. O ícone é cinza de propósito: a cor do tema fica para a barra do mês.
-           Realce só com mouse: no iPhone, a linha fica "pressionada" enquanto o dedo rola a página e acenderia à toa; no toque, a
-           resposta é a janela que sobe. Se o nome e o total não couberem lado a lado, o total desce inteiro, em vez de quebrar no
-           meio do número; até 359px, o ícone sai para dar lugar ao texto. */
+           No toque, o realce é a classe is-pressing (JS · Realce no toque). Se o nome e o total não couberem lado a lado, o total
+           desce inteiro, em vez de quebrar no meio do número; até 359px, o ícone sai para dar lugar ao texto. */
         #view-financial-report .financial-details { padding: 4px; }
         .month-row { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px calc(var(--report-pad) - 4px); border: 0; border-radius: 14px; background: none; color: inherit; font: inherit; line-height: 1.35; text-align: left; cursor: pointer; }
         .month-row + .month-row::before { content: ""; position: absolute; top: 0; left: calc(var(--report-pad) - 4px); right: calc(var(--report-pad) - 4px); height: 1px; background-color: var(--border-color); }
+        .month-row.is-pressing { background-color: var(--row-press); }
         @media (hover: hover) and (pointer: fine) { .month-row:hover { background-color: var(--row-press); } }
         .month-row:focus-visible { outline-offset: -2px; }
         .month-row-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background-color: var(--fill-soft); color: var(--text-muted); }
@@ -3369,7 +3369,8 @@
             cursor: pointer;
             transition: background-color 0.15s;
         }
-        .envelope-open:active { background-color: var(--fill-soft); }
+        .envelope-open.is-pressing { background-color: var(--fill-soft); }
+        @media (hover: hover) and (pointer: fine) { .envelope-open:active { background-color: var(--fill-soft); } }
         .envelope-open:focus-visible { outline: none; }
         .envelope-card:has(.envelope-open:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
         .envelope-card .envelope-icon-wrap {
@@ -4080,7 +4081,7 @@
         .history-item.history-row { display: flex; align-items: center; gap: 2px; padding: 0; border-bottom: 1px solid var(--border-color); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
         .history-row-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 4px; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; }
         button.history-row-main { cursor: pointer; }
-        button.history-row-main:active { background-color: var(--row-press); }
+        button.history-row-main.is-pressing { background-color: var(--row-press); }
         @media (hover: hover) and (pointer: fine) { button.history-row-main:hover { background-color: var(--row-press); } }
         /* A linha fica destacada enquanto o menu do toque longo (ou do botão direito) está aberto. */
         button.history-row-main[aria-expanded="true"] { background-color: var(--row-press); }
@@ -8423,16 +8424,21 @@
         // Não é documentado pela Apple: se um dia deixar de valer, a faixa volta a mudar só ao reabrir o app, sem outro efeito.
         // Com uma janela aberta, o elemento apareceria no vão acima dela: fica só 3 quadros, o bastante para o sistema ler, e
         // repete, por garantia, quando a janela fecha (closeModal), já sem ser visto.
+        // Uma janela <dialog> (Ajustar cenário, manual) fica acima de toda a página: o elemento entra nela, senão ficaria escondido
+        // atrás, e repete quando ela fecha.
         let repaintAfterModal = false;
+        const repaintAfterDialog = () => repaintStatusBar(topColor);
         const repaintStatusBar = (color) => {
             if (navigator.standalone !== true) return;
             document.getElementById('status-bar-strip')?.remove();
             const strip = document.createElement('div');
             strip.id = 'status-bar-strip';
             strip.style.backgroundColor = color;
-            document.body.append(strip);
+            const dialog = document.querySelector('dialog[open]');
+            (dialog || document.body).append(strip);
+            dialog?.addEventListener('close', repaintAfterDialog, { once: true });
             repaintAfterModal = Boolean(getTopModal());
-            if (!repaintAfterModal) { setTimeout(() => strip.remove(), 500); return; }
+            if (!repaintAfterModal && !dialog) { setTimeout(() => strip.remove(), 500); return; }
             let frames = 3;
             const wait = () => { if (frames--) requestAnimationFrame(wait); else strip.remove(); };
             wait();
@@ -19464,6 +19470,34 @@
                 }
             }, true);
         });
+        // ===== JS · Menu ⋯ e toque · Realce no toque =====
+        // Linhas que são botões (envelopes, gastos e detalhes do Mês). O iPhone mantém :active durante a rolagem inteira, e elas
+        // acendiam sob o dedo. Com is-pressing, a linha acende com o dedo parado (80 ms) ou no toque rápido, ao soltar; se o dedo
+        // anda ou o navegador assume a rolagem, não acende. As linhas de Contas têm o gesto próprio (moduleRowPress).
+        const rowTap = { timer: 0, row: null, x: 0, y: 0 };
+        const endRowTap = () => {
+            clearTimeout(rowTap.timer);
+            rowTap.row?.classList.remove('is-pressing');
+            rowTap.row = null;
+        };
+        document.addEventListener('pointerdown', event => {
+            endRowTap();
+            const row = event.pointerType !== 'mouse' && event.isPrimary && event.target.closest?.('.envelope-open, .month-row, button.history-row-main');
+            if (!row) return;
+            Object.assign(rowTap, { row, x: event.clientX, y: event.clientY });
+            rowTap.timer = setTimeout(() => row.classList.add('is-pressing'), 80);
+        });
+        document.addEventListener('pointermove', event => {
+            if (rowTap.row && Math.hypot(event.clientX - rowTap.x, event.clientY - rowTap.y) > 10) endRowTap();
+        });
+        document.addEventListener('pointercancel', endRowTap);
+        document.addEventListener('pointerup', () => {
+            if (!rowTap.row) return;
+            clearTimeout(rowTap.timer);
+            rowTap.row.classList.add('is-pressing');
+            rowTap.timer = setTimeout(endRowTap, 160);
+        });
+
         // ===== JS · Menu ⋯ e toque · Linhas de Contas =====
         // Receitas, Despesas fixas, Parcelamentos e Outros compromissos (.row-tappable). Tocar na linha abre a edição,
         // como o lápis do ⋯; segurar meio segundo abre o menu do ⋯, colado nele, como nos gastos: se o dedo andar mais
