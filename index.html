@@ -155,6 +155,7 @@
             /* Contraste dos textos pequenos nas superfícies claras; temas noturnos mantidos. */
             --text-muted: #6C6C6C;
             --danger: #E31A59;
+            --danger-on-gray-mix: 92%; /* Vermelho sobre botão cinza: quanto fica da cor, o resto é a do texto. */
             --success: #1B8148;
             /* Atenção a partir de 90% do orçamento de um envelope. */
             --warn: #A85A00;
@@ -228,6 +229,7 @@
                 --text-main: #F2F2F7;
                 --text-muted: #8E8E93;
                 --danger: #FF453A;
+                --danger-on-gray-mix: 75%;
                 --success: #32D74B;
                 --warn: #FFB547;
                 --border-color: rgba(255, 255, 255, 0.1);
@@ -280,6 +282,7 @@
             --text-main: #F2F2F7;
             --text-muted: #8E8E93;
             --danger: #FF453A;
+            --danger-on-gray-mix: 75%;
             --success: #32D74B;
                 --warn: #FFB547;
             --border-color: rgba(255, 255, 255, 0.1);
@@ -1150,6 +1153,8 @@
         }
 
         .icon-selector-toggle > svg { vertical-align: -2px; }
+        /* No envelope, 44 px de toque no vão entre o campo do ícone e o rótulo do nome; o texto fica onde estava. */
+        #icon-grid-toggle { display: inline-flex; align-items: center; gap: 4px; padding: 6px 0 22px; margin: 0 0 -14px; }
 
         .icon-selector-grid {
             display: none;
@@ -1347,7 +1352,7 @@
         .fixed-recurrence-options { margin-top: 2px; }
         .fixed-recurrence-options > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; list-style: none; cursor: pointer; font-size: 0.9rem; color: var(--primary); }
         .fixed-recurrence-options > summary > span:first-child { flex: 1; }
-        #fixed-recurrence-label { color: var(--text-muted); font-weight: 500; }
+        #fixed-recurrence-label, #income-recurrence-label { color: var(--text-muted); font-weight: 500; }
         .fixed-recurrence-fields { padding-top: 8px; }
         .fixed-recurrence-fields > .form-group:last-child { margin-bottom: 0; }
         .fixed-schedule-adjustment { display: flex; flex-wrap: wrap; gap: 16px 8px; margin-bottom: 16px; }
@@ -2110,6 +2115,10 @@
             padding: 4px 2px;
         }
         .cycle-notice-dismiss { color: var(--text-muted); font-size: 1rem; padding: 2px 5px; }
+        /* Toque de 44 px, invisível. Revisar e × ficam lado a lado, com 8 px de vão: cada um cresce 4 px para o lado do outro. */
+        .cycle-notice-action, .cycle-notice-dismiss { position: relative; }
+        .cycle-notice-action::after { content: ""; position: absolute; inset: -10px -4px; }
+        .cycle-notice-dismiss::after { content: ""; position: absolute; inset: -10px -14px -10px -4px; }
         /* O aviso do navegador quebra em duas linhas: o texto com o ×, e as ações embaixo. */
         .browser-notice { flex-wrap: wrap; align-items: flex-start; row-gap: 2px; }
         .browser-notice .cycle-notice-text { padding-top: 4px; }
@@ -4112,7 +4121,7 @@
         #modal-history .modal-buttons { display: none; }
         #modal-standalone-history .modal-buttons .btn-cancel:first-child { display: none; }
         #modal-standalone-history .modal-buttons:not(:has(#standalone-history-clear:not([hidden]))) { display: none; }
-        #standalone-history-clear { color: var(--danger); }
+        #standalone-history-clear { color: color-mix(in srgb, var(--danger) var(--danger-on-gray-mix), var(--text-main)); }
         /* Reiniciar um envelope. */
         .reset-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
         .reset-head > h2 { display: flex; align-items: center; gap: 8px; margin: 0; }
@@ -4410,6 +4419,9 @@
         .note-item { display: flex; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1px solid var(--hairline); }
         .note-item-check { flex: none; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 1.8px solid color-mix(in srgb, var(--text-muted) 70%, transparent); border-radius: 7px; background: none; cursor: pointer; }
         .note-item-check[aria-checked="true"] { border-color: var(--primary-fill); background: var(--primary-fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 15px no-repeat; }
+        /* Toque da altura da linha, invisível. À direita para antes do texto, que começa a 10 px. */
+        .note-item-check { position: relative; }
+        .note-item-check::after { content: ""; position: absolute; inset: -11.8px -8px -11.8px -11.8px; }
         .note-item-text { flex: 1; min-width: 0; padding: 10px 0; border: 0; background: none; color: var(--text-main); font: inherit; font-size: 1rem; outline: none; }
         .note-item.is-done .note-item-text { color: var(--text-muted); text-decoration: line-through; }
         .note-item-value { flex: none; font-size: 0.9rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
@@ -4666,6 +4678,9 @@
         .search-head h2 { margin: 0; font-size: 1.3rem; }
         .search-field { display: flex; align-items: center; gap: 8px; min-height: 46px; margin-top: 12px; padding: 0 12px; border-radius: 13px; background-color: var(--fill-soft); color: var(--text-muted); }
         .search-field:focus-within { box-shadow: inset 0 0 0 2px var(--primary); }
+        /* X de limpar: o do app, só com texto digitado, no lugar do que cada navegador desenha. */
+        .search-field input::-webkit-search-cancel-button { display: none; }
+        .search-field .history-search-clear { margin-right: -12px; }
         .search-field input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; background: none; color: var(--text-main); font: inherit; font-size: 16px; outline: none; box-shadow: none; }
         /* O iPhone desenha o cursor à parte, e ele chegava depois da janela, que sobe em 0,36 s. Fica transparente até ela parar;
            como é uma animação com fim, o cursor sempre volta. */
@@ -4694,7 +4709,8 @@
         .search-row-meta { color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .search-row strong { flex: none; font-size: 0.95rem; font-weight: 600; }
         .search-hint { margin: 22px 4px; text-align: center; font-size: 0.9rem; color: var(--text-muted); }
-        .search-more { width: 100%; min-height: 44px; margin-top: 14px; border: 0; border-radius: 13px; background-color: var(--fill-soft); color: var(--primary); font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; }
+        .search-more { width: 100%; min-height: 44px; padding: 8px 14px; margin-top: 14px; border: 0; border-radius: 13px; background-color: var(--fill-soft); color: var(--primary); font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; }
+        .search-more + .search-more { margin-top: 8px; }
         #modal-search > .modal-content { min-height: min(560px, 100%); }
 
         /* ===== CSS · Refinos · Selecionar vários gastos ===== */
@@ -5333,10 +5349,6 @@
                     </button>
                     </div>
                     <div role="group" aria-label="Contas" class="drawer-subgroup" id="drawer-sub-contas">
-                    <button class="drawer-item drawer-subitem" data-nav="receitas" onclick="toggleOptionsDrawer(); showFullView('receitas')" title="Receitas">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 12h.01M18 12h.01"></path></svg>
-                        <span class="drawer-item-label">Receitas</span>
-                    </button>
                     <button class="drawer-item drawer-subitem" data-nav="despesas-fixas" onclick="toggleOptionsDrawer(); showFullView('despesas-fixas')" title="Despesas fixas">
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
                         <span class="drawer-item-label">Despesas fixas</span>
@@ -5348,6 +5360,10 @@
                     <button class="drawer-item drawer-subitem" data-nav="outros-compromissos" onclick="toggleOptionsDrawer(); showFullView('outros-compromissos')" title="Outros compromissos">
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
                         <span class="drawer-item-label">Outros compromissos</span>
+                    </button>
+                    <button class="drawer-item drawer-subitem" data-nav="receitas" onclick="toggleOptionsDrawer(); showFullView('receitas')" title="Receitas">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle><path d="M6 12h.01M18 12h.01"></path></svg>
+                        <span class="drawer-item-label">Receitas</span>
                     </button>
                     </div>
                     <button class="drawer-item" data-nav="planos" onclick="toggleOptionsDrawer(); showFullView('planos')" title="Planos">
@@ -6088,8 +6104,8 @@
             </div>
         </div>
 
-        <!-- Busca geral. Por padrão, envelopes e avulsos do mês atual; os botões ampliam para todos os
-             meses guardados e para Contas e Planos. Só lê os dados. -->
+        <!-- Busca geral. Abre sempre no padrão, envelopes e avulsos do mês atual; os botões ampliam para todos os
+             meses guardados e para Contas, Planos e Notas. Só lê os dados. -->
         <div id="modal-search" class="modal-overlay">
             <div class="modal-content">
                 <div class="search-head">
@@ -6098,7 +6114,8 @@
                 </div>
                 <label class="search-field" for="search-input">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4.2-4.2"></path></svg>
-                    <input type="search" id="search-input" placeholder="Descrição, envelope ou valor" autocomplete="off" enterkeyhint="search" aria-describedby="search-summary">
+                    <input type="search" id="search-input" placeholder="Descrição, envelope ou valor" autocomplete="off" enterkeyhint="search" aria-labelledby="search-title" aria-describedby="search-summary">
+                    <button type="button" id="search-clear" class="card-btn history-search-clear" onclick="clearSearch()" aria-label="Limpar busca" title="Limpar busca" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
                 </label>
                 <div class="search-filters">
                     <span class="search-filter-label" id="search-scope-label">Período</span>
@@ -6718,7 +6735,7 @@
                     <p>Use o app em uma única aba ou janela por vez, para não perder alterações.</p>
 
                     <div class="app-info-legal">
-                        <span><strong>Versão:</strong> 2027.62</span>
+                        <span><strong>Versão:</strong> 2027.63</span>
                         <span>© 2026 Ricardo Soares. Todos os direitos reservados.</span>
                         <span>Uso pessoal gratuito. É proibido reproduzir, adaptar, redistribuir ou vender o código-fonte sem autorização.</span>
                     </div>
@@ -11370,8 +11387,7 @@
             renderNotesView();
         };
         const openNotesSearch = () => {
-            searchState.areas = new Set(['notas']);
-            openSearch();
+            openSearch(['notas']);
         };
         document.querySelectorAll('[data-notes-filter]').forEach(button => button.addEventListener('click', () => selectNotesFilter(button.dataset.notesFilter)));
         document.getElementById('notes-more').addEventListener('click', event => {
@@ -12527,15 +12543,17 @@
         // envelope (sem acento; valor como 23,40 ou 23.40; a data completa do gasto, como 12/12/2026, 12/12/26 ou
         // 12122026). Só lê os dados. Tocar num resultado abre o que já existe: a edição do gasto do mês, o envelope (ou
         // os avulsos) no mês arquivado, a tela da conta ou o plano. Com o campo vazio, mostra os gastos mais recentes
-        // dentro dos filtros ("Recentes").
-        const searchState = { scope: 'month', areas: new Set(['envelopes', 'avulsos']) };
+        // dentro dos filtros ("Recentes"). Cada abertura começa do zero: campo vazio, Este mês, Envelopes e Avulsos (ou só
+        // Notas, em Buscar nas notas).
+        const SEARCH_AREA_NAMES = { envelopes: 'Envelopes', avulsos: 'Avulsos', contas: 'Contas', planos: 'Planos', notas: 'Notas' };
+        const SEARCH_DEFAULT_AREAS = ['envelopes', 'avulsos'];
+        const searchState = { scope: 'month', areas: new Set(SEARCH_DEFAULT_AREAS) };
         // ===== JS · Busca · Ajuda =====
         // Quinta opção de "Onde buscar", sozinha: marcá-la desmarca as outras e apaga o período; tocar noutra opção
         // volta à busca normal só com ela, em Este mês. Procura nos Ajustes (lista abaixo; a linha só entra no layout
         // em que aparece) e nos assuntos do manual. O manual é lido de manual/ só quando Ajuda é marcada (offline, vem
         // do cache do service worker) e fica na memória. Tocar num ajuste abre Ajustes nele; num assunto, abre o manual
-        // nele (no app instalado, na janela do manual; no navegador, como a página do Como usar). Na próxima abertura,
-        // a busca volta ao padrão.
+        // nele (no app instalado, na janela do manual; no navegador, como a página do Como usar).
         // As regras são as de manual/manual.js (findResults): mudando lá, mudar aqui.
         const SEARCH_PLACEHOLDER = { data: 'Descrição, envelope ou valor', help: 'Dúvida ou ajuste, como backup ou tema' };
         const SEARCH_HELP_SETTINGS = [
@@ -12657,10 +12675,10 @@
             return tokens.every(token => text.includes(token.text) || (token.cents !== null && cents === token.cents)
                 || (token.day !== null && token.day === day));
         };
-        const collectSearchEntries = () => {
+        const collectSearchEntries = (areas = searchState.areas) => {
             const currentKey = getMonthKey();
             const out = [];
-            if (searchState.areas.has('envelopes')) {
+            if (areas.has('envelopes')) {
                 envelopes.forEach(env => {
                     getEnvCurrentExpenses(env).forEach(entry => out.push({ kind: 'expense', period: currentKey, place: env.name, envId: env.id, entry, current: true }));
                     (Array.isArray(env.history) ? env.history : []).filter(group => group && group.id && Array.isArray(group.expenses)).forEach(group => {
@@ -12669,15 +12687,15 @@
                     });
                 });
             }
-            if (searchState.areas.has('avulsos')) {
+            if (areas.has('avulsos')) {
                 [...new Set([currentKey, ...standaloneArchivePeriods()])].filter(key => isValidMonthKey(key) && key <= currentKey)
                     .forEach(key => standaloneHistoryEntries(key).forEach(entry => out.push({ kind: 'expense', period: key, place: 'Gastos avulsos', envId: null, entry, current: key === currentKey })));
             }
             return out.filter(item => item.entry && finiteMoney(item.entry.amount));
         };
-        const collectSearchRecords = () => {
+        const collectSearchRecords = (areas = searchState.areas) => {
             const out = [];
-            if (searchState.areas.has('contas')) {
+            if (areas.has('contas')) {
                 // O vencimento aparece como nas listas de Contas ("Venc. N"), nas três categorias que vencem;
                 // receitas continuam com "dia N". Sem dia cadastrado, a linha fica sem ele.
                 const dueOf = item => { const day = normalizeFixedDueDay(item.dueDateDay); return day === null ? null : `Venc. ${effectiveDueDay(day, getMonthKey())}`; };
@@ -12687,14 +12705,14 @@
                 incomes.forEach(item => out.push({ kind: 'record', group: 'Contas', name: item.name, amount: item.amount, meta: `Receita · dia ${item.dueDateDay}`, view: 'receitas' }));
             }
             // Notas pelo título e pelo texto; o valor é o total da nota, quando ela soma.
-            if (searchState.areas.has('notas') && !moduleReadProblems.has('notes')) {
+            if (areas.has('notas') && !moduleReadProblems.has('notes')) {
                 moduleData.notes.items.forEach(note => {
                     const calc = noteCalc(note);
                     out.push({ kind: 'record', group: 'Notas', noteId: note.id, name: noteHeading(note), text: noteLines(note).join(' '),
                         amount: calc ? calc.totalCents / 100 : null, meta: `Nota · ${noteDateLabel(note.updatedAt)}` });
                 });
             }
-            if (searchState.areas.has('planos')) {
+            if (areas.has('planos')) {
                 (moduleData.plans?.items || []).forEach(item => out.push({ kind: 'record', group: 'Planos', name: item.name, amount: item.targetCents / 100, meta: item.completedAt ? 'Plano concluído' : 'Plano', planId: item.id }));
             }
             return out;
@@ -12729,6 +12747,7 @@
             const summary = document.getElementById('search-summary');
             const host = document.getElementById('search-results');
             const help = searchState.areas.has('ajuda');
+            document.getElementById('search-clear').hidden = !input.value;
             document.querySelectorAll('[data-search-scope]').forEach(button => {
                 button.setAttribute('aria-pressed', String(!help && button.dataset.searchScope === searchState.scope));
                 button.disabled = help;
@@ -12751,13 +12770,22 @@
                 return;
             }
             const hasDay = tokens.some(token => token.day !== null);
-            const expenses = collectSearchEntries().filter(item => searchHit(tokens,
+            const findExpenses = areas => collectSearchEntries(areas).filter(item => searchHit(tokens,
                 normalizeHistorySearch(`${item.entry.desc || ''} ${item.place} ${item.entry.paymentMethod || ''}`), item.entry.amount,
                 hasDay ? historySearchDayKey(item.entry) : ''));
-            const visible = searchState.scope === 'all' ? expenses : expenses.filter(item => item.period === currentKey);
+            const findRecords = areas => collectSearchRecords(areas).filter(item => searchHit(tokens, normalizeHistorySearch(`${item.name} ${item.meta} ${item.text || ''}`), item.amount ?? NaN));
+            const inScope = item => searchState.scope === 'all' || item.period === currentKey;
+            const expenses = findExpenses();
+            const visible = expenses.filter(inScope);
             const hiddenCount = expenses.length - visible.length;
             visible.sort((a, b) => b.period.localeCompare(a.period) || expenseDateTime(b.entry) - expenseDateTime(a.entry));
-            const records = collectSearchRecords().filter(item => searchHit(tokens, normalizeHistorySearch(`${item.name} ${item.meta} ${item.text || ''}`), item.amount ?? NaN));
+            const records = findRecords();
+            // O que também existe nos lugares desmarcados, no período escolhido: um botão só, que marca todos eles.
+            const elsewhere = Object.keys(SEARCH_AREA_NAMES).filter(key => !searchState.areas.has(key))
+                .map(key => ({ key, count: findExpenses(new Set([key])).filter(inScope).length + findRecords(new Set([key])).length }))
+                .filter(area => area.count > 0);
+            const elsewhereCount = elsewhere.reduce((sum, area) => sum + area.count, 0);
+            const elsewhereNames = elsewhere.map(area => SEARCH_AREA_NAMES[area.key]).join(', ').replace(/, ([^,]*)$/, ' e $1');
             searchResults = [...visible.slice(0, SEARCH_LIMIT), ...records];
             const total = visible.reduce((sum, item) => sum + item.entry.amount, 0);
             const count = visible.length + records.length;
@@ -12772,28 +12800,32 @@
             host.innerHTML = (groups.length ? groups.map(group => `<section class="search-group"><h3>${sanitizeHtml(group.title)}</h3>${group.rows.join('')}</section>`).join('')
                 : '<p class="search-hint">Nada encontrado com esses filtros.</p>')
                 + (visible.length > SEARCH_LIMIT ? `<p class="search-hint">Mostrando os ${SEARCH_LIMIT} mais recentes. Refine a busca para ver os demais.</p>` : '')
+                + (elsewhereCount > 0 ? `<button type="button" class="search-more" data-search-add="${elsewhere.map(area => area.key).join(' ')}">Mais ${elsewhereCount} em ${elsewhereNames}</button>` : '')
                 + (hiddenCount > 0 ? `<button type="button" class="search-more" data-search-scope="all">${hiddenCount === 1 ? 'Mais 1 em meses anteriores' : `Mais ${hiddenCount} em meses anteriores`}</button>` : '');
         };
-        const openSearch = () => {
+        const openSearch = (areas = SEARCH_DEFAULT_AREAS) => {
             if (getTopModal()?.id === 'modal-search') return;
-            // Depois de usar Ajuda, a busca recomeça no padrão (campo vazio, Este mês, Envelopes e Avulsos).
-            if (searchState.areas.has('ajuda')) {
-                searchState.scope = 'month';
-                searchState.areas = new Set(['envelopes', 'avulsos']);
-                document.getElementById('search-input').value = '';
-            }
+            const input = document.getElementById('search-input');
+            searchState.scope = 'month';
+            searchState.areas = new Set(areas);
+            input.value = '';
             openModal('modal-search');
             renderSearch();
+            input.focus({ preventScroll: true });
+        };
+        // Limpa só o texto; os filtros ficam. O foco volta antes de o botão sumir, para o teclado do celular continuar aberto.
+        const clearSearch = () => {
             const input = document.getElementById('search-input');
             input.focus({ preventScroll: true });
-            // A busca anterior continua (texto e filtros, até o app reiniciar) e o texto volta todo selecionado:
-            // digitar já o substitui por uma busca nova; sem digitar, os mesmos resultados seguem na tela.
-            if (input.value) input.select();
+            input.value = '';
+            renderSearch();
         };
         document.getElementById('search-input').addEventListener('input', renderSearch);
         document.getElementById('modal-search').addEventListener('click', event => {
             const scope = event.target.closest('[data-search-scope]');
             if (scope) { searchState.scope = scope.dataset.searchScope; renderSearch(); return; }
+            const add = event.target.closest('[data-search-add]');
+            if (add) { add.dataset.searchAdd.split(' ').forEach(key => searchState.areas.add(key)); renderSearch(); return; }
             const area = event.target.closest('[data-search-area]');
             if (area) {
                 const key = area.dataset.searchArea;
@@ -12801,7 +12833,7 @@
                 // Ajuda fica sozinha; desmarcá-la, ou tocar noutra opção, volta à busca normal em Este mês.
                 if (key === 'ajuda' || help) searchState.scope = 'month';
                 if (key === 'ajuda') {
-                    searchState.areas = new Set(help ? ['envelopes', 'avulsos'] : ['ajuda']);
+                    searchState.areas = new Set(help ? SEARCH_DEFAULT_AREAS : ['ajuda']);
                     if (!help) loadHelpManual();
                 } else if (help) searchState.areas = new Set([key]);
                 else if (searchState.areas.has(key)) searchState.areas.delete(key); else searchState.areas.add(key);

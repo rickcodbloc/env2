@@ -1,6 +1,6 @@
-// v2027.62 (app 2027.62): Mês › Resumo: os detalhes viram um cartão com uma linha por assunto, e tocar abre uma janela com os itens e o atalho para a tela deles; no iPhone, a janela não fica mais presa no alto ao tocar no ✓ do teclado, e a nota curta não treme ao arrastar com o teclado aberto; no celular, o fundo em volta do teclado e do cabeçalho tem a cor da nota; envelopes, gastos e detalhes do Mês acendem ao tocar, e não ao rolar; a faixa da hora acompanha claro e escuro também com Ajustar cenário aberta. Dados e backup não mudam.
+// v2027.63 (app 2027.63): A busca abre sempre do zero, com o campo vazio e os filtros padrão, em todos os aparelhos; quando o que foi digitado também existe num lugar desmarcado, aparece o botão "Mais 1 em Contas" (ou Planos, Notas, Envelopes, Avulsos), que marca esse lugar; o X de limpar o campo é o do app, igual em todos os aparelhos; área de toque de 44 px nos avisos do Início, nos itens das Notas e em Escolher ícones do sistema; Receitas por último no menu, como em Contas. Dados e backup não mudam.
 // Versões anteriores do cache: Documentos/Tecnico/Historico_Cache_Service_Worker.md, na pasta do projeto (fora do site e do cache do app).
-const CACHE_NAME = 'envelopes-cache-v2027-62';
+const CACHE_NAME = 'envelopes-cache-v2027-63';
 // A raiz do escopo é o endereço canônico, sem redirecionamento de index.html.
 const APP_SHELL_URL = new URL('./', self.registration.scope).href;
 const APP_SHELL_REQUEST = new Request(APP_SHELL_URL, { cache: 'reload', redirect: 'error' });
